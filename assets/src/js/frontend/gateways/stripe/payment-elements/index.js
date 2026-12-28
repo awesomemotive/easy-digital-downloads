@@ -11,7 +11,7 @@ import { getGlobal } from 'utils/globals.js';
 
 import { beginLoading, endLoading, isLoading } from '@easy-digital-downloads/cart-loading'; // eslint-disable-line @wordpress/dependency-group
 
-import { isStripeSelectedGateway, disableForm, updateForm, enableForm } from './contexts/checkout/form.js';
+import { isStripeSelectedGateway, isPurchaseInFlight, disableForm, updateForm, enableForm } from './contexts/checkout/form.js';
 
 
 let ELEMENTS_CUSTOMIZATIONS = { ...edd_stripe_vars.elementsCustomizations };
@@ -342,6 +342,10 @@ function bindEvents () {
 
 	// Now also listen for events triggered by the elements object to possibly disable the purchase button.
 	window.eddStripe.paymentElement.on( 'change', ( event ) => {
+		if ( isPurchaseInFlight() ) {
+			return;
+		}
+
 		if ( !isStripeSelectedGateway() ) {
 			return;
 		}
@@ -370,7 +374,11 @@ async function onAmountChange ( reason ) {
 	if ( !paymentElementExists() ) {
 		return;
 	}
-	updateForm();
+
+	// A purchase in flight keeps the form locked, but the element still needs the new amount.
+	if ( !isPurchaseInFlight() ) {
+		updateForm();
+	}
 
 	let amount = getElementsAmount();
 

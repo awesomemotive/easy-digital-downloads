@@ -229,6 +229,52 @@ class EnvironmentCheckerTests extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * A WordPress pre-release build should match the release it precedes.
+	 *
+	 * @covers \EDD\Utils\EnvironmentChecker::wordPressVersionMatch
+	 */
+	public function test_wordpress_version_prerelease_matches_its_release() {
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-beta5-65392-src', 'wp-7-2' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-beta5-65392-src', 'wp-7-x' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-RC1', 'wp-7-2' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-RC1', 'wp-7-x' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-alpha-61234-src', 'wp-7-2' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '7.2-alpha-61234-src', 'wp-7-x' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '6.9.1-alpha-61000-src', 'wp-6-9' ) );
+		$this->assertTrue( $this->environmentChecker->wordPressVersionMatch( '6.9.1-alpha-61000-src', 'wp-6-9-1' ) );
+	}
+
+	/**
+	 * A WordPress pre-release build should not match a different version.
+	 *
+	 * @covers \EDD\Utils\EnvironmentChecker::wordPressVersionMatch
+	 */
+	public function test_wordpress_version_prerelease_does_not_match_other_versions() {
+		$this->assertFalse( $this->environmentChecker->wordPressVersionMatch( '7.2-beta5-65392-src', 'wp-7-1' ) );
+		$this->assertFalse( $this->environmentChecker->wordPressVersionMatch( '7.2-beta5-65392-src', 'wp-7-20' ) );
+		$this->assertFalse( $this->environmentChecker->wordPressVersionMatch( '7.2-beta5-65392-src', 'wp-6-x' ) );
+	}
+
+	/**
+	 * A WordPress version condition should match through meetsCondition() on a pre-release build.
+	 *
+	 * @covers \EDD\Utils\EnvironmentChecker::meetsCondition
+	 * @covers \EDD\Utils\EnvironmentChecker::wordPressVersionMatch
+	 */
+	public function test_wordpress_version_condition_via_meets_condition_on_prerelease() {
+		$original_wp_version   = $GLOBALS['wp_version'];
+		$GLOBALS['wp_version'] = '7.2-beta5-65392-src';
+
+		try {
+			$this->assertTrue( $this->environmentChecker->meetsCondition( 'wp-7-2' ) );
+			$this->assertTrue( $this->environmentChecker->meetsCondition( 'wp-7-x' ) );
+			$this->assertFalse( $this->environmentChecker->meetsCondition( 'wp-7-1' ) );
+		} finally {
+			$GLOBALS['wp_version'] = $original_wp_version;
+		}
+	}
+
+	/**
 	 * @covers \EDD\Utils\EnvironmentChecker::isPluginCondition
 	 * @covers \EDD\Utils\EnvironmentChecker::pluginIsActive
 	 */

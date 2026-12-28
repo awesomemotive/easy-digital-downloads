@@ -298,7 +298,11 @@ class EDD_API {
 		// Make sure we have both user and api key.
 		if ( ! empty( $wp_query->query_vars['edd-api'] ) && ( ! $this->is_public_query() || ! empty( $wp_query->query_vars['token'] ) ) ) {
 
-			if ( empty( $wp_query->query_vars['token'] ) || empty( $wp_query->query_vars['key'] ) ) {
+			$request_token = $wp_query->query_vars['token'] ?? '';
+			$request_key   = $wp_query->query_vars['key'] ?? '';
+
+			// A query var sent as an array is not a usable credential, so treat it as missing.
+			if ( ! is_string( $request_token ) || ! is_string( $request_key ) || empty( $request_token ) || empty( $request_key ) ) {
 				$this->missing_auth();
 			}
 
@@ -306,13 +310,14 @@ class EDD_API {
 			require_once EDD_PLUGIN_DIR . 'includes/admin/upgrades/upgrade-functions.php';
 
 			// Retrieve the user by public API key and ensure they exist.
-			if ( ! ( $user = $this->get_user( $wp_query->query_vars['key'] ) ) ) {
+			$user = $this->get_user( $request_key );
+			if ( ! $user ) {
 				$this->invalid_key();
 			} else {
 
-				$token  = urldecode( $wp_query->query_vars['token'] );
+				$token  = urldecode( $request_token );
 				$secret = $this->get_user_secret_key( $user );
-				$public = urldecode( $wp_query->query_vars['key'] );
+				$public = urldecode( $request_key );
 
 				// Verify that if user has secret key or not.
 				if ( ! $secret ) {
@@ -368,12 +373,12 @@ class EDD_API {
 		global $wpdb, $wp_query;
 
 		if ( empty( $key ) ) {
-			$key = isset( $wp_query->query_vars['key'] ) ?
+			$key = isset( $wp_query->query_vars['key'] ) && is_string( $wp_query->query_vars['key'] ) ?
 				urldecode( $wp_query->query_vars['key'] ) :
 				false;
 		}
 
-		if ( empty( $key ) ) {
+		if ( empty( $key ) || ! is_string( $key ) ) {
 			return false;
 		}
 
@@ -2453,6 +2458,10 @@ class EDD_API {
 	 * @return bool
 	 */
 	public function check_keys( $secret, $public, $token ) {
+		if ( ! is_string( $secret ) || ! is_string( $public ) || ! is_string( $token ) ) {
+			return false;
+		}
+
 		return hash_equals( md5( $secret . $public ), $token );
 	}
 

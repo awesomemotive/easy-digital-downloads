@@ -8,6 +8,7 @@
 namespace EDD\Tests\Blocks;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
+use EDD\Assets\Components;
 use EDD\Assets\Styles;
 use EDD\Utils\FileSystem;
 
@@ -24,30 +25,53 @@ if ( ! function_exists( '\EDD\Blocks\Admin\Scripts\add_edd_styles_block_editor' 
  */
 class EditorStyles extends EDD_UnitTestCase {
 
-	public function setUp(): void {
-		parent::setUp();
+	public function set_up() {
+		parent::set_up();
+		wp_deregister_style( 'edd-styles' );
+		wp_deregister_style( 'edd-components' );
+		Components::register();
 		Styles::register();
 	}
 
-	public function tearDown(): void {
+	public function tear_down() {
 		wp_deregister_style( 'edd-styles' );
-		parent::tearDown();
+		wp_deregister_style( 'edd-components' );
+
+		// Later test classes rely on the handles that init registered.
+		Components::register();
+		Styles::register();
+
+		parent::tear_down();
 	}
 
 	private function filter( $editor_settings = array() ) {
 		return \EDD\Blocks\Admin\Scripts\add_edd_styles_block_editor( $editor_settings );
 	}
 
-	public function test_adds_one_styles_entry_when_edd_styles_is_registered() {
+	public function test_adds_components_then_edd_styles() {
+		$settings = $this->filter();
+
+		$this->assertCount( 2, $settings['styles'] );
+		$this->assertSame( FileSystem::get_contents( Components::get_stylesheet_path() ), $settings['styles'][0]['css'] );
+	}
+
+	/**
+	 * Blocks depend on the components stylesheet only outside the admin, so with Disable Styles on the canvas
+	 * would otherwise render blocks without their buttons and fields.
+	 */
+	public function test_adds_components_when_edd_styles_is_not_registered() {
+		wp_deregister_style( 'edd-styles' );
+
 		$settings = $this->filter();
 
 		$this->assertCount( 1, $settings['styles'] );
+		$this->assertSame( FileSystem::get_contents( Components::get_stylesheet_path() ), $settings['styles'][0]['css'] );
 	}
 
 	public function test_added_entry_css_is_not_empty() {
 		$settings = $this->filter();
 
-		$this->assertNotEmpty( $settings['styles'][0]['css'] );
+		$this->assertNotEmpty( $this->get_edd_styles_entry( $settings )['css'] );
 	}
 
 	/**
@@ -60,7 +84,7 @@ class EditorStyles extends EDD_UnitTestCase {
 
 		$this->assertSame(
 			FileSystem::get_contents( Styles::get_stylesheet_path() ),
-			$settings['styles'][0]['css']
+			$this->get_edd_styles_entry( $settings )['css']
 		);
 	}
 
@@ -70,14 +94,14 @@ class EditorStyles extends EDD_UnitTestCase {
 
 		$settings = $this->filter();
 
-		$this->assertSame( $style->src, $settings['styles'][0]['baseURL'] );
+		$this->assertSame( $style->src, $this->get_edd_styles_entry( $settings )['baseURL'] );
 	}
 
 	public function test_added_entry_is_typed_as_theme_and_not_global_styles() {
 		$settings = $this->filter();
 
-		$this->assertSame( 'theme', $settings['styles'][0]['__unstableType'] );
-		$this->assertFalse( $settings['styles'][0]['isGlobalStyles'] );
+		$this->assertSame( 'theme', $this->get_edd_styles_entry( $settings )['__unstableType'] );
+		$this->assertFalse( $this->get_edd_styles_entry( $settings )['isGlobalStyles'] );
 	}
 
 	public function test_preserves_existing_styles_entries() {
@@ -85,20 +109,30 @@ class EditorStyles extends EDD_UnitTestCase {
 
 		$settings = $this->filter( array( 'styles' => array( $existing ) ) );
 
-		$this->assertCount( 2, $settings['styles'] );
+		$this->assertCount( 3, $settings['styles'] );
 		$this->assertSame( $existing, $settings['styles'][0] );
 	}
 
 	/**
-	 * This is the bail path that keeps the filter from erroring when styles are
-	 * disabled via the edd_get_option( 'disable_styles' ) setting, since register()
-	 * never registers the 'edd-styles' handle in that case.
+	 * This is the bail path that keeps the filter from erroring when neither
+	 * handle is registered.
 	 */
-	public function test_returns_settings_unchanged_when_edd_styles_is_not_registered() {
+	public function test_returns_settings_unchanged_when_no_edd_stylesheet_is_registered() {
 		wp_deregister_style( 'edd-styles' );
+		wp_deregister_style( 'edd-components' );
 
 		$settings = $this->filter( array( 'foo' => 'bar' ) );
 
 		$this->assertSame( array( 'foo' => 'bar' ), $settings );
+	}
+
+	/**
+	 * Gets the editor entry for edd.css, which follows any stylesheet it depends on.
+	 *
+	 * @param array $editor_settings The filtered editor settings.
+	 * @return array
+	 */
+	private function get_edd_styles_entry( $editor_settings ) {
+		return end( $editor_settings['styles'] );
 	}
 }

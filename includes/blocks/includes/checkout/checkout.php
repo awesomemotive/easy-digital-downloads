@@ -226,11 +226,6 @@ function checkout( $block_attributes = array(), $content = '', $block = null ) {
 				 * @param array $block_attributes The block attributes.
 				 */
 				do_action( 'edd_checkout_form_bottom', $block_attributes );
-
-				if ( \EDD\Captcha\Utility::can_do_captcha() ) {
-					require_once EDD_BLOCKS_DIR . 'includes/forms/recaptcha.php';
-					\EDD\Blocks\Recaptcha\initialize();
-				}
 				?>
 			</form>
 			<?php

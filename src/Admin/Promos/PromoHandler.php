@@ -44,6 +44,8 @@ class PromoHandler implements SubscriberInterface {
 		'\\EDD\\Admin\\Promos\\Notices\\LogPruningConfirmModal',
 		'\\EDD\\Admin\\Promos\\Notices\\EmptyCartBehavior',
 		'\\EDD\\Admin\\Promos\\Notices\\VATHandling',
+		'\\EDD\\Admin\\Promos\\Notices\\IPAddressDetection',
+		'\\EDD\\Admin\\Promos\\Notices\\CloudflareTrusted',
 	);
 
 	/**

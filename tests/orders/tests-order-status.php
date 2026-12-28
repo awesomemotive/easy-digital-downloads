@@ -117,4 +117,34 @@ class Order_Status_Tests extends EDD_UnitTestCase {
 			$this->assertFalse( $item->is_deliverable() );
 		}
 	}
+
+	public function test_recording_dispute_stores_the_dispute_before_the_hold_status_change() {
+		$order = parent::edd()->order->create_and_get( array( 'status' => 'complete' ) );
+		$this->assertSame( 'complete', $order->status );
+
+		$dispute_seen = null;
+		add_action(
+			'edd_transition_order_status',
+			function ( $old_status, $new_status, $order_id ) use ( $order, &$dispute_seen ) {
+				if ( 'on_hold' === $new_status && (int) $order->id === (int) $order_id ) {
+					$dispute_seen = array(
+						'dispute_id'  => edd_get_order_dispute_id( $order_id ),
+						'hold_reason' => edd_get_order_hold_reason( $order_id ),
+					);
+				}
+			},
+			10,
+			3
+		);
+
+		edd_record_order_dispute( $order->id, 'dispute_id_1', 'dispute_reason_1' );
+
+		$this->assertSame(
+			array(
+				'dispute_id'  => 'dispute_id_1',
+				'hold_reason' => 'dispute_reason_1',
+			),
+			$dispute_seen
+		);
+	}
 }

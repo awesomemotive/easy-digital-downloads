@@ -1,6 +1,6 @@
 {
 	"name": "easy-digital-downloads",
-	"version": "3.7.3",
+	"version": "3.7.4",
 	"description": "The easiest way to sell digital products with WordPress.",
 	"private": true,
 	"author": "Easy Digital Downloads",
@@ -33,7 +33,7 @@
 		"to-string-loader": "^1.2.0"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.60.0",
+		"@playwright/test": "^1.64.1",
 		"@wordpress/api-fetch": "^7.37.0",
 		"@wordpress/components": "^31.0.0",
 		"@wordpress/data": "^10.37.0",

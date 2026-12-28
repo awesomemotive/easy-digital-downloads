@@ -14,6 +14,7 @@ namespace EDD\Gateways\PayPal;
 use EDD\Gateways\PayPal\Exceptions\API_Exception;
 use EDD\Gateways\PayPal\Exceptions\Authentication_Exception;
 use EDD\Gateways\PayPal\Exceptions\Gateway_Exception;
+use EDD\Gateways\PayPal\V3\CaptureAmount;
 use EDD\Gateways\PayPal\V3\CaptureStatus;
 use EDD\Gateways\PayPal\V3\ConnectAPI;
 use EDD\Gateways\PayPal\V3\PurchaseUser;
@@ -63,10 +64,7 @@ function override_purchase_button( $button ) {
 			<input type="hidden" name="edd-process-paypal-token" data-timestamp="<?php echo esc_attr( $timestamp ); ?>" data-token="<?php echo esc_attr( \EDD\Utils\Tokenizer::tokenize( $timestamp ) ); ?>" />
 			<div id="edd-paypal-errors-wrap"></div>
 			<?php
-			$mode         = \EDD\Gateways\PayPal\Gateway::get_paypal_mode();
-			$has_fastlane = get_option( "edd_paypal_{$mode}_vaulting_available", false ) && \EDD\Gateways\PayPal\PaymentMethods::is_enabled( 'fastlane', true );
-
-			if ( $has_fastlane ) :
+			if ( \EDD\Gateways\PayPal\PaymentMethods::is_capability_method_active( 'fastlane' ) ) :
 				?>
 			<div id="edd-fastlane-container">
 				<div id="edd-fastlane-card-container"></div>
@@ -89,7 +87,7 @@ function override_purchase_button( $button ) {
 			<div id="edd-paypal-spinner" style="display: none;">
 				<span class="edd-loading-ajax edd-loading"></span>
 			</div>
-			<?php if ( \EDD\Gateways\PayPal\PaymentMethods::is_enabled( 'unbranded_card', \EDD\Gateways\PayPal\PaymentMethods::default_state( 'unbranded_card' ) ) ) : ?>
+			<?php if ( \EDD\Gateways\PayPal\PaymentMethods::is_capability_method_active( 'unbranded_card' ) ) : ?>
 			<div id="edd-paypal-unbranded-card-divider" class="edd-paypal-card-divider" style="display: none;">
 				<span><?php echo esc_html_x( 'Or', 'Divider between PayPal buttons and the card fields', 'easy-digital-downloads' ); ?></span>
 			</div>
@@ -174,6 +172,7 @@ add_action( 'edd_checkout_user_error_checks', __NAMESPACE__ . '\send_ajax_errors
  *
  * @since 2.11
  * @since 3.7.2 Fails the order before contacting PayPal when its discount uses could not be claimed.
+ * @since 3.7.4 Unlinks a resumed order from its earlier PayPal order before creating a new one.
  * @param array $purchase_data Purchase data.
  * @throws Gateway_Exception If an error occurs.
  * @return void
@@ -184,7 +183,7 @@ function create_order( $purchase_data ) {
 		edd_redirect( edd_get_checkout_uri() );
 	}
 
-	if ( ! wp_verify_nonce( $purchase_data['gateway_nonce'], 'edd-gateway' ) ) {
+	if ( ! \EDD\Gateways\Nonce::verify( $purchase_data ) ) {
 		wp_die( __( 'Nonce verification has failed', 'easy-digital-downloads' ), __( 'Error', 'easy-digital-downloads' ), array( 'response' => 403 ) );
 	}
 
@@ -232,6 +231,9 @@ function create_order( $purchase_data ) {
 				)
 			);
 		}
+
+		// A resumed order keeps its meta, so it is linked again only once PayPal accepts an order for this cart.
+		edd_delete_order_meta( $payment_id, 'paypal_order_id' );
 
 		$refusal = \EDD\Discounts\OrderValidation::refuse_unclaimed( $payment_id );
 		if ( $refusal ) {
@@ -447,6 +449,7 @@ add_action( 'edd_gateway_paypal_commerce', __NAMESPACE__ . '\create_order', 9 );
  *
  * @since 2.11
  * @since 3.7.2 Redeems the order's discounts before capture and retries a declined order.
+ * @since 3.7.4 Leaves the order processing when the capture does not cover its total.
  * @throws Gateway_Exception If an error occurs.
  * @throws \Throwable An unexpected error; the order is put back unless PayPal captured it.
  */
@@ -620,6 +623,15 @@ function capture_order() {
 
 			// PayPal has taken the payment, so an error from here on must not put the order back.
 			$is_captured = ! empty( $transaction_id ) && 'failed' !== $new_status;
+
+			if ( $is_captured && ! CaptureAmount::covers( $order, $capture->amount ?? null ) ) {
+				CaptureAmount::note_shortfall( $order, $transaction_id, $capture->amount ?? null );
+				throw new Gateway_Exception(
+					CaptureAmount::get_unconfirmed_message(),
+					409,
+					sprintf( 'PayPal capture %s does not cover order %d.', $transaction_id, $order->id )
+				);
+			}
 
 			if ( ! empty( $order ) ) {
 				// A declined capture gives its uses back before anything else can throw.

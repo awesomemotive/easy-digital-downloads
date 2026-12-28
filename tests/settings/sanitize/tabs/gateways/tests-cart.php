@@ -162,16 +162,15 @@ class CartSection extends EDD_UnitTestCase {
 	}
 
 	public function test_empty_cart_message_kses() {
-		$this->assertSame(
+		$sanitized = Cart::sanitize(
 			array(
-				'empty_cart_message' => 'alert("Hello, world!");',
-			),
-			Cart::sanitize(
-				array(
-					'empty_cart_message' => '<script>alert("Hello, world!");</script>',
-				)
+				'empty_cart_message' => '<p>Your cart is empty.</p><script>alert("Hello, world!");</script>',
 			)
 		);
+
+		$this->assertArrayHasKey( 'empty_cart_message', $sanitized );
+		$this->assertStringContainsString( '<p>Your cart is empty.</p>', $sanitized['empty_cart_message'] );
+		$this->assertStringNotContainsString( '<script', $sanitized['empty_cart_message'] );
 	}
 
 	public function test_empty_cart_redirect_page_empty() {

@@ -112,7 +112,7 @@ class Recaptcha extends Provider {
 	 * @return string
 	 */
 	public function get_handler_script_url(): string {
-		return EDD_PLUGIN_URL . 'assets/js/captcha/recaptcha-handler.js';
+		return edd_get_assets_url( 'js/frontend/' ) . 'captcha-recaptcha-handler.js';
 	}
 
 	/**

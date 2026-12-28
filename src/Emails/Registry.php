@@ -40,6 +40,7 @@ final class Registry {
 			'admin_order_refund'         => Types\AdminOrderRefund::class,
 			'stripe_early_fraud_warning' => Types\StripeEarlyFraudWarning::class,
 			'login_link'                 => Types\LoginLink::class,
+			'order_on_hold'              => Types\OrderOnHold::class,
 		);
 
 		return apply_filters( 'edd_email_registered_types', $types );

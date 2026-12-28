@@ -394,23 +394,12 @@ class FormLayer {
 	 * output lands INSIDE the <form> tag, mirroring the block purchase form order
 	 * (PurchaseForm.php). Intentionally mirrors the CLASSIC (no-arg) signature.
 	 *
-	 * The captcha renders here, after the bottom hook, mirroring the block purchase
-	 * form: the classic/gateway-AJAX purchase form (edd_show_purchase_form) never
-	 * emits it, so the Elementor path would otherwise omit the checkout captcha.
-	 *
 	 * @since 3.7.0
 	 *
 	 * @return void
 	 */
 	public static function render_form_bottom(): void {
 		do_action( 'edd_checkout_form_bottom' );
-
-		if ( \EDD\Captcha\Utility::can_do_captcha() && defined( 'EDD_BLOCKS_DIR' ) ) {
-			require_once EDD_BLOCKS_DIR . 'includes/forms/recaptcha.php';
-			if ( function_exists( '\\EDD\\Blocks\\Recaptcha\\initialize' ) ) {
-				\EDD\Blocks\Recaptcha\initialize();
-			}
-		}
 	}
 
 	/**

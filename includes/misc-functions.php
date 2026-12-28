@@ -238,7 +238,7 @@ function edd_get_file_extension( $str ) {
  */
 function edd_string_is_image_url( $filename ) {
 	$ext    = edd_get_file_extension( $filename );
-	$images = array( 'jpg', 'jpeg', 'png', 'gif', 'webp' );
+	$images = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif' );
 
 	return (bool) apply_filters( 'edd_string_is_image', in_array( $ext, $images, true ), $filename );
 }
@@ -249,37 +249,12 @@ function edd_string_is_image_url( $filename ) {
  * Returns the IP address of the current visitor
  *
  * @since 1.0.8.2
+ * @since 3.7.4 Forwarded headers are believed only from a trusted proxy or Cloudflare, and
+ *                       Client-IP is no longer read.
  * @return string $ip User's IP address
  */
 function edd_get_ip() {
-
-	$ip = false;
-
-	if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-		// Check ip from share internet.
-		$ip = filter_var( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ), FILTER_VALIDATE_IP );
-	} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-
-		// To check ip is pass from proxy.
-		// Can include more than 1 ip, first is the public one.
-
-		// WPCS: sanitization ok.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$ips = explode( ',', wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
-		if ( is_array( $ips ) ) {
-			$ip = filter_var( $ips[0], FILTER_VALIDATE_IP );
-		}
-	} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-		$ip = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP );
-	}
-
-	$ip = false !== $ip ? $ip : '127.0.0.1';
-
-	// Fix potential CSV returned from $_SERVER variables.
-	$ip_array = explode( ',', $ip );
-	$ip_array = array_map( 'trim', $ip_array );
-
-	return apply_filters( 'edd_get_ip', $ip_array[0] );
+	return apply_filters( 'edd_get_ip', ( new \EDD\Utils\IP\Resolver() )->get() );
 }
 
 

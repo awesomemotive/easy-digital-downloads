@@ -1,0 +1,75 @@
+@use 'sass:list';
+
+/**
+ * Named button color palette.
+ *
+ * Still emitted by `edd_get_button_color_class()` for back-compat.
+ * Each entry: ( text, background, border, hover-bg, hover-border ).
+ * When `checkout_color` is `inherit`, no palette class is output and the
+ * variable-driven base in `_controls.scss` applies.
+ */
+$button-colors: (
+	"white":     (#333333, #ffffff, #cccccc, #ebebeb, #adadad),
+	"gray":      (#333333, #f0f0f0, #cccccc, #ebebeb, #adadad),
+	"blue":      (#ffffff, #428bca, #357ebd, #3276b1, #285e8e),
+	"red":       (#ffffff, #d9534f, #d43f3a, #d2322d, #ac2925),
+	"green":     (#ffffff, #5cb85c, #4cae4c, #47a447, #398439),
+	"yellow":    (#ffffff, #f0ad4e, #eea236, #ed9c28, #d58512),
+	"orange":    (#ffffff, #ed9c28, #e3921e, #e59016, #d58512),
+	"dark-gray": (#ffffff, #363636, #222222, #333333, #adadad),
+);
+
+.edd-submit.button:active {
+	background-image: none;
+	outline: 0;
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+}
+
+/** Plain */
+.edd-submit.plain {
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+
+	&:hover,
+	&:focus,
+	&:active {
+		background: none;
+		color: inherit;
+		border-color: transparent;
+	}
+}
+
+// A plain button has no padding, so the inset ring filled buttons use would cross its text.
+.edd-submit.edd-submit.plain:focus-visible {
+	outline-offset: 2px;
+}
+
+/** Named colors */
+@each $name, $color in $button-colors {
+	$text: list.nth($color, 1);
+	$background: list.nth($color, 2);
+	$border: list.nth($color, 3);
+	$hover-bg: list.nth($color, 4);
+	$hover-border: list.nth($color, 5);
+
+	.edd-submit.button.#{$name} {
+		color: $text;
+		background: $background;
+		border-color: $border;
+
+		&:hover,
+		&:focus,
+		&:active {
+			color: $text;
+			background: $hover-bg;
+			border-color: $hover-border;
+		}
+
+		&:active {
+			background-image: none;
+		}
+	}
+}

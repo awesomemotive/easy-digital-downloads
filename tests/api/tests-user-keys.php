@@ -140,4 +140,30 @@ class User_Keys extends EDD_UnitTestCase {
 	public function test_revoke_key() {
 		$this->assertTrue( EDD()->api->revoke_api_key( self::$user_id ) );
 	}
+
+	public function test_get_user_returns_false_for_an_array_key() {
+		delete_transient( md5( 'edd_api_user_Array' ) );
+
+		$this->assertFalse( EDD()->api->get_user( array( self::$api_key ) ) );
+		$this->assertFalse( get_transient( md5( 'edd_api_user_Array' ) ) );
+	}
+
+	public function test_get_user_returns_false_for_an_array_key_query_var() {
+		global $wp_query;
+
+		$had_key_query_var      = array_key_exists( 'key', $wp_query->query_vars );
+		$original_key_query_var = $had_key_query_var ? $wp_query->query_vars['key'] : null;
+
+		try {
+			$wp_query->query_vars['key'] = array( self::$api_key );
+
+			$this->assertFalse( EDD()->api->get_user() );
+		} finally {
+			if ( $had_key_query_var ) {
+				$wp_query->query_vars['key'] = $original_key_query_var;
+			} else {
+				unset( $wp_query->query_vars['key'] );
+			}
+		}
+	}
 }

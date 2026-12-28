@@ -286,6 +286,118 @@ class Callbacks extends EDD_UnitTestCase {
 		}
 	}
 
+	public function test_select_passes_bare_id_to_after_setting_output_filter() {
+		$filtered_id = $this->capture_filtered_setting_id();
+
+		ob_start();
+		edd_select_callback(
+			$this->parse_args(
+				array(
+					'id'      => 'email_template',
+					'name'    => __( 'Template', 'easy-digital-downloads' ),
+					'options' => edd_get_email_templates(),
+				)
+			)
+		);
+		$output = ob_get_clean();
+
+		$this->assertSame( 'email_template', $filtered_id->value );
+		$this->assertStringContainsString( 'name="edd_settings[email_template]"', $output );
+		$this->assertStringContainsString( 'id="edd_settings[email_template]"', $output );
+	}
+
+	public function test_multiple_select_passes_bare_id_to_after_setting_output_filter() {
+		$filtered_id = $this->capture_filtered_setting_id();
+
+		ob_start();
+		edd_select_callback(
+			$this->parse_args(
+				array(
+					'id'       => 'edd_das_service_categories',
+					'name'     => __( 'Downloads as Services', 'easy-digital-downloads' ),
+					'options'  => array(
+						'1' => 'Category 1',
+						'2' => 'Category 2',
+					),
+					'multiple' => true,
+					'std'      => array(),
+				)
+			)
+		);
+		$output = ob_get_clean();
+
+		$this->assertSame( 'edd_das_service_categories', $filtered_id->value );
+		$this->assertStringContainsString( 'name="edd_settings[edd_das_service_categories][]"', $output );
+		$this->assertStringContainsString( 'id="edd_settings[edd_das_service_categories]"', $output );
+	}
+
+	public function test_checkbox_toggle_passes_bare_id_to_after_setting_output_filter() {
+		$filtered_id = $this->capture_filtered_setting_id();
+
+		ob_start();
+		edd_checkbox_toggle_callback(
+			$this->parse_args(
+				array(
+					'id'    => 'enable_public_request_logs',
+					'name'  => __( 'Request Logs', 'easy-digital-downloads' ),
+					'check' => __( 'Log public API requests.', 'easy-digital-downloads' ),
+					'type'  => 'checkbox_toggle',
+				)
+			)
+		);
+		$output = ob_get_clean();
+
+		$this->assertSame( 'enable_public_request_logs', $filtered_id->value );
+		$this->assertStringContainsString( 'name="edd_settings[enable_public_request_logs]"', $output );
+		$this->assertStringContainsString( 'id="edd_settings[enable_public_request_logs]"', $output );
+	}
+
+	public function test_faux_checkbox_toggle_passes_bare_id_to_after_setting_output_filter() {
+		$filtered_id = $this->capture_filtered_setting_id();
+
+		ob_start();
+		edd_checkbox_toggle_callback(
+			$this->parse_args(
+				array(
+					'id'    => 'enable_public_request_logs',
+					'name'  => __( 'Request Logs', 'easy-digital-downloads' ),
+					'check' => __( 'Log public API requests.', 'easy-digital-downloads' ),
+					'type'  => 'checkbox_toggle',
+					'faux'  => true,
+				)
+			)
+		);
+		$output = ob_get_clean();
+
+		$this->assertSame( 'enable_public_request_logs', $filtered_id->value );
+		$this->assertStringContainsString( 'name=""', $output );
+	}
+
+	/**
+	 * Records the setting id that edd_after_setting_output receives.
+	 *
+	 * The hook is removed by the per-test hook restore in teardown.
+	 *
+	 * @return \stdClass An object whose `value` property holds the id once a callback runs.
+	 */
+	private function capture_filtered_setting_id() {
+		$filtered_id        = new \stdClass();
+		$filtered_id->value = null;
+
+		add_filter(
+			'edd_after_setting_output',
+			function ( $html, $args ) use ( $filtered_id ) {
+				$filtered_id->value = $args['id'];
+
+				return $html;
+			},
+			10,
+			2
+		);
+
+		return $filtered_id;
+	}
+
 	/**
 	 * Renders a callback with one option seeded directly on the settings global.
 	 *

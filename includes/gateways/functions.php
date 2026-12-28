@@ -205,6 +205,7 @@ function edd_gateway_supports_buy_now( $gateway ) {
  * Checks if an enabled gateway supports buy now.
  *
  * @since 1.8
+ * @since 3.7.4 Returns false while the checkout CAPTCHA applies.
  *
  * @return bool True if the shop supports buy now, false otherwise.
  */
@@ -221,7 +222,14 @@ function edd_shop_supports_buy_now() {
 		}
 	}
 
-	return apply_filters( 'edd_shop_supports_buy_now', $ret );
+	$ret = apply_filters( 'edd_shop_supports_buy_now', $ret );
+
+	// After the filter, so a gateway override cannot turn on Buy Now forms that have no CAPTCHA input.
+	if ( $ret && \EDD\Captcha\Utility::can_do_captcha() ) {
+		return false;
+	}
+
+	return $ret;
 }
 
 /**
@@ -322,7 +330,7 @@ function edd_build_straight_to_gateway_data( $download_id = 0, $options = array(
  * @param array  $payment_data All the payment data to be sent to the gateway.
  */
 function edd_send_to_gateway( $gateway, $payment_data ) {
-	$payment_data['gateway_nonce'] = wp_create_nonce( 'edd-gateway' );
+	$payment_data['gateway_nonce'] = \EDD\Gateways\Nonce::create();
 
 	// $gateway must match the ID used when registering the gateway
 	do_action( 'edd_gateway_' . $gateway, $payment_data );

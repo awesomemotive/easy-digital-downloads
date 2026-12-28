@@ -16,8 +16,8 @@
  * at its after_render(), with NO output buffering and NO string splice. The section
  * hooks that belong inside the form fire there too: edd_checkout_form_top (via
  * FormLayer::render_form_top()) after the form opens, and edd_checkout_form_bottom
- * (via FormLayer::render_form_bottom(), which also renders the captcha) before it
- * closes — mirroring the block checkout topology (checkout.php).
+ * (via FormLayer::render_form_bottom()) before it closes — mirroring the block
+ * checkout topology (checkout.php).
  *
  * The purchase-form hooks bracket the wrapper the same way: edd_before_purchase_form
  * fires inside the wrapper before the form opens, and edd_after_purchase_form fires
@@ -387,13 +387,12 @@ class CheckoutFormLayer implements SubscriberInterface {
 	}
 
 	/**
-	 * Close the page-level purchase form: fire the bottom hook, close form + wrapper.
+	 * Close the page-level purchase form: close form + wrapper.
 	 *
-	 * Once the engaging element id's depth returns to 0 this fires
-	 * edd_checkout_form_bottom (+ captcha) INSIDE the form via
-	 * FormLayer::render_form_bottom(), echoes FormLayer::form_close(), fires
-	 * edd_after_purchase_form BETWEEN the form close and the wrapper close (matching the
-	 * block checkout.php), then echoes FormLayer::wrap_close().
+	 * Once the engaging element id's depth returns to 0 this echoes
+	 * FormLayer::form_close(), fires edd_after_purchase_form BETWEEN the form close and
+	 * the wrapper close (matching the block checkout.php), then echoes
+	 * FormLayer::wrap_close(). The bottom hooks already fired inside the box.
 	 *
 	 * @since 3.7.0
 	 *
@@ -414,10 +413,7 @@ class CheckoutFormLayer implements SubscriberInterface {
 		}
 
 		try {
-			// Fire the bottom-of-form section hook (+ captcha) INSIDE the form, after
-			// the box rendered its children between the two hooks, then close the form
-			// and the outer wrapper. The bottom hooks already fired inside the box, on
-			// edd_elementor_checkout_box_bottom.
+			// The bottom hooks already fired inside the box, on edd_elementor_checkout_box_bottom.
 			echo FormLayer::form_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, no dynamic input.
 
 			do_action( 'edd_after_purchase_form' );
@@ -458,7 +454,7 @@ class CheckoutFormLayer implements SubscriberInterface {
 	 * @return void
 	 */
 	public function render_box_bottom(): void {
-		// Fires edd_checkout_form_bottom and the captcha.
+		// Fires edd_checkout_form_bottom.
 		FormLayer::render_form_bottom();
 	}
 

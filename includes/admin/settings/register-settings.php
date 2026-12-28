@@ -1291,7 +1291,7 @@ function edd_select_callback( $args ) {
 	}
 
 	$args['name'] = 'edd_settings[' . esc_attr( $args['id'] ) . ']';
-	$args['id']   = 'edd_settings[' . esc_attr( $args['id'] ) . ']';
+	$element_id   = $args['name'];
 	if ( ! empty( $args['multiple'] ) ) {
 		$args['name'] .= '[]';
 	}
@@ -1304,7 +1304,8 @@ function edd_select_callback( $args ) {
 		$args['show_option_none'] = false;
 	}
 
-	$html = EDD()->html->select( $args );
+	// The element gets the prefixed id; the filter below keeps the setting id.
+	$html = EDD()->html->select( array_merge( $args, array( 'id' => $element_id ) ) );
 	if ( ! empty( $args['desc'] ) ) {
 		$html .= '<p class="description"> ' . wp_kses_post( $args['desc'] ) . '</p>';
 	}
@@ -1654,7 +1655,6 @@ function edd_checkbox_toggle_callback( $args ) {
 	}
 
 	$args['name']  = $name;
-	$args['id']    = $name;
 	$args['class'] = edd_sanitize_html_class( $args['field_class'] );
 	if ( ! empty( $edd_option ) ) {
 		$args['current'] = $edd_option;
@@ -1669,7 +1669,8 @@ function edd_checkbox_toggle_callback( $args ) {
 			'content' => $args['tooltip_desc'] ?? '',
 		);
 	}
-	$checkbox = new EDD\HTML\CheckboxToggle( $args );
+	// The element gets the prefixed id; the filter below keeps the setting id.
+	$checkbox = new EDD\HTML\CheckboxToggle( array_merge( $args, array( 'id' => $name ) ) );
 	$html     = $checkbox->get();
 	if ( ! empty( $args['desc'] ) ) {
 		$html .= '<p class="description">' . wp_kses_post( $args['desc'] ) . '</p>';

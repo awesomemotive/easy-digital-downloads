@@ -115,12 +115,14 @@ function edd_send_back_to_checkout( $args = array() ) {
  * Get the URL of the Transaction Failed page.
  *
  * @since 1.3.4
+ * @since 3.7.4 Always returns an absolute URL, falling back to the home URL when the page cannot be resolved.
  * @param bool $extras Extras to append to the URL.
- * @return mixed|void Full URL to the Transaction Failed page, if present, home page if it doesn't exist.
+ * @return string Full URL to the Transaction Failed page, or the home URL if it is not set, does not exist or is not published.
  */
 function edd_get_failed_transaction_uri( $extras = false ) {
-	$uri = edd_get_option( 'failure_page', '' );
-	$uri = ! empty( $uri ) ? trailingslashit( get_permalink( $uri ) ) : home_url();
+	$uri       = edd_get_option( 'failure_page', '' );
+	$permalink = ! empty( $uri ) && 'publish' === get_post_status( $uri ) ? get_permalink( $uri ) : false;
+	$uri       = $permalink ? trailingslashit( $permalink ) : home_url( '/' );
 
 	if ( $extras ) {
 		$uri .= $extras;

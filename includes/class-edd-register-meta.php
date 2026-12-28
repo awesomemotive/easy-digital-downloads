@@ -475,6 +475,7 @@ class EDD_Register_Meta {
 	 * Ensures files are correctly mapped to an array starting with an index of 0
 	 *
 	 * @since 2.5
+	 * @since 3.7.4 Keeps percent-encoded sequences in the file value.
 	 * @param array $files Array of all the file downloads.
 	 * @return array $files Array of the remapped file downloads
 	 */
@@ -490,7 +491,7 @@ class EDD_Register_Meta {
 		foreach ( $files as $id => $file ) {
 
 			if ( ! empty( $files[ $id ]['file'] ) ) {
-				$files[ $id ]['file'] = sanitize_text_field( trim( $file['file'] ) );
+				$files[ $id ]['file'] = \EDD\Downloads\Files::sanitize_reference( $file['file'] );
 			}
 
 			if ( ! empty( $files[ $id ]['name'] ) ) {

@@ -54,32 +54,3 @@ function edds_link_dispute_id( $dispute_id, $order ) {
 	);
 }
 add_filter( 'edd_payment_details_dispute_id_stripe', 'edds_link_dispute_id', 10, 2 );
-
-/**
- * Update the order hold reasons with Stripe-specific reasons.
- *
- * @since  3.2.0
- * @param  array $reasons The reasons for holding an order
- * @return array          The updated reasons
- */
-function edds_order_hold_reasons( $reasons ) {
-	$stripe_reasons = array(
-		'bank_cannot_process'       => __( 'Bank cannot process', 'easy-digital-downloads' ),
-		'check_returned'            => __( 'Check returned', 'easy-digital-downloads' ),
-		'credit_not_processed'      => __( 'Credit not processed', 'easy-digital-downloads' ),
-		'customer_initiated'        => __( 'Customer initiated', 'easy-digital-downloads' ),
-		'debit_not_authorized'      => __( 'Debit not authorized', 'easy-digital-downloads' ),
-		'duplicate'                 => __( 'Duplicate', 'easy-digital-downloads' ),
-		'fraudulent'                => __( 'Fraudulent', 'easy-digital-downloads' ),
-		'general'                   => __( 'General', 'easy-digital-downloads' ),
-		'incorrect_account_details' => __( 'Incorrect account details', 'easy-digital-downloads' ),
-		'insufficient_funds'        => __( 'Insufficient funds', 'easy-digital-downloads' ),
-		'product_not_received'      => __( 'Product not received', 'easy-digital-downloads' ),
-		'product_unacceptable'      => __( 'Product unacceptable', 'easy-digital-downloads' ),
-		'subscription_canceled'     => __( 'Subscription canceled', 'easy-digital-downloads' ),
-		'unrecognized'              => __( 'Unrecognized', 'easy-digital-downloads' ),
-	);
-
-	return array_merge( $reasons, $stripe_reasons );
-}
-add_filter( 'edd_order_hold_reasons', 'edds_order_hold_reasons' );

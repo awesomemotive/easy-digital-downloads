@@ -14,6 +14,8 @@ namespace EDD\Admin\Settings\Tabs;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Utils\IP\TrustedProxies;
+
 /**
  * Misc settings tab class.
  *
@@ -66,7 +68,7 @@ class Misc extends Tab {
 
 		$settings = array(
 			'main'           => array(
-				'session_handling'    => array(
+				'session_handling'     => array(
 					'id'      => 'session_handling',
 					'name'    => __( 'Session Handling', 'easy-digital-downloads' ),
 					'type'    => 'select',
@@ -77,28 +79,60 @@ class Misc extends Tab {
 					),
 					'desc'    => __( 'Choose how you want to handle sessions. PHP based sessions are generally faster, but if you are experiencing issues with empty carts, database sessions may be more reliable.', 'easy-digital-downloads' ),
 				),
-				'disable_styles'      => array(
+				'ip_address_detection' => array(
+					'id'            => 'ip_address_detection',
+					'name'          => __( 'IP Address Detection', 'easy-digital-downloads' ),
+					'type'          => 'select',
+					'std'           => TrustedProxies::MODE_AUTO,
+					'options'       => array(
+						TrustedProxies::MODE_AUTO   => __( 'Automatic (recommended)', 'easy-digital-downloads' ),
+						TrustedProxies::MODE_DIRECT => __( 'Direct connection only', 'easy-digital-downloads' ),
+						TrustedProxies::MODE_CUSTOM => __( 'Custom trusted proxies', 'easy-digital-downloads' ),
+					),
+					'desc'          => __( 'Choose how your store finds a customer\'s IP address. Automatic works for most sites; if your site is behind Cloudflare, also turn on Trust Cloudflare.', 'easy-digital-downloads' ),
+					'tooltip_title' => __( 'IP Address Detection', 'easy-digital-downloads' ),
+					'tooltip_desc'  => __( 'Customer IP addresses are saved with orders and used to limit repeated requests. Choose Direct connection only if your site is not behind a proxy, firewall, or load balancer. Choose Custom trusted proxies if your host or firewall service gave you a list of its proxy addresses.', 'easy-digital-downloads' ),
+					'data'          => array(
+						'edd-requirement' => 'ip_address_detection',
+					),
+				),
+				'ip_trusted_proxies'   => array(
+					'id'    => 'ip_trusted_proxies',
+					'name'  => __( 'Trusted Proxies', 'easy-digital-downloads' ),
+					'type'  => 'textarea',
+					'desc'  => __( 'Enter one IP address or range per line, such as 203.0.113.10 or 203.0.113.0/24. Your store believes the customer IP address reported by these proxies and by this server itself, but not by other proxies on your private network.', 'easy-digital-downloads' ),
+					'class' => $this->get_requires_css_class( 'ip_address_detection', array(), TrustedProxies::MODE_CUSTOM ),
+				),
+				'ip_trust_cloudflare'  => array(
+					'id'    => 'ip_trust_cloudflare',
+					'name'  => __( 'Trust Cloudflare', 'easy-digital-downloads' ),
+					'check' => __( 'My site is behind Cloudflare.', 'easy-digital-downloads' ),
+					'type'  => 'checkbox_toggle',
+					'desc'  => __( 'Your store believes the customer IP address reported by Cloudflare. It is most reliable when your server only accepts traffic from your own Cloudflare zone, such as with Cloudflare Tunnel or zone-level Authenticated Origin Pulls using your own certificate. If your Cloudflare plan uses Dedicated CDN Egress IPs, choose Custom trusted proxies and list those IPs instead.', 'easy-digital-downloads' ),
+					'class' => $this->get_requires_css_class( 'ip_address_detection', array(), array( TrustedProxies::MODE_AUTO, TrustedProxies::MODE_CUSTOM ) ),
+				),
+				'disable_styles'       => array(
 					'id'            => 'disable_styles',
 					'name'          => __( 'Disable Styles', 'easy-digital-downloads' ),
-					'check'         => __( 'Disable general EDD core styles for buttons, checkout fields, product pages, and other elements. EDD blocks will still load minimal styles.', 'easy-digital-downloads' ),
+					'check'         => __( 'Disable general EDD core styles for buttons, checkout fields, product pages, and other elements. EDD blocks still load their own styles and the shared button, field and notice styles.', 'easy-digital-downloads' ),
 					'type'          => 'checkbox_toggle',
 					'tooltip_title' => __( 'Disabling Styles', 'easy-digital-downloads' ),
 					'tooltip_desc'  => __( "If your theme has a complete custom CSS file for Easy Digital Downloads, you may wish to disable our default styles. This is not recommended unless you're sure your theme has a complete custom CSS.", 'easy-digital-downloads' ),
 				),
-				'item_quantities'     => array(
+				'item_quantities'      => array(
 					'id'    => 'item_quantities',
 					'name'  => __( 'Cart Item Quantities', 'easy-digital-downloads' ),
 					'type'  => 'checkbox_toggle',
 					'desc'  => '',
 					'class' => 'edd-hidden',
 				),
-				'uninstall_on_delete' => array(
+				'uninstall_on_delete'  => array(
 					'id'    => 'uninstall_on_delete',
 					'name'  => __( 'Remove Data on Uninstall', 'easy-digital-downloads' ),
 					'check' => __( 'Completely remove all EDD core data when the plugin is deleted.', 'easy-digital-downloads' ),
 					'type'  => 'checkbox_toggle',
 				),
-				'hide_cart_recovery'  => $this->get_hide_cart_recovery_setting(),
+				'hide_cart_recovery'   => $this->get_hide_cart_recovery_setting(),
 			),
 			'button_text'    => array(
 				'button_style'         => array(
@@ -285,7 +319,7 @@ class Misc extends Tab {
 
 		$text['disabled']      = true;
 		$text['tooltip_title'] = __( 'Buy Now Disabled', 'easy-digital-downloads' );
-		$text['tooltip_desc']  = __( 'Buy Now buttons are only available for stores that have a single supported gateway active and that do not use taxes.', 'easy-digital-downloads' );
+		$text['tooltip_desc']  = __( 'Buy Now buttons are only available for stores that have a single supported gateway active, do not use taxes, and do not require CAPTCHA on checkout.', 'easy-digital-downloads' );
 
 		return $text;
 	}
@@ -297,22 +331,17 @@ class Misc extends Tab {
 	 * @return array
 	 */
 	private function get_recaptcha_checkout_setting(): array {
-		$checkout_has_block = \EDD\Checkout\Validator::has_block();
-
 		return array(
-			'id'       => 'recaptcha_checkout',
-			'name'     => __( 'CAPTCHA on Checkout', 'easy-digital-downloads' ),
-			'desc'     => $checkout_has_block ?
-				__( 'Enable CAPTCHA on the checkout block.', 'easy-digital-downloads' ) :
-				__( 'This setting requires the checkout block and will not work with the shortcode.', 'easy-digital-downloads' ),
-			'type'     => 'select',
-			'options'  => array(
+			'id'      => 'recaptcha_checkout',
+			'name'    => __( 'CAPTCHA on Checkout', 'easy-digital-downloads' ),
+			'desc'    => __( 'Choose when checkout requires CAPTCHA verification. Whenever it is required, Buy Now buttons work as Add to Cart buttons, and express payment buttons only show on the checkout page.', 'easy-digital-downloads' ),
+			'type'    => 'select',
+			'options' => array(
 				''       => __( 'Never', 'easy-digital-downloads' ),
 				'always' => __( 'Always', 'easy-digital-downloads' ),
 				'guests' => __( 'Only for guests', 'easy-digital-downloads' ),
 			),
-			'disabled' => ! $checkout_has_block,
-			'class'    => $this->get_requires_css_class( 'captcha_provider', array(), $this->get_provider_ids() ),
+			'class'   => $this->get_requires_css_class( 'captcha_provider', array(), $this->get_provider_ids() ),
 		);
 	}
 

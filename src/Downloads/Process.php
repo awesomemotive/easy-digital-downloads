@@ -211,6 +211,46 @@ class Process {
 	}
 
 	/**
+	 * A URL as a browser and web server read it, or the value unchanged.
+	 *
+	 * Delivery redirects to a URL it does not read from disk, so the browser's reading is the file
+	 * served: backslashes before the query string read as slashes, the host decoded and lowercased
+	 * without a trailing dot, no credentials, fragment or default port, the path decoded once with
+	 * repeated slashes read as one and dot segments resolved, and the uploads URL matched without
+	 * regard to case. A value that is not an HTTP or HTTPS URL, or that decodes to a null byte, is
+	 * returned unchanged.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $file The path or URL a file row names.
+	 * @return string
+	 */
+	public static function served_spelling( $file ) {
+		$file         = (string) $file;
+		$before_query = strcspn( $file, '?#' );
+		$parts        = wp_parse_url( str_replace( '\\', '/', substr( $file, 0, $before_query ) ) . substr( $file, $before_query ) );
+		$scheme       = empty( $parts['scheme'] ) ? '' : strtolower( $parts['scheme'] );
+
+		if ( empty( $parts['host'] ) || ! in_array( $scheme, self::DIRECT_URL_SCHEMES, true ) ) {
+			return $file;
+		}
+
+		$default_port = 'https' === $scheme ? 443 : 80;
+		$host         = strtolower( preg_replace( '/\.$/', '', rawurldecode( $parts['host'] ) ) );
+		$port         = isset( $parts['port'] ) && $default_port !== $parts['port'] ? ':' . $parts['port'] : '';
+		$path         = isset( $parts['path'] ) ? self::collapse_dot_segments( preg_replace( '#/{2,}#', '/', rawurldecode( $parts['path'] ) ) ) : '';
+		$query        = isset( $parts['query'] ) ? '?' . $parts['query'] : '';
+		$served       = $scheme . '://' . $host . $port . $path . $query;
+
+		// realpath() throws on a null byte.
+		if ( false !== strpos( $served, "\0" ) ) {
+			return $file;
+		}
+
+		return self::with_canonical_uploads_prefix( $served, $scheme );
+	}
+
+	/**
 	 * Whether a file reference is a Windows path led by a drive letter.
 	 *
 	 * @since 3.7.1
@@ -344,5 +384,27 @@ class Process {
 		}
 
 		return apply_filters( 'edd_file_allowed_validations', $allowed_validations, $file );
+	}
+
+	/**
+	 * A URL with an uploads URL prefix spelled in another case replaced by the uploads URL.
+	 *
+	 * The server's file system can ignore case, while WordPress strips the uploads URL from a
+	 * lookup only as spelled.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $url    The URL.
+	 * @param string $scheme The URL's scheme.
+	 * @return string
+	 */
+	private static function with_canonical_uploads_prefix( $url, $scheme ) {
+		$uploads_url = set_url_scheme( trailingslashit( wp_get_upload_dir()['baseurl'] ), $scheme );
+
+		if ( 0 !== stripos( $url, $uploads_url ) ) {
+			return $url;
+		}
+
+		return $uploads_url . substr( $url, strlen( $uploads_url ) );
 	}
 }

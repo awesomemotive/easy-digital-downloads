@@ -23,11 +23,18 @@ class Cookies {
 	 * @return bool
 	 */
 	public static function set( string $cookie, string $value = '', ?int $expiration = null ) {
-		if ( headers_sent() ) {
-			return false;
-		}
 		if ( empty( $value ) && ! is_null( $expiration ) ) {
 			$expiration = null;
+		}
+
+		// A deleted cookie is gone for the rest of this request, even when its header can no longer be sent.
+		$had_cookie = isset( $_COOKIE[ $cookie ] );
+		if ( ! $expiration ) {
+			unset( $_COOKIE[ $cookie ] );
+		}
+
+		if ( headers_sent() ) {
+			return false;
 		}
 		$cookie_options = self::get_options( $expiration, $cookie );
 
@@ -42,11 +49,8 @@ class Cookies {
 		}
 
 		// We are expiring/deleting a cookie.
-		if ( isset( $_COOKIE[ $cookie ] ) ) {
-			$success = setcookie( $cookie, '', $cookie_options );
-			unset( $_COOKIE[ $cookie ] );
-
-			return $success;
+		if ( $had_cookie ) {
+			return setcookie( $cookie, '', $cookie_options );
 		}
 
 		return false;

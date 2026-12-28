@@ -332,6 +332,7 @@ class Manifest implements Error_Logger {
 	 * Builds the chart config.
 	 *
 	 * @since 3.0
+	 * @since 3.7.4 Uses the period the endpoint charted, when it registers one.
 	 *
 	 * @return object Config object.
 	 */
@@ -340,8 +341,9 @@ class Manifest implements Error_Logger {
 
 		// Dates.
 		$dates        = Reports\get_dates_filter( 'objects' );
-		$day_by_day   = Reports\get_dates_filter_day_by_day();
-		$hour_by_hour = Reports\get_dates_filter_hour_by_hour();
+		$period       = $this->get_period_flags();
+		$day_by_day   = $period['day_by_day'];
+		$hour_by_hour = $period['hour_by_hour'];
 
 		// Adjust end date forward by 1 second to push into the next day (for ChartJS display purposes).
 		$dates['end']->addSeconds( 1 );
@@ -414,11 +416,13 @@ class Manifest implements Error_Logger {
 	 * Retrieves the parsed chart options as an object.
 	 *
 	 * @since 3.0
+	 * @since 3.7.4 Uses the period the endpoint charted, when it registers one.
 	 *
 	 * @return array Parsed chart options.
 	 */
 	public function get_chart_options() {
 		$endpoint_options = $this->get_endpoint()->get_options();
+		unset( $endpoint_options['day_by_day'], $endpoint_options['hour_by_hour'] );
 
 		if ( $this->is_pie_manifest() ) {
 			$defaults = array(
@@ -431,8 +435,9 @@ class Manifest implements Error_Logger {
 				),
 			);
 		} else {
-			$day_by_day   = Reports\get_dates_filter_day_by_day();
-			$hour_by_hour = Reports\get_dates_filter_hour_by_hour();
+			$period       = $this->get_period_flags();
+			$day_by_day   = $period['day_by_day'];
+			$hour_by_hour = $period['hour_by_hour'];
 
 			$time_unit   = 'month';
 			$time_format = 'MMM YYYY';
@@ -562,5 +567,23 @@ class Manifest implements Error_Logger {
 		if ( ! isset( $this->errors ) ) {
 			$this->errors = new \WP_Error();
 		}
+	}
+
+	/**
+	 * Gets whether the chart is plotted day by day and hour by hour.
+	 *
+	 * An endpoint that charts a different period from the requested range registers its own flags.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @return array The `day_by_day` and `hour_by_hour` booleans.
+	 */
+	private function get_period_flags(): array {
+		$endpoint_options = $this->get_endpoint()->get_options();
+
+		return array(
+			'day_by_day'   => (bool) ( $endpoint_options['day_by_day'] ?? Reports\get_dates_filter_day_by_day() ),
+			'hour_by_hour' => (bool) ( $endpoint_options['hour_by_hour'] ?? Reports\get_dates_filter_hour_by_hour() ),
+		);
 	}
 }

@@ -22,12 +22,15 @@
 namespace EDD\Tests\Compatibility;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
+use EDD\Tests\Helpers\ReadsPluginFiles;
 
 /**
  * @group compatibility
  * @group edd_list_tables
  */
 class ListTableRowHeader extends EDD_UnitTestCase {
+
+	use ReadsPluginFiles;
 
 	/**
 	 * EDD list tables which render rows through `WP_List_Table::single_row_columns()`.
@@ -174,19 +177,5 @@ class ListTableRowHeader extends EDD_UnitTestCase {
 		}
 
 		return $data;
-	}
-
-	/**
-	 * Reads a file from the plugin directory.
-	 *
-	 * @param string $file Path relative to the plugin directory.
-	 * @return string
-	 */
-	private function get_file_contents( $file ) {
-		$path = EDD_PLUGIN_DIR . $file;
-
-		$this->assertFileExists( $path, sprintf( '%s should exist. Has the asset been renamed or the build not been run?', $file ) );
-
-		return (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	}
 }

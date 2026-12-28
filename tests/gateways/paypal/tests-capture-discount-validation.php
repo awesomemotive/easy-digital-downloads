@@ -27,6 +27,8 @@ use EDD\Tests\PHPUnit\Ajax_UnitTestCase;
 class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 
 	use DiscountFixtures;
+	use PayPalRequestLog;
+	use PayPalSandbox;
 
 	/**
 	 * The PayPal order ID stamped on the pending order.
@@ -41,20 +43,6 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 	 * @var string
 	 */
 	private const MARKER_KEY = 'checkout_authenticated_user';
-
-	/**
-	 * URLs of the requests sent to PayPal during the test.
-	 *
-	 * @var string[]
-	 */
-	private $paypal_requests = array();
-
-	/**
-	 * The posted fields the test set, with their values before it set them.
-	 *
-	 * @var array
-	 */
-	private $original_post = array();
 
 	/**
 	 * The user IDs an auth cookie was issued for during the test.
@@ -72,11 +60,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		parent::set_up();
 		$this->forget_cached_claims();
 
-		add_filter( 'edd_is_test_mode', '__return_true' );
-		update_option( 'edd_paypal_sandbox_commerce_version', 'v3' );
-		update_option( 'edd_paypal_sandbox_store_id', 'test-store-id' );
-		update_option( 'edd_paypal_sandbox_hmac_key', str_repeat( 'a', 64 ) );
-		update_option( 'edd_paypal_sandbox_merchant_id', 'MERCHANT_ID' );
+		$this->connect_paypal_sandbox();
 
 		$this->paypal_requests = array();
 		add_filter( 'pre_http_request', array( $this, 'record_paypal_request' ), 10, 3 );
@@ -93,20 +77,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 	public function tear_down(): void {
 		remove_action( 'set_auth_cookie', array( $this, 'record_cookie' ), 10 );
 		remove_filter( 'pre_http_request', array( $this, 'record_paypal_request' ), 10 );
-		remove_filter( 'edd_is_test_mode', '__return_true' );
-		delete_option( 'edd_paypal_sandbox_commerce_version' );
-		delete_option( 'edd_paypal_sandbox_store_id' );
-		delete_option( 'edd_paypal_sandbox_hmac_key' );
-		delete_option( 'edd_paypal_sandbox_merchant_id' );
-
-		foreach ( $this->original_post as $key => $value ) {
-			if ( is_null( $value ) ) {
-				unset( $_POST[ $key ] );
-			} else {
-				$_POST[ $key ] = $value;
-			}
-		}
-		$this->original_post = array();
+		$this->disconnect_paypal_sandbox();
 		edd_clear_errors();
 
 		parent::tear_down();
@@ -133,14 +104,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 	public function test_capture_is_not_requested_when_the_discount_is_used_up() {
 		$order = $this->pending_paypal_order_with( $this->discount_at_its_cap() );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), $this->capture_requests() );
@@ -155,14 +119,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$discount = $this->discount_at_its_cap();
 		$this->pending_paypal_order_with( $discount );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$discount = edd_get_discount( $discount->id );
 		$this->assertSame( 1, (int) $discount->use_count );
@@ -180,14 +137,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$this->assertSame( 'complete', edd_get_order( $order->id )->status );
 		$this->assertSame( 1, (int) edd_get_discount( $discount->id )->use_count );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertSame( 'complete', edd_get_order( $order->id )->status );
 		$this->assertSame( 1, (int) edd_get_discount( $discount->id )->use_count );
@@ -199,14 +149,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 	public function test_capture_is_requested_when_the_discount_is_available() {
 		$this->pending_paypal_order_with( $this->create_discount() );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertCount( 1, $this->capture_requests() );
 	}
@@ -331,14 +274,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		edd_update_order_status( $order->id, 'cancelled' );
 		$this->assertSame( 'cancelled', edd_get_order( $order->id )->status );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), $this->capture_requests() );
@@ -352,14 +288,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$order = $this->pending_paypal_order_with( $this->create_discount() );
 		edd_update_order_meta( $order->id, 'paypal_order_id', 'PAYPAL-ORDER-2' );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), $this->capture_requests() );
@@ -483,15 +412,8 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		};
 		add_filter( 'pre_http_request', $release_during_capture, 20, 3 );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
 		try {
-			$this->_handleAjax( 'edd_capture_paypal_order' );
+			$this->request_capture( self::PAYPAL_ORDER_ID );
 		} catch ( \WPAjaxDieContinueException $e ) {
 			unset( $e );
 		}
@@ -575,14 +497,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$this->assertTrue( \EDD\Discounts\OrderValidation::start_capture( $order->id ) );
 		$this->assertSame( 'processing', edd_get_order( $order->id )->status );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), $this->capture_requests() );
@@ -597,14 +512,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$statuses = array();
 		$record   = $this->record_order_status_while_redeeming( $order->id, $statuses );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 		remove_filter( 'edd_is_discount_active', $record );
 
 		$this->assertNotEmpty( $statuses );
@@ -691,14 +599,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$order = $this->pending_paypal_order_with( $this->create_discount() );
 		add_filter( 'pre_http_request', array( $this, 'answer_capture_with_unrecognized_status' ), 20, 3 );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertCount( 1, $this->capture_requests() );
 		$this->assertSame( 'pending', edd_get_order( $order->id )->status );
@@ -820,14 +721,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$this->assertNotSame( $order->id, absint( EDD()->session->get( 'edd_resume_payment' ) ) );
 		$notes = edd_count_notes( array( 'object_id' => $order->id, 'object_type' => 'order' ) );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), $this->capture_requests() );
@@ -1139,13 +1033,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$order    = $this->pending_paypal_order_with( $discount );
 		add_filter( 'pre_http_request', array( $this, 'answer_capture_with_unmatched_reference' ), 20 );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => self::PAYPAL_ORDER_ID,
-			)
-		);
-		$this->_handleAjax( 'edd_capture_paypal_order' );
+		$this->request_capture( self::PAYPAL_ORDER_ID );
 
 		$this->assertSame( 'CAPTURE-1', edd_get_order( $order->id )->get_transaction_id() );
 		$this->assertSame( 'complete', edd_get_order( $order->id )->status );
@@ -1270,13 +1158,7 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		$original_order = EDD()->session->get( 'edd_resume_payment' );
 		EDD()->session->set( 'edd_resume_payment', $order->id );
 
-		$this->post(
-			array(
-				'edd_process_paypal_nonce' => wp_create_nonce( 'edd_process_paypal' ),
-				'paypal_order_id'          => ' ',
-			)
-		);
-		$response = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$response = $this->request_capture( ' ' );
 		EDD()->session->set( 'edd_resume_payment', $original_order );
 
 		$this->assertFalse( $response['success'] );
@@ -1312,11 +1194,19 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 					'purchase_units' => array(
 						array(
 							'reference_id' => ! empty( $order ) ? $order[0]->payment_key : '',
+							'amount'       => array(
+								'currency_code' => ! empty( $order ) ? $order[0]->currency : '',
+								'value'         => ! empty( $order ) ? (string) $order[0]->total : '',
+							),
 							'payments'     => array(
 								'captures' => array(
 									array(
 										'id'     => 'CAPTURE-1',
 										'status' => 'COMPLETED',
+										'amount' => array(
+											'currency_code' => ! empty( $order ) ? $order[0]->currency : '',
+											'value'         => ! empty( $order ) ? (string) $order[0]->total : '',
+										),
 									),
 								),
 							),
@@ -1506,21 +1396,6 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 	}
 
 	/**
-	 * Sets posted fields, remembering what they held before.
-	 *
-	 * @param array $fields The fields to post.
-	 * @return void
-	 */
-	private function post( $fields ) {
-		foreach ( $fields as $key => $value ) {
-			if ( ! array_key_exists( $key, $this->original_post ) ) {
-				$this->original_post[ $key ] = $_POST[ $key ] ?? null;
-			}
-			$_POST[ $key ] = $value;
-		}
-	}
-
-	/**
 	 * Runs an AJAX action that ends in an uncaught error, closing the output buffer it leaves open.
 	 *
 	 * @param string $action The AJAX action.
@@ -1557,22 +1432,6 @@ class CaptureDiscountValidationTest extends Ajax_UnitTestCase {
 		} finally {
 			EDD()->session->set( 'edd_resume_payment', $original_order );
 		}
-	}
-
-	/**
-	 * Returns the recorded requests that asked PayPal to capture.
-	 *
-	 * @return string[]
-	 */
-	private function capture_requests() {
-		return array_values(
-			array_filter(
-				$this->paypal_requests,
-				function ( $url ) {
-					return false !== strpos( $url, '/capture' );
-				}
-			)
-		);
 	}
 
 	/**

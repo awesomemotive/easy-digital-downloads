@@ -229,6 +229,7 @@ class Loader implements SubscriberInterface {
 			Components\Stripe::class,
 			Components\EmailSummariesBlurbs::class,
 			Components\NewUser::class,
+			Components\OrderOnHoldEmail::class,
 			Components\LogPruning::class,
 		);
 

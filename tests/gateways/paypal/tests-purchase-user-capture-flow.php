@@ -28,6 +28,8 @@ use EDD\Tests\PHPUnit\Ajax_UnitTestCase;
  */
 class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 
+	use PayPalSandbox;
+
 	/**
 	 * PayPal order id the mocked PayPal API returns.
 	 *
@@ -61,11 +63,7 @@ class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		add_filter( 'edd_is_test_mode', '__return_true' );
-		update_option( 'edd_paypal_sandbox_commerce_version', 'v3' );
-		update_option( 'edd_paypal_sandbox_store_id', 'test-store-id' );
-		update_option( 'edd_paypal_sandbox_hmac_key', str_repeat( 'a', 64 ) );
-		update_option( 'edd_paypal_sandbox_merchant_id', 'MERCHANT_ID' );
+		$this->connect_paypal_sandbox();
 		add_filter( 'pre_http_request', array( $this, 'mock_paypal' ), 10, 3 );
 		add_action( 'set_auth_cookie', array( $this, 'record_cookie' ), 10, 6 );
 		$this->cookies              = array();
@@ -80,10 +78,9 @@ class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'mock_paypal' ), 10 );
 		remove_action( 'set_auth_cookie', array( $this, 'record_cookie' ), 10 );
-		remove_filter( 'edd_is_test_mode', '__return_true' );
 		EDD()->session->set( self::MARKER_KEY, null );
 		edd_set_purchase_session( null );
-		EDD()->session->set( 'edd_resume_payment', null );
+		$this->disconnect_paypal_sandbox();
 		wp_set_current_user( 0 );
 		edd_clear_errors();
 
@@ -130,7 +127,22 @@ class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 					'purchase_units' => array(
 						array(
 							'reference_id' => ! empty( $order ) ? $order[0]->payment_key : '',
-							'payments'     => array( 'captures' => array( array( 'id' => 'CAPTURE-1', 'status' => 'COMPLETED' ) ) ),
+							'amount'       => array(
+								'currency_code' => ! empty( $order ) ? $order[0]->currency : '',
+								'value'         => ! empty( $order ) ? (string) $order[0]->total : '',
+							),
+							'payments'     => array(
+								'captures' => array(
+									array(
+										'id'     => 'CAPTURE-1',
+										'status' => 'COMPLETED',
+										'amount' => array(
+											'currency_code' => ! empty( $order ) ? $order[0]->currency : '',
+											'value'         => ! empty( $order ) ? (string) $order[0]->total : '',
+										),
+									),
+								),
+							),
 						),
 					),
 				)
@@ -201,11 +213,8 @@ class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 		// Fixture: the connect chain connected the guest order to the registered user.
 		$this->assertSame( $registered_user, (int) edd_get_order( $order_id )->user_id );
 
-		$_POST['edd_process_paypal_nonce'] = wp_create_nonce( 'edd_process_paypal' );
-		$_POST['paypal_order_id']          = self::PAYPAL_ORDER_ID;
-		$this->_last_response              = '';
-		$captured = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
-		unset( $_POST['edd_process_paypal_nonce'], $_POST['paypal_order_id'] );
+		$this->_last_response = '';
+		$captured             = $this->request_capture( self::PAYPAL_ORDER_ID );
 		$this->assertTrue( $captured['success'], wp_json_encode( $captured ) );
 		$this->assertSame( 'complete', edd_get_order( $order_id )->status );
 
@@ -255,11 +264,9 @@ class PurchaseUserCaptureFlowTest extends Ajax_UnitTestCase {
 
 		// The capture request arrives without the auth cookie (proxy-stripped).
 		wp_set_current_user( 0 );
-		$this->cookies                     = array();
-		$_POST['edd_process_paypal_nonce'] = wp_create_nonce( 'edd_process_paypal' );
-		$_POST['paypal_order_id']          = self::PAYPAL_ORDER_ID;
-		$this->_last_response              = '';
-		$captured = json_decode( $this->_handleAjax( 'edd_capture_paypal_order' ), true );
+		$this->cookies        = array();
+		$this->_last_response = '';
+		$captured             = $this->request_capture( self::PAYPAL_ORDER_ID );
 		$this->assertTrue( $captured['success'], wp_json_encode( $captured ) );
 
 		$this->assertSame( array( $buyer ), $this->cookies );

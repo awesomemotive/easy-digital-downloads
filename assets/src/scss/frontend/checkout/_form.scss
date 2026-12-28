@@ -20,7 +20,6 @@
 	}
 
 	.edd-description {
-		color: #666;
 		font-size: 80%;
 		display: block;
 		margin: 0 0 5px;
@@ -30,7 +29,6 @@
 	textarea.edd-input,
 	select.edd-select {
 		display: block;
-		width: 70%;
 	}
 
 	select.edd-select.edd-select-small {
@@ -40,7 +38,7 @@
 
 	input.edd-input.error,
 	textarea.edd-input.error {
-		border-color: #c4554e;
+		border-color: var(--edd-error);
 	}
 
 	> p,
@@ -49,17 +47,8 @@
 	}
 
 	span.edd-required-indicator {
-		color: #b94a48;
+		color: var(--edd-error);
 		display: inline;
-	}
-
-	textarea,
-	input[type="text"],
-	input[type="email"],
-	input[type="password"],
-	input[type="tel"],
-	select {
-		padding: 4px 6px;
 	}
 
 	input[type="radio"] {
@@ -78,7 +67,6 @@
 	}
 
 	.edd-payment-icons {
-		display: -ms-flexbox;
 		display: flex;
 		margin: 0 0 8px;
 	}
@@ -104,7 +92,7 @@
 	}
 
 	fieldset {
-		border: 1px solid #eee;
+		border: 1px solid var(--edd-border-subtle);
 		padding: 1.387em;
 		margin: 0 0 21px;
 	}
@@ -143,19 +131,24 @@
 	#edd_show_discount,
 	.edd-cart-adjustment,
 	#edd_final_total_wrap {
-		background: #fafafa;
-		color: #666;
+		background: var(--edd-surface-subtle);
+		color: var(--edd-text-muted);
 		padding: 0.5em 1.387em;
 	}
 
 	#edd-discount-code-wrap,
 	#edd_final_total_wrap,
 	#edd_show_discount {
-		border: 1px solid #eee;
+		border: 1px solid var(--edd-border-subtle);
 	}
 
 	.edd-cart-adjustment {
 		padding: 1.387em;
+
+		// The box is already muted, and muting again from its color drops below 4.5:1.
+		.edd-description {
+			color: var(--edd-text-description, inherit);
+		}
 	}
 
 	.edd-cart-adjustment input.edd-input,
@@ -164,9 +157,15 @@
 		display: inline-block;
 	}
 
-	.edd-cart-adjustment input.edd-submit {
-		padding: 3px 12px;
-		margin-bottom: 2px;
+	.edd-discount-code-field-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+
+		.edd-input {
+			flex: 1 1 12rem;
+			width: auto;
+		}
 	}
 
 	#edd-discount-error-wrap {

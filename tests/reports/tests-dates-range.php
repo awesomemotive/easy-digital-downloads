@@ -48,6 +48,22 @@ class Dates_Range extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::defaults
+	 */
+	public function test_defaults_ignores_the_filter_that_options_applies() {
+		add_filter( 'edd_report_date_options', array( $this, 'add_last_7_days' ) );
+		$filtered   = Range::options();
+		$defaults   = Range::defaults();
+		$unfiltered = array_diff_key( $filtered, array( 'last_7_days' => true ) );
+
+		remove_filter( 'edd_report_date_options', array( $this, 'add_last_7_days' ) );
+
+		$this->assertArrayHasKey( 'last_7_days', $filtered );
+		$this->assertArrayNotHasKey( 'last_7_days', $defaults );
+		$this->assertSame( $unfiltered, $defaults );
+	}
+
+	/**
 	 * @covers ::options
 	 */
 	public function test_options_does_not_initialize_the_reports_api() {

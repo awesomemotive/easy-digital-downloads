@@ -96,7 +96,7 @@ class CheckoutAssets implements SubscriberInterface {
 		wp_enqueue_style(
 			'edd-checkout-style',
 			EDD_BLOCKS_URL . 'build/checkout/style-index.css',
-			array(),
+			array( 'edd-components' ),
 			edd_admin_get_script_version()
 		);
 	}

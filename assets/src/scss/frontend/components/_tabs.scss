@@ -1,0 +1,55 @@
+@use "mixins";
+
+/**
+ * Underline tabs.
+ *
+ * The tab list scrolls instead of wrapping. Its divider is an inset shadow,
+ * so the scroller's content is not taller than its box.
+ */
+.edd-tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 0.25rem;
+	overflow-x: auto;
+	overflow-y: hidden;
+	box-shadow: inset 0 -1px 0 var(--edd-border-subtle);
+}
+
+.edd-tabs__tab {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0.5rem 1rem;
+	font: inherit;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	background: none;
+	color: var(--edd-text-muted);
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	box-shadow: none;
+
+	&:hover {
+		color: inherit;
+	}
+
+	// Block themes ring anything on plain `:focus`, and around a selected tab that ring cuts across the underline.
+	&:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	&:focus-visible {
+
+		@include mixins.focus-ring(-2px);
+	}
+
+	&[aria-selected="true"] {
+		color: inherit;
+		border-bottom-color: mixins.$accent;
+	}
+}
+
+.edd-tabs__panel[hidden] {
+	display: none;
+}

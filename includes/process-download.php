@@ -516,6 +516,7 @@ function edd_get_file_ctype( $extension ) {
 		case 'au'       : $ctype = "audio/basic"; break;
 		case 'aw'       : $ctype = "application/applixware"; break;
 		case 'avi'      : $ctype = "video/x-msvideo"; break;
+		case 'avif'     : $ctype = "image/avif"; break;
 		case 'bcpio'    : $ctype = "application/x-bcpio"; break;
 		case 'bin'      : $ctype = "application/octet-stream"; break;
 		case 'bmp'      : $ctype = "image/bmp"; break;
@@ -1005,6 +1006,9 @@ function edd_process_signed_download_url( $args ) {
  *                       price ID is null, rather than any order item for the product. Also,
  *                       $args now accepts a `file_key`. When one is passed, a directly purchased
  *                       item grants access only to the files its price option is entitled to.
+ * @since 3.7.4 A bundle grants only the entries its purchased price option includes, and an
+ *                       entry naming a price option grants only that option's files. An entry naming
+ *                       no price option is the whole product.
  * @return bool
  */
 function edd_order_grants_access_to_download_files( $args ) {
@@ -1067,9 +1071,10 @@ function edd_order_grants_access_to_download_files( $args ) {
 
 	$order_items = edd_get_order_items(
 		array(
+			// Berlin's no-limit value.
+			'number'   => 0,
 			'order_id' => $args['order_id'],
 			'status'   => edd_get_deliverable_order_item_statuses(),
-			'fields'   => 'product_id',
 		)
 	);
 
@@ -1079,20 +1084,21 @@ function edd_order_grants_access_to_download_files( $args ) {
 	}
 
 	// Include some fallback checks for incorrectly created download URLs and bundled items.
-	$product_to_check = isset( $args['price_id'] ) && is_numeric( $args['price_id'] ) ? "{$args['product_id']}_{$args['price_id']}" : $args['product_id'];
-	foreach ( $order_items as $product_id ) {
-		$download = edd_get_download( $product_id );
+	$link_names_price_option = is_numeric( $args['price_id'] );
+	$product_to_check        = $link_names_price_option ? "{$args['product_id']}_{$args['price_id']}" : $args['product_id'];
+	foreach ( $order_items as $order_item ) {
+		$download = edd_get_download( $order_item->product_id );
 		if ( ! $download instanceof EDD_Download ) {
 			continue;
 		}
 
-		// Check if the requested download is part of a bundle.
-		if ( 'bundle' === $download->type && in_array( $product_to_check, $download->get_bundled_downloads() ) ) {
-			return true;
+		// Check if the requested download is part of a bundle. An entry naming no price option is the whole product.
+		if ( 'bundle' === $download->type && in_array( $product_to_check, $download->get_variable_priced_bundled_downloads( $order_item->price_id ) ) ) {
+			return ! $link_names_price_option || ! $file_is_withheld;
 		}
 
 		// Check if the requested download is not variably priced but incorrectly included a price ID.
-		if ( empty( $args['price_id'] ) && $args['product_id'] == $product_id && ! $download->has_variable_prices() ) {
+		if ( empty( $args['price_id'] ) && $args['product_id'] == $order_item->product_id && ! $download->has_variable_prices() ) {
 			return true;
 		}
 	}

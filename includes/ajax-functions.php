@@ -213,6 +213,9 @@ function edd_ajax_add_to_cart() {
 		$post_data = array();
 	}
 
+	// A request with no price IDs never enters the loop, but the response still reads this.
+	$price_id = null;
+
 	foreach ( $to_add as $options ) {
 
 		if ( $_POST['download_id'] == $options['price_id'] ) {
@@ -302,7 +305,7 @@ function edd_ajax_apply_discount() {
 
 		if ( is_user_logged_in() ) {
 			$user = get_current_user_id();
-		} else {
+		} elseif ( isset( $_POST['form'] ) && is_string( $_POST['form'] ) ) { // WPCS: CSRF ok.
 			parse_str( $_POST['form'], $form ); // WPCS: CSRF ok.
 			if ( ! empty( $form['edd_email'] ) ) {
 				$user = urldecode( $form['edd_email'] );

@@ -79,7 +79,7 @@ function update_button_color_class( $class ) {
  * and manually enqueue the block style on demand.
  *
  * @since 2.0.8
- * @param array $metadata
+ * @param array $metadata The block metadata.
  * @return array
  */
 function filter_block_type_metadata( $metadata ) {
@@ -94,6 +94,34 @@ function filter_block_type_metadata( $metadata ) {
 	return $metadata;
 }
 add_filter( 'block_type_metadata', __NAMESPACE__ . '\filter_block_type_metadata' );
+
+/**
+ * Makes an EDD block's own stylesheets depend on the shared components stylesheet.
+ *
+ * Added as a dependency rather than a block.json `style` entry, which would rename the block's
+ * stylesheet handle. Skipped in the admin, where the components stylesheet would reach the
+ * editor's own screens; the editor canvas inlines it instead.
+ *
+ * @since 3.7.4
+ * @param array $settings The block type settings, with its style handles registered.
+ * @param array $metadata The block metadata.
+ * @return array
+ */
+function add_components_style_dependency( $settings, $metadata ) {
+	if ( is_admin() || empty( $settings['style_handles'] ) || 0 !== strpos( $metadata['name'] ?? '', 'edd/' ) ) {
+		return $settings;
+	}
+
+	$styles = wp_styles();
+	foreach ( $settings['style_handles'] as $handle ) {
+		if ( 'edd-components' !== $handle && isset( $styles->registered[ $handle ] ) && ! in_array( 'edd-components', $styles->registered[ $handle ]->deps, true ) ) {
+			$styles->registered[ $handle ]->deps[] = 'edd-components';
+		}
+	}
+
+	return $settings;
+}
+add_filter( 'block_type_metadata_settings', __NAMESPACE__ . '\add_components_style_dependency', 10, 2 );
 
 /**
  * Enqueue the block style on demand.
@@ -129,7 +157,8 @@ add_filter( 'render_block', __NAMESPACE__ . '\enqueue_on_render', 10, 2 );
  * Enqueue the base styles for a block.
  *
  * @since 2.0.8
- * @param string $block_name
+ * @since 3.7.4 Depends on the shared components stylesheet.
+ * @param string $block_name The block name, including the `edd/` namespace.
  * @return void
  */
 function enqueue_base_styles( $block_name ) {
@@ -143,7 +172,7 @@ function enqueue_base_styles( $block_name ) {
 	wp_enqueue_style(
 		"edd-{$block_name}-style",
 		$style_uri,
-		array( 'edd-blocks' ),
+		array( 'edd-blocks', 'edd-components' ),
 		EDD_VERSION
 	);
 }

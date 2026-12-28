@@ -101,6 +101,8 @@ class ItemAmount {
 		$discount_amount = 0;
 
 		foreach ( $this->discounts as $discount ) {
+			// Cap each share at what is left of the item so that no share can be negative.
+			$remaining_item_amount = max( 0, $item_amount - $discount_amount );
 
 			// Make sure the discount is not excluded from this item.
 			$excluded_products = array_map( 'intval', $discount->get_excluded_products() );
@@ -127,7 +129,7 @@ class ItemAmount {
 							if ( 'flat' === $discount->get_type() && 'global' !== $discount->get_scope() ) {
 								// Handle flat discount with proper distribution among eligible items (not_global scope only).
 								$eligible_items   = $this->get_eligible_items_for_product_requirements( $discount );
-								$item_discount    = $this->calculate_item_flat_discount( $discount, $eligible_items );
+								$item_discount    = min( $this->calculate_item_flat_discount( $discount, $eligible_items ), $remaining_item_amount );
 								$discount_amount += $item_discount;
 
 								// Store the discount amount for the item.
@@ -136,15 +138,11 @@ class ItemAmount {
 								$processed = true;
 							} elseif ( 'flat' !== $discount->get_type() ) {
 								// Handle percentage discount (existing logic).
-								$discount_amount += ( $item_amount - $discount->get_discounted_amount( $item_amount ) );
+								$percentage_share = $this->get_percentage_share( $discount, $item_amount, $remaining_item_amount );
+								$discount_amount += $percentage_share['amount'];
 
 								// Store the discount amount for the item.
-								$itemized_discounts[ $discount->get_code() ] = edd_format_amount(
-									$discount->get_applied_discount_amount( $item_amount ),
-									true,
-									'',
-									'data'
-								);
+								$itemized_discounts[ $discount->get_code() ] = $percentage_share['applied'];
 
 								// Flat discounts with global scope are processed globally, even if there are product requirements.
 								$processed = true;
@@ -171,30 +169,21 @@ class ItemAmount {
 
 			// Get the discount amount for a percentage discount.
 			if ( 'flat' !== $discount->get_type() ) {
-				$discount_amount += ( $item_amount - $discount->get_discounted_amount( $item_amount ) );
+				$percentage_share = $this->get_percentage_share( $discount, $item_amount, $remaining_item_amount );
+				$discount_amount += $percentage_share['amount'];
 
 				// Store the discount amount for the item.
-				$itemized_discounts[ $discount->get_code() ] = edd_format_amount(
-					$discount->get_applied_discount_amount( $item_amount ),
-					true,
-					'',
-					'data'
-				);
+				$itemized_discounts[ $discount->get_code() ] = $percentage_share['applied'];
 
 				continue;
 			}
 
 			// Get the discount amount for a flat discount using the helper method.
-			$item_discount    = $this->calculate_item_flat_discount( $discount );
+			$item_discount    = min( $this->calculate_item_flat_discount( $discount ), $remaining_item_amount );
 			$discount_amount += $item_discount;
 
 			// Store the discount amount for the item.
 			$itemized_discounts[ $discount->get_code() ] = edd_format_amount( $item_discount, true, '', 'data' );
-
-			// Make sure the discount amount doesn't exceed the item amount.
-			if ( $discount_amount > $item_amount ) {
-				$discount_amount = $item_amount;
-			}
 
 			// Add the discount amount to the global flat discount total.
 			$edd_flat_discount_total += $discount_amount;
@@ -203,25 +192,23 @@ class ItemAmount {
 		$discount_amount = edd_format_amount( $discount_amount, true, '', 'data' );
 
 		if ( $per_discount ) {
-			// Make sure that the total of the itemized discounts is not greater than the total discount amount.
 			$total_itemized_discounts = array_sum( $itemized_discounts );
 
-			/**
-			 * If the total of the itemized discounts is greater than the total discount amount,
-			 * We need to adjust the 'last' itemized discount to make sure the sum is equal to the total discount amount.
-			 */
+			// Stored percent shares are not capped, and per-code rounding can also push the sum past the total, so trim any excess from the last codes without taking any below zero.
 			if ( $total_itemized_discounts > $discount_amount ) {
-				// Get the last discount key.
-				$last_discount_key = array_key_last( $itemized_discounts );
+				$decimals = edd_currency_decimal_filter();
+				$excess   = round( $total_itemized_discounts - (float) $discount_amount, $decimals );
 
-				// Unset the last discount.
-				unset( $itemized_discounts[ $last_discount_key ] );
+				foreach ( array_reverse( array_keys( $itemized_discounts ) ) as $discount_code ) {
+					if ( $excess <= 0 ) {
+						break;
+					}
 
-				// Recalculate the total of the itemized discounts.
-				$total_itemized_discounts = array_sum( $itemized_discounts );
-
-				// Now re-add the last discount key with the difference between the total discount amount and the total of the itemized discounts.
-				$itemized_discounts[ $last_discount_key ] = edd_format_amount( $discount_amount - $total_itemized_discounts, true, '', 'data' );
+					$share                                = (float) $itemized_discounts[ $discount_code ];
+					$take                                 = min( $excess, $share );
+					$excess                               = round( $excess - $take, $decimals );
+					$itemized_discounts[ $discount_code ] = edd_format_amount( $share - $take, true, '', 'data' );
+				}
 			}
 
 			return array(
@@ -231,6 +218,57 @@ class ItemAmount {
 		}
 
 		return $discount_amount;
+	}
+
+	/**
+	 * Gets how much each discount takes off a set of items when all the discounts apply together.
+	 *
+	 * Each item's shares come from its per-discount breakdown, so the amounts add up to
+	 * the item discounts even when the discounts together would exceed an item.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param array                    $items     The items, each with an `item_price`.
+	 * @param \EDD_Discount[]|string[] $discounts The discounts, in the order they apply.
+	 * @return float[] The discount amounts, keyed by discount code.
+	 */
+	public static function get_amounts_by_code( $items, $discounts ): array {
+		$amounts = array();
+
+		if ( ! is_array( $items ) || empty( $items ) ) {
+			return $amounts;
+		}
+
+		foreach ( $items as $item ) {
+			$item_amount_calculator = new self( $item, $items, $discounts, $item['item_price'] );
+			$breakdown              = $item_amount_calculator->get_discount_amount( true );
+
+			foreach ( $breakdown['discounts'] as $code => $share ) {
+				$amounts[ $code ] = ( $amounts[ $code ] ?? 0 ) + (float) $share;
+			}
+		}
+
+		return $amounts;
+	}
+
+	/**
+	 * Gets one percentage discount's share of the item, with the amount capped at what is left of the item.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param \EDD_Discount $discount              The discount object.
+	 * @param float         $item_amount           The item amount.
+	 * @param float         $remaining_item_amount What is left of the item after the earlier discounts.
+	 * @return array {
+	 *     @type float  $amount  The amount added to the item discount.
+	 *     @type string $applied The stored share, after the applied discount amount filter.
+	 * }
+	 */
+	private function get_percentage_share( $discount, $item_amount, $remaining_item_amount ): array {
+		return array(
+			'amount'  => min( $item_amount - $discount->get_discounted_amount( $item_amount ), $remaining_item_amount ),
+			'applied' => edd_format_amount( $discount->get_applied_discount_amount( $item_amount ), true, '', 'data' ),
+		);
 	}
 
 	/**

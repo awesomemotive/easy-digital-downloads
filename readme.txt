@@ -4,9 +4,9 @@ Plugin URI: https://easydigitaldownloads.com
 Contributors: easydigitaldownloads, am, cklosows, littlerchicken, alhoseany, misulicus, smub, chriscct7, sumobi, johnjamesjacoby
 Tags: ecommerce, payments, sell digital products, digital store, stripe
 Requires at least: 6.7
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable Tag: 3.7.3
+Stable Tag: 3.7.4
 License: GPLv2 or later
 
 The #1 eCommerce plugin to sell digital products & subscriptions. Accept payments with Stripe & PayPal. Sell ebooks, software & more.
@@ -293,6 +293,59 @@ Yes, with an Extended Pass you get access to [Recurring Payments](https://easydi
 8. Checkout Form Block - Default Theme
 
 == Changelog ==
+= 3.7.4 =
+* NEW: Emails - Added an Order On Hold email that tells the store when an order is put on hold or disputed, and why.
+* NEW: Invoices - PDF invoices can now be attached to purchase receipt emails, and Download PDF and bulk downloads are now generated on the server.
+* Security: Strengthened CAPTCHA verification on checkout, including PayPal card payments, and on the registration and lost password forms.
+* Security: Stripe payment completion now checks the order's current status first.
+* Security: Improved validation of PayPal checkout payments, including card field and Fastlane payments.
+* Security: Added stricter validation of request actions sent to the store.
+* Security: Improved permission checks for product file attachments.
+* Security: Strengthened amount verification for PayPal Standard payments and refunds.
+* Security: Payment gateway purchase processing now verifies the checkout request.
+* Security: Tightened file access checks for bundled products.
+* Security: Improved verification of Stripe payments before an order is completed.
+* Security: Strengthened validation of the Stripe payment mode used by checkout requests.
+* Security: Tightened validation of password reset form submissions.
+* Admin: Improved output of customer names in the Sales Summary dashboard widget and the Users list.
+* Admin: Confirmation dialogs and the notifications panel now stay hidden when closed, even when the active theme's admin styles force dialogs to display.
+* API: Requests with a malformed key or token are now rejected cleanly instead of logging PHP errors.
+* Blocks: The Register block can be submitted again when a CAPTCHA provider is configured.
+* Cart: An add to cart request with no price options no longer logs a PHP warning.
+* Cart: Improved validation of cart and session data.
+* Checkout: CAPTCHA on Checkout can now be used with the checkout shortcode.
+* Checkout: Buy Now buttons fall back to the standard checkout while CAPTCHA on Checkout applies.
+* Checkout: When the CAPTCHA cannot load, checkout now shows an error instead of doing nothing, and keyboard and screen reader users no longer reach the CAPTCHA field.
+* Checkout: Fields, buttons and notices now follow the theme's colors, including on dark themes, with matching heights and a visible keyboard focus ring.
+* Discounts: Applying a discount without the checkout form no longer logs a PHP warning.
+* Discounts: A product-specific flat discount no longer takes more than the price of the item it applies to.
+* Downloads: File URLs keep their percent-encoded characters, such as `%20`, when a product is saved or imported.
+* Downloads: Saving a download no longer resets its purchase button behavior while Buy Now is unavailable.
+* Downloads: AVIF images in the protected uploads folder now load like other images.
+* Emails: An email sent for the first time on a store, such as an extension's new admin notification, is now delivered instead of being skipped.
+* Emails: An email whose template can no longer be loaded now sends based on its saved settings instead of stopping with a fatal error.
+* Emails: Purchase receipts and other emails sent alongside an admin sale notice keep the store's Reply-To address when "Reply to customer" is enabled.
+* Emails: Admin emails can show why an order is on hold with the new {hold_reason} tag.
+* Emails: Added a {current_date} tag that shows the date an email is sent, in the store's date format and timezone.
+* IP Addresses: Customer IP addresses are now read from forwarded headers only when a trusted proxy sends them. Stores behind Cloudflare have Trust Cloudflare turned on automatically the first time a store manager opens wp-admin through Cloudflare.
+* Licenses: Extension update checks no longer log warnings or offer an update when the licensing server returns incomplete version details.
+* Notifications: Notifications aimed at a WordPress version now show on that version's beta and RC builds.
+* Orders: Orders held because a discount had no uses left now name that reason on the order screen.
+* PayPal: Checkout no longer fails when the Failed Transaction Page setting points to a deleted page.
+* PayPal: The PayPal buttons are now enabled for logged-in customers when CAPTCHA on Checkout is active.
+* Shortcodes: The registration shortcode now shows the CAPTCHA.
+* Stripe: A purchase submitted twice now creates one order, subscription, and license key for its single payment.
+* Stripe: The checkout loading indicator now stays visible until a slow purchase finishes.
+* Stripe: An order held for discount review no longer gets a second charge note when its payment is completed again.
+* Dev: Added `EDD\Utils\Lock`, a named atomic lock with renewal, for work only one request may perform at a time.
+* Dev: The `edd_after_setting_output` filter now gets the bare setting ID for select and checkbox toggle settings, the same as every other setting type.
+* Dev: Added License and License URI to the plugin header, and updated Tested up to to 7.2.
+
+View the full changelog at [https://easydigitaldownloads.com/changelogs/plugin/easy-digital-downloads/](https://easydigitaldownloads.com/changelogs/plugin/easy-digital-downloads/?utm_medium=readme&utm_source=wporg&utm_campaign=edd-plugin&utm_term=description)
+
+= 3.7.3.1 =
+* Security: Improved validation of session data and password reset requests.
+
 = 3.7.3 =
 * NEW: Customers - The customer screen now shows the date and IP address of the customer's last login, and both are included in personal data exports.
 * Security: Strengthened account verification when completing a PayPal order.
@@ -318,8 +371,6 @@ Yes, with an Extended Pass you get access to [Recurring Payments](https://easydi
 * Dev: Deprecated EDD_Download::create(); use wp_insert_post() instead.
 * Dev: EDD_Payment now loads most properties the first time they're read, which cuts its query count; the edd/payments/defer_properties filter turns eager loading back on.
 * Dev: The order and tax rate admin screens now use React and native dialogs instead of Backbone and jQuery UI.
-
-View the full changelog at [https://easydigitaldownloads.com/changelogs/plugin/easy-digital-downloads/](https://easydigitaldownloads.com/changelogs/plugin/easy-digital-downloads/?utm_medium=readme&utm_source=wporg&utm_campaign=edd-plugin&utm_term=description)
 
 = 3.7.2 =
 * Security: Fixed a missing authorization check when sending a test Email Summary.

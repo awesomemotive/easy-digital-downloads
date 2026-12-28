@@ -886,6 +886,26 @@ class Column extends Base {
 		return $value;
 	}
 
+	/**
+	 * Sanitizes a stored text value so it can never carry markup.
+	 *
+	 * Output must still be escaped where these values are displayed; this only keeps the stored
+	 * value free of tag-like spans. A `<` that opens no closed tag is stored encoded as `&lt;`.
+	 * `wp_kses()` is not used because its result differs between WordPress versions.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param mixed $value The incoming column value.
+	 * @return mixed The sanitized value, unchanged when not a string.
+	 */
+	public static function validate_text( $value ) {
+		if ( ! is_string( $value ) ) {
+			return $value;
+		}
+
+		return sanitize_text_field( preg_replace( '/<\s*\/?\s*[a-z!?][^>]*>/i', '', $value ) );
+	}
+
 	/** Table Helpers *********************************************************/
 
 	/**

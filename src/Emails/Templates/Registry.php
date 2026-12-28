@@ -59,6 +59,7 @@ class Registry {
 				'password_reset'             => PasswordReset::class,
 				'stripe_early_fraud_warning' => StripeEarlyFraudWarning::class,
 				'login_link'                 => LoginLink::class,
+				'order_on_hold'              => OrderOnHold::class,
 			);
 
 			$this->emails = apply_filters( 'edd_email_registered_templates', $emails );
@@ -168,12 +169,24 @@ class Registry {
 			return $this->make_email_class( $emails[ $email->email_id ], array( $email->email_id, $email ) );
 		}
 
-		// Otherwise, loop through the array of emails and try to find it.
-		foreach ( $emails as $key => $email ) {
+		// Build only the template registered under this ID, so other templates are not installed.
+		if ( array_key_exists( $id, $emails ) ) {
 			try {
-				$email = $this->make_email_class( $email, array( $key ) );
-				if ( $email->email_id === $id ) {
-					return $email;
+				$template = $this->get_matching_template( $emails[ $id ], $id, $id );
+				if ( $template ) {
+					return $template;
+				}
+			} catch ( Exception $e ) {
+				return null;
+			}
+		}
+
+		// Otherwise, loop through the array of emails and try to find it.
+		foreach ( $emails as $key => $class_name ) {
+			try {
+				$template = $this->get_matching_template( $class_name, $key, $id );
+				if ( $template ) {
+					return $template;
 				}
 			} catch ( Exception $e ) {
 				// Do nothing.
@@ -221,5 +234,22 @@ class Registry {
 		}
 
 		return new $class_name( ...$arguments );
+	}
+
+	/**
+	 * Builds the template registered under a key and returns it if it reports the requested ID.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $class_name The template class name.
+	 * @param string $key        The key the template is registered under.
+	 * @param string $id         The requested email ID.
+	 * @return EmailTemplate|null
+	 * @throws Exception If the class does not exist or does not extend the `EmailTemplate` class.
+	 */
+	private function get_matching_template( $class_name, $key, $id ) {
+		$template = $this->make_email_class( $class_name, array( $key ) );
+
+		return $template->email_id === $id ? $template : null;
 	}
 }

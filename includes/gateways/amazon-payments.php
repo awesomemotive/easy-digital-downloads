@@ -851,10 +851,13 @@ final class EDD_Amazon_Payments {
 	 *
 	 * @since  2.4
 	 * @since  3.7.2 Builds the order before the charge, so an order whose discount can't be claimed is refused unpaid.
-	 * @param  $purchase_data array Cart details
+	 * @param  array $purchase_data Cart details.
 	 * @return void
 	 */
 	public function process_purchase( $purchase_data ) {
+		if ( ! \EDD\Gateways\Nonce::verify( $purchase_data ) ) {
+			wp_die( esc_html__( 'Nonce verification has failed', 'easy-digital-downloads' ), esc_html__( 'Error', 'easy-digital-downloads' ), array( 'response' => 403 ) );
+		}
 
 		if ( empty( $purchase_data['post_data']['edd_amazon_reference_id'] ) ) {
 			edd_set_error( 'missing_reference_id', __( 'Missing Reference ID, please try again.', 'easy-digital-downloads' ) );

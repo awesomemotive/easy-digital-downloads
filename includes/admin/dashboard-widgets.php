@@ -2,29 +2,27 @@
 /**
  * Dashboard Widgets
  *
- * @package     EDD
- * @subpackage  Admin/Dashboard
- * @copyright   Copyright (c) 2018, Easy Digital Downloads, LLC
- * @license     http://opensource.org/licenses/gpl-2.0.php GNU Public License
+ * @package     EDD\AdminDashboard
+ * @copyright   Copyright (c) 2018, Sandhills Development, LLC
+ * @license     https://opensource.org/licenses/gpl-2.0.php GNU Public License
  * @since       1.0
  */
 
-// Exit if accessed directly
+// Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 /**
  * Registers the dashboard widgets
  *
- * @author Sunny Ratilal
  * @since 1.2.2
  * @return void
  */
 function edd_register_dashboard_widgets() {
 	if ( current_user_can( apply_filters( 'edd_dashboard_stats_cap', 'view_shop_reports' ) ) ) {
-		wp_add_dashboard_widget( 'edd_dashboard_sales', __('Easy Digital Downloads Sales Summary','easy-digital-downloads' ), 'edd_dashboard_sales_widget' );
+		wp_add_dashboard_widget( 'edd_dashboard_sales', __( 'Easy Digital Downloads Sales Summary', 'easy-digital-downloads' ), 'edd_dashboard_sales_widget' );
 	}
 }
-add_action('wp_dashboard_setup', 'edd_register_dashboard_widgets', 10 );
+add_action( 'wp_dashboard_setup', 'edd_register_dashboard_widgets', 10 );
 
 /**
  * Sales Summary Dashboard Widget
@@ -33,7 +31,6 @@ add_action('wp_dashboard_setup', 'edd_register_dashboard_widgets', 10 );
  * the current month's sales and earnings, total sales and earnings best selling
  * downloads as well as recent purchases made on your EDD Store.
  *
- * @author Sunny Ratilal
  * @since 1.2.2
  * @return void
  */
@@ -110,14 +107,15 @@ function edd_get_dashboard_sales_widget_data() {
  * @since 2.1
  * @return void
  */
-function edd_load_dashboard_sales_widget( ) {
+function edd_load_dashboard_sales_widget() {
 
 	if ( ! current_user_can( apply_filters( 'edd_dashboard_stats_cap', 'view_shop_reports' ) ) ) {
 		die();
 	}
 
 	$stats = new EDD_Payment_Stats();
-	$data  = edd_get_dashboard_sales_widget_data(); ?>
+	$data  = edd_get_dashboard_sales_widget_data();
+	?>
 	<div class="edd_dashboard_widget">
 		<div class="table table_left table_current_month">
 			<table>
@@ -211,7 +209,8 @@ function edd_load_dashboard_sales_widget( ) {
 			)
 		);
 
-		if ( $orders ) { ?>
+		if ( $orders ) {
+			?>
 		<div class="table recent_orders">
 			<h3><?php esc_html_e( 'Recent Orders', 'easy-digital-downloads' ); ?></h3>
 			<ul>
@@ -222,8 +221,7 @@ function edd_load_dashboard_sales_widget( ) {
 						'page' => 'edd-payment-history',
 						'view' => 'view-order-details',
 						'id'   => urlencode( $order->id ),
-					),
-					admin_url( 'edit.php' )
+					)
 				);
 				?>
 				<li class="edd_order_label">
@@ -241,7 +239,7 @@ function edd_load_dashboard_sales_widget( ) {
 									$item_count,
 									'easy-digital-downloads'
 								),
-								$customer_name,
+								esc_html( $customer_name ),
 								$item_count,
 								edd_currency_filter( edd_format_amount( edd_get_order_total( $order->id ) ), $order->currency )
 							)
@@ -271,12 +269,20 @@ function edd_load_dashboard_sales_widget( ) {
 				'edd_sales_summary_widget_after_orders',
 				'Note: The replacement hook uses the EDD 3.0 order objects, instead of payment objects. Developers will need to make adjustments accordingly.'
 			);
-			do_action( 'edd_sales_summary_widget_after_purchases', edd_get_payments( array( 'number' => 5, 'status' => 'complete' ) ) );
+			do_action(
+				'edd_sales_summary_widget_after_purchases',
+				edd_get_payments(
+					array(
+						'number' => 5,
+						'status' => 'complete',
+					)
+				)
+			);
 		}
 		?>
 	</div>
 	<?php
-	die();
+	edd_die();
 }
 add_action( 'wp_ajax_edd_load_dashboard_widget', 'edd_load_dashboard_sales_widget' );
 

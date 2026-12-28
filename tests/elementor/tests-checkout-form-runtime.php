@@ -1515,19 +1515,19 @@ class Tests_Checkout_Form_Layer_Runtime extends EDD_UnitTestCase {
 	}
 
 	// -----------------------------------------------------------------------
-	// render_form_bottom() captcha branch: the checkout captcha renders after
-	// the bottom hook when can_do_captcha() is true, mirroring the block
-	// purchase form. The classic/gateway-AJAX form never emits it, so without
-	// this branch the Elementor path would omit the checkout captcha.
+	// render_form_bottom() fires edd_checkout_form_bottom, where
+	// EDD\Captcha\Handler renders the checkout captcha when can_do_captcha()
+	// is true, so the Elementor form carries it like every checkout form.
 	// -----------------------------------------------------------------------
 
 	/**
-	 * render_form_bottom fires edd_checkout_form_bottom and, when
-	 * can_do_captcha() is true, renders the checkout captcha field.
+	 * render_form_bottom fires edd_checkout_form_bottom, which renders the
+	 * checkout captcha field when can_do_captcha() is true.
 	 *
 	 * @since 3.7.0
 	 *
 	 * @covers \EDD\Elementor\Checkout\FormLayer::render_form_bottom
+	 * @covers \EDD\Captcha\Handler::render_checkout
 	 */
 	public function test_render_form_bottom_renders_captcha_when_enabled() {
 		edd_update_option( 'captcha_provider', 'recaptcha' );
@@ -1537,7 +1537,7 @@ class Tests_Checkout_Form_Layer_Runtime extends EDD_UnitTestCase {
 
 		$this->assertTrue(
 			\EDD\Captcha\Utility::can_do_captcha(),
-			'Captcha must be enabled so the render_form_bottom captcha branch is exercised.'
+			'Captcha must be enabled so edd_checkout_form_bottom renders the captcha field.'
 		);
 
 		$fired = false;
@@ -1560,17 +1560,18 @@ class Tests_Checkout_Form_Layer_Runtime extends EDD_UnitTestCase {
 		$this->assertStringContainsString(
 			'edd-blocks-recaptcha',
 			$output,
-			'When can_do_captcha() is true, render_form_bottom must render the checkout captcha field (block parity) that the classic/gateway-AJAX form omits.'
+			'When can_do_captcha() is true, the edd_checkout_form_bottom hook fired by render_form_bottom must render the checkout captcha field.'
 		);
 	}
 
 	/**
-	 * render_form_bottom fires edd_checkout_form_bottom but renders no captcha
-	 * field when captcha is disabled.
+	 * render_form_bottom fires edd_checkout_form_bottom, which renders no
+	 * captcha field when captcha is disabled.
 	 *
 	 * @since 3.7.0
 	 *
 	 * @covers \EDD\Elementor\Checkout\FormLayer::render_form_bottom
+	 * @covers \EDD\Captcha\Handler::render_checkout
 	 */
 	public function test_render_form_bottom_skips_captcha_when_disabled() {
 		edd_delete_option( 'recaptcha_checkout' );
@@ -1578,7 +1579,7 @@ class Tests_Checkout_Form_Layer_Runtime extends EDD_UnitTestCase {
 
 		$this->assertFalse(
 			\EDD\Captcha\Utility::can_do_captcha(),
-			'Captcha must be disabled for the skip branch.'
+			'Captcha must be disabled so no captcha field renders.'
 		);
 
 		$fired = false;

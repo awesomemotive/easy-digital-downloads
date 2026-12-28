@@ -31,16 +31,15 @@ class Range {
 	private static $options = null;
 
 	/**
-	 * Retrieves key/label pairs of date range options for use in a drop-down.
+	 * Retrieves the key/label pairs core defines, before the `edd_report_date_options` filter.
 	 *
 	 * Call no earlier than `init`. Labels are translated once and cached for the rest of the request.
-	 * The edd_report_date_options filter runs on every call.
 	 *
-	 * @since 3.7.3
+	 * @since 3.7.4
 	 *
-	 * @return array Key/label pairs of date range options.
+	 * @return array Key/label pairs of the date range options core defines.
 	 */
-	public static function options(): array {
+	public static function defaults(): array {
 		if ( is_null( self::$options ) ) {
 			self::$options = array(
 				'other'        => __( 'Custom', 'easy-digital-downloads' ),
@@ -58,6 +57,20 @@ class Range {
 			);
 		}
 
+		return self::$options;
+	}
+
+	/**
+	 * Retrieves key/label pairs of date range options for use in a drop-down.
+	 *
+	 * Call no earlier than `init`. Labels are translated once and cached for the rest of the request.
+	 * The edd_report_date_options filter runs on every call.
+	 *
+	 * @since 3.7.3
+	 *
+	 * @return array Key/label pairs of date range options.
+	 */
+	public static function options(): array {
 		/**
 		 * Filters the list of key/label pairs of date filter options.
 		 *
@@ -65,6 +78,6 @@ class Range {
 		 *
 		 * @param array $date_options Date filter options.
 		 */
-		return apply_filters( 'edd_report_date_options', self::$options );
+		return apply_filters( 'edd_report_date_options', self::defaults() );
 	}
 }

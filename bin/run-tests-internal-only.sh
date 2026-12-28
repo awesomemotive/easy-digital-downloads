@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -e
+set -eo pipefail
 
 if [[ $# -lt 3 ]]; then
 	echo "usage: $0 <db-name> <db-user> <db-pass> [db-host] [wp-version (default: latest)] [filter] [skip-database-creation] [extra-plugins]"
@@ -43,7 +43,27 @@ if [[ "${TEST_INPLACE:-x}" == "x" ]] || [[ "${TEST_INPLACE}" == "0" ]]; then
 	printf "\n"
 	printf "Copying repo to %s" ${REPO_DIR}
 	mkdir "${REPO_DIR}"
-	tar -cf - --exclude-from="./bin/.exclude" . | tar -xC "${REPO_DIR}"
+	# Copy only what the suite reads, so untracked directories never ride along and a missing path fails the run.
+	copy_paths=(
+		easy-digital-downloads.php
+		uninstall.php
+		src
+		includes
+		templates
+		assets
+		i18n
+		languages
+		libraries
+		tests
+		bin
+		composer.json
+		phpunit.xml
+		phpunit-printer.yml
+	)
+	if [[ -d pro ]]; then
+		copy_paths+=( pro e2e/fixtures/elementor )
+	fi
+	tar -cf - --exclude=includes/blocks/node_modules "${copy_paths[@]}" | tar -xC "${REPO_DIR}"
 	cd "${REPO_DIR}"
 
 	printf "\r✔ Copying repo to %s" ${REPO_DIR}

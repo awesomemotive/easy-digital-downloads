@@ -8,6 +8,7 @@
 // name fields is a matter of giving it two columns and spanning everything else across both.
 .edd-checkout-block__personal-info--name-single-line {
 	#edd_checkout_user_info {
+		container-type: inline-size;
 		grid-template-columns: 1fr 1fr;
 
 		legend,
@@ -15,11 +16,14 @@
 			grid-column: span 2;
 		}
 
-		// Only pair First Name when Last Name is actually rendered, so removing Last Name
-		// leaves a full-width field instead of a half-empty row.
-		> div.edd-blocks-form__group-edd_first:has(~ div.edd-blocks-form__group-edd_last),
-		> div.edd-blocks-form__group-edd_last {
-			grid-column: span 1;
+		// Pair fields only when both have room, as the address fields do.
+		@container (min-width: 30rem) {
+			// Only pair First Name when Last Name is actually rendered, so removing Last Name
+			// leaves a full-width field instead of a half-empty row.
+			> div.edd-blocks-form__group-edd_first:has(~ div.edd-blocks-form__group-edd_last),
+			> div.edd-blocks-form__group-edd_last {
+				grid-column: span 1;
+			}
 		}
 	}
 }

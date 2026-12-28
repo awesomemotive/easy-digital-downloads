@@ -14,6 +14,21 @@ import { beginLoading, endLoading } from '@easy-digital-downloads/cart-loading';
 // Token for the shared checkout loading overlay while a payment is processing.
 let loadingToken = null;
 
+// Safety-net timeout (ms) for the overlay token held while a purchase is processing.
+const PURCHASE_LOADING_TIMEOUT = 120000;
+
+// True from a valid submit until the page redirects or the purchase fails.
+let purchaseInFlight = false;
+
+/**
+ * Whether a purchase is being processed.
+ *
+ * @return {boolean} True while a purchase is in flight.
+ */
+export function isPurchaseInFlight() {
+	return purchaseInFlight;
+}
+
 /**
  * Binds Payment submission functionality.
  *
@@ -56,9 +71,20 @@ async function triggerPurchaseButton ( event ) {
 		return;
 	}
 
+	// A second submit creates a second completion request, and so a second order, for one payment.
+	if ( purchaseInFlight ) {
+		// A re-enabled button would otherwise submit the form natively and abandon the purchase.
+		event.preventDefault();
+		lockPurchaseButton();
+		return;
+	}
+
 	if ( ! purchaseformValid() ) {
 		return false;
 	}
+
+	// Set before the first await so a second click can't slip in.
+	purchaseInFlight = true;
 
 	updateForm( false );
 
@@ -69,7 +95,7 @@ async function triggerPurchaseButton ( event ) {
 
 		// If we don't have a payment method, we can't continue.
 		if ( ! paymentMethod ) {
-			// The getPaymentMethod handles the error output, so we can just return here.
+			// The getPaymentMethod handles the error output and releases the purchase, so we can just return here.
 			return false;
 		}
 
@@ -129,17 +155,37 @@ async function triggerPurchaseButton ( event ) {
 			}
 
 			handleException( error );
-			enableForm();
+			releasePurchase();
 			return false;
 		}
 
 		await completeOrder();
 	} catch ( error ) {
 		handleException( error );
-		enableForm();
+		releasePurchase();
 		return false;
 	}
 }
+
+/**
+ * Ends a failed purchase and re-enables the form.
+ */
+function releasePurchase() {
+	purchaseInFlight = false;
+
+	// Ended here too, since enableForm() returns early at the error limit and would leave the overlay up.
+	endLoading( loadingToken );
+	loadingToken = null;
+
+	enableForm();
+}
+
+// A page restored from the back/forward cache after a redirect keeps the purchase flag, which would lock the form.
+globalThis.addEventListener( 'pageshow', ( event ) => {
+	if ( event.persisted && purchaseInFlight ) {
+		releasePurchase();
+	}
+} );
 
 /**
  * Completes the order after a successful payment.
@@ -226,11 +272,7 @@ export function updateForm ( remove_spinner = true ) {
 
 	maybeAddSpinner();
 
-	let purchaseButton = $('#edd-purchase-button');
-	purchaseButton.attr( 'data-edd-button-state', 'updating' );
-
-	purchaseButton.prop( 'disabled', 'disabled' );
-	purchaseButton.prop( 'readonly', 'readonly' );
+	lockPurchaseButton();
 
 	$( '.edd_errors.edd-alert-error' ).remove();
 	$( '.edd-error' ).hide();
@@ -243,18 +285,26 @@ export function updateForm ( remove_spinner = true ) {
 	}
 }
 
+/**
+ * Disables the purchase button and sets its state.
+ *
+ * @param {string} state The button state, `updating` or `disabled`.
+ */
+function lockPurchaseButton( state = 'updating' ) {
+	const purchaseButton = $( '#edd-purchase-button' );
+	purchaseButton.attr( 'data-edd-button-state', state );
+
+	purchaseButton.prop( 'disabled', 'disabled' );
+	purchaseButton.prop( 'readonly', 'readonly' );
+}
+
 export function disableForm ( hide_errors = false ) {
 
 	window.eddStripe.paymentElement.update( {
 		readOnly: false,
 	} );
 
-	let purchaseButton = $('#edd-purchase-button');
-
-	purchaseButton.attr( 'data-edd-button-state', 'disabled' );
-
-	purchaseButton.prop( 'disabled', 'disabled' );
-	purchaseButton.prop( 'readonly', 'readonly' );
+	lockPurchaseButton( 'disabled' );
 
 	endLoading( loadingToken );
 	loadingToken = null;
@@ -271,6 +321,11 @@ export function disableForm ( hide_errors = false ) {
  * Enables the Checkout form for further submissions.
  */
 export function enableForm() {
+	// A purchase in flight keeps the form locked until it fails or redirects.
+	if ( purchaseInFlight ) {
+		return;
+	}
+
 	/**
 	 * If we're at the failure limit, we don't want to enable the form.
 	 */
@@ -298,6 +353,14 @@ export function enableForm() {
 
 function maybeAddSpinner() {
 	// The shared checkout overlay provides the spinner; the button stays disabled by updateForm().
+	if ( purchaseInFlight ) {
+		// A purchase outlasts the default timeout, so replace any default token.
+		const previousToken = loadingToken;
+		loadingToken = beginLoading( 'stripe-pe', { timeout: PURCHASE_LOADING_TIMEOUT } );
+		endLoading( previousToken );
+		return;
+	}
+
 	if ( ! loadingToken ) {
 		loadingToken = beginLoading( 'stripe-pe' );
 	}
@@ -399,7 +462,7 @@ function getPaymentMethod( billingDetails ) {
 		} ) {
 			if ( error ) {
 				handleException( error );
-				enableForm();
+				releasePurchase();
 				return false;
 			}
 
@@ -407,7 +470,7 @@ function getPaymentMethod( billingDetails ) {
 		} )
 		.catch( ( error ) => {
 			handleException( error );
-			enableForm();
+			releasePurchase();
 			return false;
 		} );
 }

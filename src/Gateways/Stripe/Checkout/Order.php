@@ -43,6 +43,7 @@ class Order {
 	public function create( $intent ) {
 		// Validate intent amount matches purchase total before creating the order.
 		Validation::intent_amount( $intent, $this->purchase_data['price'] );
+		Validation::setup_intent_purchase( $intent, $this->purchase_data );
 
 		// Ensure $_COOKIE is available without a new HTTP request.
 		if ( \EDD\Checkout\AutoRegister::is_enabled() ) {
@@ -194,6 +195,50 @@ class Order {
 	}
 
 	/**
+	 * Gets the order already built for an intent.
+	 *
+	 * The local lookup reads the meta table directly: it decides whether to build an order, so a
+	 * cached answer from before another request wrote the meta must never be used.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param \Stripe\PaymentIntent|\Stripe\SetupIntent $intent The Stripe Intent object.
+	 * @return \EDD\Orders\Order|null The order, or null when none exists for the intent.
+	 */
+	public static function get_for_intent( $intent ): ?\EDD\Orders\Order {
+		// An intent that names its order never falls back to a lookup by meta.
+		if ( ! empty( $intent->metadata->edd_payment_id ) ) {
+			$order = edd_get_order( $intent->metadata->edd_payment_id );
+
+			return $order ? $order : null;
+		}
+
+		return self::get_order_by_intent_meta( self::get_intent_meta_key( $intent->id ), $intent->id, self::get_lookup_since( (int) ( $intent->created ?? 0 ) ) );
+	}
+
+	/**
+	 * Gets another order that already settled an intent.
+	 *
+	 * An order settles an intent when its status counts toward gross sales, or it is preapproved.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $intent_id        The Stripe Intent ID.
+	 * @param int    $created          The earliest creation time of the intent or its orders, as a Unix timestamp.
+	 * @param int    $exclude_order_id The order to leave out of the lookup.
+	 * @return \EDD\Orders\Order|null The settled order, or null when none exists.
+	 */
+	public static function get_settled_order_for_intent( string $intent_id, int $created, int $exclude_order_id ): ?\EDD\Orders\Order {
+		return self::get_order_by_intent_meta(
+			self::get_intent_meta_key( $intent_id ),
+			$intent_id,
+			self::get_lookup_since( $created ),
+			array_merge( edd_get_gross_order_statuses(), array( 'preapproval' ) ),
+			$exclude_order_id
+		);
+	}
+
+	/**
 	 * Retrieve the purchase data.
 	 *
 	 * @since 3.3.5
@@ -267,5 +312,77 @@ class Order {
 		 * @param \Stripe\PaymentIntent|\Stripe\SetupIntent $intent Created Stripe Intent.
 		 */
 		do_action( 'edds_payment_created', $payment, $intent );
+	}
+
+	/**
+	 * Gets the order meta key that stores an intent ID.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $intent_id The Stripe Intent ID.
+	 * @return string
+	 */
+	private static function get_intent_meta_key( string $intent_id ): string {
+		return \EDD\Gateways\Stripe\Intents::is_setup_intent( $intent_id ) ? '_edds_stripe_setup_intent_id' : '_edds_stripe_payment_intent_id';
+	}
+
+	/**
+	 * Gets the earliest time an order for an intent can have been created.
+	 *
+	 * An order for an intent cannot predate it; the margin covers clock skew and bounds the scan on large stores.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param int $created The Intent's creation time as a Unix timestamp.
+	 * @return int Unix timestamp.
+	 */
+	private static function get_lookup_since( int $created ): int {
+		return $created - ( 5 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Gets the lowest-numbered order carrying an intent ID in its meta.
+	 *
+	 * Reads the meta table directly so a cached answer is never used.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string   $meta_key         The order meta key that stores the Intent ID.
+	 * @param string   $intent_id        The Stripe Intent ID.
+	 * @param int      $since            Unix timestamp that matching orders cannot predate.
+	 * @param string[] $statuses         Order statuses to match; empty matches any.
+	 * @param int      $exclude_order_id The order to leave out; 0 leaves none out.
+	 * @return \EDD\Orders\Order|null
+	 */
+	private static function get_order_by_intent_meta( string $meta_key, string $intent_id, int $since, array $statuses = array(), int $exclude_order_id = 0 ): ?\EDD\Orders\Order {
+		global $wpdb;
+
+		$where  = 'm.meta_key = %s AND m.meta_value = %s AND o.date_created >= %s';
+		$values = array( $meta_key, $intent_id, gmdate( 'Y-m-d H:i:s', $since ) );
+
+		if ( ! empty( $statuses ) ) {
+			$where .= ' AND o.status IN (' . implode( ', ', array_fill( 0, count( $statuses ), '%s' ) ) . ')';
+			$values = array_merge( $values, $statuses );
+		}
+
+		if ( $exclude_order_id > 0 ) {
+			$where   .= ' AND m.edd_order_id != %d';
+			$values[] = $exclude_order_id;
+		}
+
+		$order_id = $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The WHERE clause holds only placeholders.
+				"SELECT m.edd_order_id FROM {$wpdb->edd_ordermeta} m INNER JOIN {$wpdb->edd_orders} o ON o.id = m.edd_order_id WHERE {$where} ORDER BY m.edd_order_id ASC LIMIT 1",
+				$values
+			)
+		);
+		if ( ! $order_id ) {
+			return null;
+		}
+
+		$order = edd_get_order( (int) $order_id );
+
+		return $order ? $order : null;
 	}
 }

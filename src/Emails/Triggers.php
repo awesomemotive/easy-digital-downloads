@@ -13,8 +13,10 @@ namespace EDD\Emails;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Cron\Events\SingleEvent;
 use EDD\EventManagement\SubscriberInterface;
 use EDD\Orders\Order;
+use EDD\Orders\StatusChange;
 
 /**
  * Class Triggers
@@ -24,6 +26,14 @@ use EDD\Orders\Order;
 class Triggers implements SubscriberInterface {
 	use Traits\Preview;
 	use Traits\Orders;
+
+	/**
+	 * The cron hook that sends the Order On Hold email.
+	 *
+	 * @since 3.7.4
+	 * @var string
+	 */
+	const ORDER_ON_HOLD_HOOK = 'edd/emails/order_on_hold';
 
 	/**
 	 * Get the events that this subscriber is subscribed to.
@@ -40,6 +50,8 @@ class Triggers implements SubscriberInterface {
 			'edd_refund_order'               => array( 'send_refund_receipt', 10, 2 ),
 			'edd_insert_user'                => array( 'send_new_user_email', 10, 2 ),
 			'edd_stripe_early_fraud_warning' => array( 'send_stripe_early_fraud_warning', 10, 1 ),
+			'edd_transition_order_status'    => array( 'schedule_order_on_hold_email', 10, 3 ),
+			'edd/orders/dispute_recorded'    => array( 'schedule_disputed_order_email', 10, 1 ),
 		);
 	}
 
@@ -196,6 +208,44 @@ class Triggers implements SubscriberInterface {
 	}
 
 	/**
+	 * Schedules the Order On Hold email when an order is put on hold.
+	 *
+	 * Sending later lets a dispute record its hold reason, which it writes after the status.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $old_status The previous order status.
+	 * @param string $new_status The new order status.
+	 * @param int    $order_id   The order ID.
+	 * @return void
+	 */
+	public function schedule_order_on_hold_email(
+		$old_status = '', // NOSONAR Unused, but the hook passes it first.
+		$new_status = '',
+		$order_id = 0
+	) {
+		if ( 'on_hold' !== $new_status || StatusChange::is_admin_decision() ) {
+			return;
+		}
+
+		$this->schedule_on_hold_email( absint( $order_id ) );
+	}
+
+	/**
+	 * Schedules the Order On Hold email when a dispute is recorded.
+	 *
+	 * Covers an order already on hold, whose status does not change, so the transition listener never runs.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param int $order_id The order ID.
+	 * @return void
+	 */
+	public function schedule_disputed_order_email( $order_id ) {
+		$this->schedule_on_hold_email( absint( $order_id ) );
+	}
+
+	/**
 	 * Register the emails.
 	 *
 	 * @since 3.2.0
@@ -220,5 +270,22 @@ class Triggers implements SubscriberInterface {
 
 		$early_fraud_warning = Registry::get( 'stripe_early_fraud_warning', array( $order ) );
 		$early_fraud_warning->send();
+	}
+
+	/**
+	 * Schedules the Order On Hold email for an order, if the email is enabled.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param int $order_id The order ID.
+	 * @return void
+	 */
+	private function schedule_on_hold_email( int $order_id ) {
+		$template = edd_get_email_registry()->get_email_by_id( 'order_on_hold' );
+		if ( ! $template || ! $template->get_email()->is_enabled() ) {
+			return;
+		}
+
+		SingleEvent::add( time() + MINUTE_IN_SECONDS, self::ORDER_ON_HOLD_HOOK, array( $order_id ) );
 	}
 }

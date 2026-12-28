@@ -10,6 +10,7 @@
  * Determines if Payment Requests are enabled.
  *
  * @since 2.8.0
+ * @since 3.7.4 Disabled outside checkout while the checkout CAPTCHA applies.
  *
  * @param array|string $context Context the Payment Request Button is being output in.
  *                              Default empty, checks if any are enabled.
@@ -46,6 +47,11 @@ function edds_prb_is_enabled( $context = array() ) {
 
 	// Passed context is not enabled in setting. Disabled.
 	if ( ! empty( $context ) && 0 === count( array_intersect( $context, $enabled_contexts ) ) ) {
+		return false;
+	}
+
+	// Payment Request buttons outside checkout have no CAPTCHA input.
+	if ( ! empty( $context ) && ! in_array( 'checkout', $context, true ) && \EDD\Captcha\Utility::can_do_captcha() ) {
 		return false;
 	}
 

@@ -1,0 +1,171 @@
+@use "mixins";
+
+/**
+ * Themed controls: buttons, fields, labels and descriptions.
+ *
+ * Appearance comes from the `--edd-button-*` and `--edd-input-*` custom
+ * properties. Unset, the primary button fills with the store's accent, the
+ * same color the secondary outline and focus ring use. Font
+ * is inherited from the theme, and buttons match the fields' height.
+ * Button classes are doubled to match the two-class `.edd-submit.button`
+ * they replace, so a theme's bare `button` styles don't win by loading later;
+ * a theme that targets the EDD classes still wins. The ID sits in `:where()`
+ * so the named button colors still apply to the purchase button.
+ */
+.edd-submit.edd-submit,
+:where(#edd-purchase-button),
+[type="submit"].edd-submit {
+	display: inline-block;
+	padding: var(--edd-button-padding, 8px 16px);
+	margin: 0;
+	font: inherit;
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: middle;
+	cursor: pointer;
+	background: mixins.$accent;
+	color: mixins.$accent-text;
+	border: var(--edd-button-border-width, 1px) var(--edd-button-border-style, solid) var(--edd-button-border-color, #{mixins.$accent});
+	border-radius: var(--edd-button-border-radius, 4px);
+	box-shadow: none;
+	user-select: none;
+
+	&:hover,
+	&:active {
+		background: var(--edd-button-hover-bg, #{mixins.$accent});
+		color: mixins.$accent-text;
+		border-color: var(--edd-button-border-color, #{mixins.$accent});
+
+		@supports (color: color-mix(in srgb, red, red)) {
+			background: var(--edd-button-hover-bg, color-mix(in srgb, #{mixins.$accent}, black 10%));
+		}
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	&:focus-visible {
+
+		@include mixins.focus-ring-inset;
+	}
+}
+
+// Variants that sit beside the primary: secondary (accent outline), tertiary (neutral outline), danger.
+.edd-button-secondary.edd-button-secondary,
+.edd-button-tertiary.edd-button-tertiary,
+.edd-button-danger.edd-button-danger {
+	display: inline-block;
+	padding: var(--edd-button-padding, 8px 16px);
+	margin: 0;
+	font: inherit;
+	font-weight: 400;
+	line-height: 1.5;
+	cursor: pointer;
+	background: transparent;
+	color: inherit;
+	border: var(--edd-button-border-width, 1px) solid transparent;
+	border-radius: var(--edd-button-border-radius, 4px);
+
+	&:focus-visible {
+
+		@include mixins.focus-ring;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+}
+
+.edd-button-secondary.edd-button-secondary {
+	color: mixins.$accent;
+	border-color: currentcolor;
+
+	// A pale store color would be unreadable as text, so pull it toward the text color.
+	@supports (color: color-mix(in srgb, red, red)) {
+		color: color-mix(in srgb, #{mixins.$accent} 40%, currentcolor);
+	}
+
+	&:hover,
+	&:active {
+		background: var(--edd-surface-subtle);
+	}
+
+	// The text is already the mixed accent, so mixing it again would wash the ring out.
+	&:focus-visible {
+		outline-color: currentcolor;
+	}
+}
+
+.edd-button-tertiary.edd-button-tertiary {
+	border-color: #8c8c8c;
+
+	// In @supports so the minifier cannot merge away the hex fallback.
+	@supports (color: color-mix(in srgb, red, red)) {
+		border-color: color-mix(in srgb, currentcolor 50%, transparent);
+	}
+
+	&:hover,
+	&:active {
+		background: var(--edd-surface-subtle);
+	}
+}
+
+.edd-button-danger.edd-button-danger {
+	background: var(--edd-error);
+	border-color: var(--edd-error);
+	color: #fff;
+
+	&:hover,
+	&:active {
+		background: #b42d2d;
+		color: #fff;
+
+		@supports (color: color-mix(in srgb, red, red)) {
+			background: color-mix(in srgb, var(--edd-error), black 15%);
+		}
+	}
+
+	&:focus-visible {
+
+		@include mixins.focus-ring-inset;
+	}
+}
+
+.edd-input,
+.edd-select {
+	width: 100%;
+	box-sizing: border-box;
+
+	&:focus-visible {
+
+		@include mixins.focus-ring;
+	}
+}
+
+.edd-select.edd-select-small {
+	width: auto;
+}
+
+.edd_download_purchase_form .edd_download_quantity_wrapper .edd-item-quantity {
+	width: 75px;
+}
+
+// Without specificity, so a theme that styles its own fields keeps its look.
+:where(.edd-input, .edd-select) {
+	@include mixins.field;
+}
+
+label.edd-label {
+	color: var(--edd-text-label, inherit);
+	display: block;
+	margin-bottom: 0.5rem;
+}
+
+.edd-description {
+	color: var(--edd-text-description, var(--edd-text-muted, #666));
+}

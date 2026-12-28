@@ -11,6 +11,7 @@
 
 namespace EDD\Gateways\PayPal\Webhooks\Events;
 
+use EDD\Gateways\Amount;
 use EDD\Gateways\PayPal\Exceptions\API_Exception;
 use EDD\Gateways\PayPal\Exceptions\Authentication_Exception;
 
@@ -24,6 +25,7 @@ class Payment_Capture_Completed extends Webhook_Event {
 	 * @throws \Exception
 	 *
 	 * @since 2.11
+	 * @since 3.7.4 Compares the captured amount at the order currency's precision.
 	 */
 	protected function process_event() {
 		$order = $this->get_order_from_capture();
@@ -50,7 +52,7 @@ class Payment_Capture_Completed extends Webhook_Event {
 		$paypal_amount = (float) $this->event->resource->amount->value;
 		$order_amount  = edd_get_payment_amount( $order->id );
 
-		if ( $paypal_amount < $order_amount ) {
+		if ( ! Amount::covers_order_total( $order, $paypal_amount ) ) {
 			edd_record_gateway_error(
 				__( 'Webhook Error', 'easy-digital-downloads' ),
 				sprintf(

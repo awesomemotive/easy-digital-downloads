@@ -35,6 +35,7 @@ class Loader extends MiniManager {
 			new Adjustments\DiscountsStartEnd(),
 			new Emails\Registration(),
 			new Background\TaxRates(),
+			new Settings\TrustCloudflare(),
 		);
 	}
 }

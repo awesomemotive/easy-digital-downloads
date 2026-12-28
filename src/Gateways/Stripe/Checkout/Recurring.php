@@ -86,6 +86,36 @@ class Recurring {
 	}
 
 	/**
+	 * Determine whether the purchase is made of free trials, which Recurring charges nothing for at checkout.
+	 *
+	 * True only when every item with a price is a free trial the buyer can take. Eligibility
+	 * must match EDD_Recurring_Gateway::maybe_update_subscription_for_trial(), and the buyer
+	 * EDD_Recurring_Gateway::setup_customer_subscriber().
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param array $purchase_data The purchase data the order is built from.
+	 * @return bool
+	 */
+	public static function is_free_trial_purchase( $purchase_data ): bool {
+		if ( ! function_exists( 'edd_recurring' ) || empty( $purchase_data['cart_details'] ) ) {
+			return false;
+		}
+
+		$subscriber     = edd_get_option( 'recurring_one_time_trials', false ) ? self::get_subscriber( $purchase_data ) : null;
+		$has_free_trial = false;
+		foreach ( $purchase_data['cart_details'] as $item ) {
+			if ( self::is_free_trial_item( $item, $subscriber ) ) {
+				$has_free_trial = true;
+			} elseif ( (float) ( $item['price'] ?? 0 ) > 0 ) {
+				return false;
+			}
+		}
+
+		return $has_free_trial;
+	}
+
+	/**
 	 * Maybe filter the subscription args.
 	 *
 	 * @since 3.3.5
@@ -140,5 +170,44 @@ class Recurring {
 		}
 
 		return $payment_method;
+	}
+
+	/**
+	 * Determine whether a purchase item is a free trial the buyer can take.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param array                          $item       The purchase cart item.
+	 * @param \EDD_Recurring_Subscriber|null $subscriber The buyer, when one-time trials are on.
+	 * @return bool
+	 */
+	private static function is_free_trial_item( $item, $subscriber ): bool {
+		$trial_period = $item['item_number']['options']['recurring']['trial_period'] ?? array();
+		if ( empty( $trial_period['unit'] ) || empty( $trial_period['quantity'] ) ) {
+			return false;
+		}
+
+		return ! $subscriber || ! $subscriber->has_trialed( $item['id'] );
+	}
+
+	/**
+	 * Get the Recurring subscriber for the buyer: by user when there is one, by email for a guest.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param array $purchase_data The purchase data the order is built from.
+	 * @return \EDD_Recurring_Subscriber
+	 */
+	private static function get_subscriber( $purchase_data ) {
+		$user_id = (int) ( $purchase_data['user_info']['id'] ?? 0 );
+		if ( $user_id < 1 ) {
+			$user_id = get_current_user_id();
+		}
+
+		if ( $user_id ) {
+			return new \EDD_Recurring_Subscriber( $user_id, true );
+		}
+
+		return new \EDD_Recurring_Subscriber( $purchase_data['user_info']['email'] ?? '' );
 	}
 }

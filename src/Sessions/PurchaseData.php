@@ -94,7 +94,7 @@ class PurchaseData {
 		 */
 		do_action( 'edd_checkout_before_gateway', $_POST, $user_info, $valid_data );
 
-		$purchase_data['gateway_nonce'] = wp_create_nonce( 'edd-gateway' );
+		$purchase_data['gateway_nonce'] = \EDD\Gateways\Nonce::create();
 
 		/**
 		 * Allow the purchase data to be modified before it is sent to the gateway.

@@ -363,4 +363,24 @@ class WPCronScheduler extends EDD_UnitTestCase {
 		// Clean up the args-bearing event (tearDown only clears empty-args events).
 		wp_clear_scheduled_hook( $hook, $continuation_args );
 	}
+
+	/**
+	 * Test schedule_continuation schedules the next run.
+	 */
+	public function test_schedule_continuation_schedules_event() {
+		$this->assertTrue( $this->scheduler->schedule_continuation( 'edd_test_hook', time() + MINUTE_IN_SECONDS ) );
+		$this->assertNotFalse( wp_next_scheduled( 'edd_test_hook' ) );
+	}
+
+	/**
+	 * Test schedule_continuation adds nothing when a continuation is already pending.
+	 */
+	public function test_schedule_continuation_does_not_duplicate_a_pending_continuation() {
+		$first_run = time() + MINUTE_IN_SECONDS;
+
+		$this->scheduler->schedule_continuation( 'edd_test_hook', $first_run );
+		$this->scheduler->schedule_continuation( 'edd_test_hook', time() + HOUR_IN_SECONDS );
+
+		$this->assertSame( $first_run, wp_next_scheduled( 'edd_test_hook' ) );
+	}
 }

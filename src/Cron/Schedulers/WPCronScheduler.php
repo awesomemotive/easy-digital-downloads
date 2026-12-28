@@ -209,6 +209,24 @@ class WPCronScheduler implements Scheduler {
 	}
 
 	/**
+	 * Schedule the next run of a chain from inside its running step.
+	 *
+	 * WP-Cron removes an event from the cron array before running it, so the
+	 * running step never matches and schedule_single() already does the job.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $hook      The hook name to execute.
+	 * @param int    $timestamp When the continuation should run.
+	 * @param array  $args      Optional arguments to pass to the hook.
+	 * @param string $group     Optional group identifier (unused in WP-Cron).
+	 * @return bool True if the continuation is scheduled, false otherwise.
+	 */
+	public function schedule_continuation( string $hook, int $timestamp, array $args = array(), string $group = '' ): bool {
+		return $this->schedule_single( $hook, $timestamp, $args, $group );
+	}
+
+	/**
 	 * Get all scheduled hooks, optionally filtered by prefix.
 	 *
 	 * @since 3.6.5

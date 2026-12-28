@@ -1,5 +1,6 @@
 :root {
-	--edd-blocks-light-grey: #eee;
+	/* Aliases the core token so one override retints core and blocks. */
+	--edd-blocks-light-grey: var(--edd-border-subtle, #ddd);
 }
 
 .screen-reader-text {

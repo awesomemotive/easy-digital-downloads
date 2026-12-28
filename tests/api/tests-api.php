@@ -1022,4 +1022,99 @@ class API extends EDD_UnitTestCase {
 		} catch ( \WPDieException $e ) {}
 	}
 
+	public function test_array_key_is_rejected_as_missing_auth() {
+		self::$api->generate_api_key( self::$user_id, true );
+		$public_key = self::$api->get_user_public_key( self::$user_id );
+		$token      = self::$api->get_token( self::$user_id );
+
+		delete_transient( md5( 'edd_api_user_Array' ) );
+
+		$out = $this->get_output_for_credentials( array( $public_key ), $token, 'sales' );
+
+		$this->assertArrayHasKey( 'error', $out );
+		$this->assertSame( 'You must specify both a token and API key!', $out['error'] );
+		$this->assertSame( 0, self::$api->user_id );
+		$this->assertFalse( get_transient( md5( 'edd_api_user_Array' ) ) );
+	}
+
+	public function test_array_token_is_rejected_as_missing_auth() {
+		self::$api->generate_api_key( self::$user_id, true );
+		$public_key = self::$api->get_user_public_key( self::$user_id );
+		$token      = self::$api->get_token( self::$user_id );
+
+		$out = $this->get_output_for_credentials( $public_key, array( $token ), 'sales' );
+
+		$this->assertArrayHasKey( 'error', $out );
+		$this->assertSame( 'You must specify both a token and API key!', $out['error'] );
+		$this->assertSame( 0, self::$api->user_id );
+	}
+
+	public function test_array_token_on_public_products_is_rejected_as_missing_auth() {
+		self::$api->generate_api_key( self::$user_id, true );
+		$public_key = self::$api->get_user_public_key( self::$user_id );
+		$token      = self::$api->get_token( self::$user_id );
+
+		$out = $this->get_output_for_credentials( $public_key, array( $token ), 'products' );
+
+		$this->assertArrayHasKey( 'error', $out );
+		$this->assertSame( 'You must specify both a token and API key!', $out['error'] );
+		$this->assertArrayNotHasKey( 'products', $out );
+	}
+
+	public function test_check_keys_rejects_a_non_string_token() {
+		$secret = 'secret-key-value';
+		$public = 'public-key-value';
+
+		$this->assertFalse( self::$api->check_keys( $secret, $public, array( md5( $secret . $public ) ) ) );
+	}
+
+	public function test_check_keys_rejects_a_non_string_public_key() {
+		$secret = 'secret-key-value';
+		$public = 'public-key-value';
+
+		$this->assertFalse( self::$api->check_keys( $secret, array( $public ), md5( $secret . $public ) ) );
+	}
+
+	public function test_check_keys_rejects_a_non_string_secret() {
+		$secret = 'secret-key-value';
+		$public = 'public-key-value';
+
+		$this->assertFalse( self::$api->check_keys( array( $secret ), $public, md5( $secret . $public ) ) );
+	}
+
+	/**
+	 * Runs the API query with the given credentials and returns its output.
+	 *
+	 * Restores the `key`, `token` and `edd-api` query vars afterwards.
+	 *
+	 * @param mixed  $key      The value for the `key` query var.
+	 * @param mixed  $token    The value for the `token` query var.
+	 * @param string $endpoint The value for the `edd-api` query var.
+	 * @return array
+	 */
+	private function get_output_for_credentials( $key, $token, $endpoint ) {
+		global $wp_query;
+
+		$original_query_vars = array_intersect_key( $wp_query->query_vars, array_flip( array( 'key', 'token', 'edd-api' ) ) );
+
+		try {
+			$wp_query->query_vars['key']     = $key;
+			$wp_query->query_vars['token']   = $token;
+			$wp_query->query_vars['edd-api'] = $endpoint;
+
+			try {
+				self::$api->process_query();
+			} catch ( \WPDieException $e ) {}
+
+			return self::$api->get_output();
+		} finally {
+			foreach ( array( 'key', 'token', 'edd-api' ) as $query_var ) {
+				if ( array_key_exists( $query_var, $original_query_vars ) ) {
+					$wp_query->query_vars[ $query_var ] = $original_query_vars[ $query_var ];
+				} else {
+					unset( $wp_query->query_vars[ $query_var ] );
+				}
+			}
+		}
+	}
 }

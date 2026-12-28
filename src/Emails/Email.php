@@ -128,7 +128,13 @@ class Email extends Row {
 	 * @return EDD\Emails\Templates\EmailTemplate|false
 	 */
 	public function get_template() {
-		return edd_get_email_registry()->get_email_by_id( $this->email_id, $this );
+		try {
+			return edd_get_email_registry()->get_email_by_id( $this->email_id, $this );
+		} catch ( \EDD\Utils\Exception $e ) {
+			edd_debug_log( sprintf( 'Email template for %s could not be loaded: %s', $this->email_id, $e->getMessage() ) );
+
+			return false;
+		}
 	}
 
 	/**

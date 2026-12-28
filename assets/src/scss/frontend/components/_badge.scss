@@ -1,0 +1,62 @@
+@use 'sass:list';
+
+/**
+ * Status badges.
+ *
+ * A status tint, with text in the status hue at the theme text's lightness
+ * pulled toward mid-gray, so a badge reads on light and dark themes like the
+ * alerts beside it. Browsers without relative colors mix the status color into
+ * the text color instead, and browsers without `color-mix()` get the opaque
+ * light pairs. The border is the text color.
+ * Each entry: ( fallback background, status color ).
+ * The status is always the badge's text, never its color alone.
+ */
+$badge-colors: (
+	"grey":   (#ececec, #50575e),
+	"green":  (#e5f5f0, #017d5c),
+	"yellow": (#f5f2e5, #926400),
+	"red":    (#ffd6d6, #ac3d3d),
+	"blue":   (#e5f1f5, #016087),
+);
+
+.edd-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 7px;
+	font-size: 0.8125em;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0.05em;
+	white-space: nowrap;
+	background: #ececec;
+	color: #50575e;
+	border: 1px solid currentcolor;
+	border-radius: var(--edd-radius-badge);
+}
+
+@mixin status-tint($status) {
+
+	// In the `color` property, `currentcolor` is the inherited theme text color.
+	@supports (color: color-mix(in srgb, red, red)) {
+		background: color-mix(in srgb, #{$status} 14%, transparent);
+		color: color-mix(in srgb, #{$status} 35%, currentcolor);
+	}
+
+	// Quoted so Sass leaves the channel math to the browser.
+	@supports (color: oklch(from red l c h)) {
+		color: unquote("oklch(from color-mix(in oklch, #{$status} 10%, oklch(from currentcolor l 0 none)) calc(l + max(0, 0.5 - l) * 0.8 - max(0, l - 0.5) * 0.25) calc(c * 10) h)");
+	}
+}
+
+.edd-badge {
+	@include status-tint(#50575e);
+}
+
+@each $name, $color in $badge-colors {
+	.edd-badge--#{$name} {
+		background: list.nth($color, 1);
+		color: list.nth($color, 2);
+
+		@include status-tint(list.nth($color, 2));
+	}
+}

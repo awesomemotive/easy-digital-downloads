@@ -1,0 +1,68 @@
+@use 'sass:list';
+
+/**
+ * Alerts.
+ *
+ * A tint and a leading edge in the status color, with the text inherited, so an
+ * alert reads on light and dark themes alike. Each status color passes 3:1
+ * against white and black. Messages built by EDD\Utils\Messages also carry a
+ * text label, so the type is never color alone.
+ *
+ * Each entry: ( selectors, status color, fallback text, fallback background ).
+ * The fallbacks apply in browsers without `color-mix()`.
+ */
+$alert-types: (
+	"error":   (".edd-alert-error, .edd_errors:not(.edd-alert)", var(--edd-error), #a94442, #f2dede),
+	"success": (".edd-alert-success, .edd_success:not(.edd-alert)", #008a20, #3c763d, #dff0d8),
+	"info":    (".edd-alert-info", #0a7cc2, #31708f, #d9edf7),
+	"warn":    (".edd-alert-warn", #b26200, #8a6d3b, #fcf8e3),
+);
+
+.edd-alert,
+.edd_errors:not(.edd-alert),
+.edd_success:not(.edd-alert) {
+	margin-bottom: 20px;
+	padding: 0.75rem 1rem;
+	vertical-align: middle;
+	border: 0;
+	border-inline-start: 4px solid transparent;
+	border-radius: var(--edd-radius-alert);
+}
+
+.edd-alert p {
+	margin-top: 0;
+	padding: 0;
+
+	&:not(:last-child) {
+		margin-bottom: 5px;
+	}
+
+	&:last-child {
+		margin-bottom: 0;
+	}
+}
+
+@each $name, $type in $alert-types {
+	$status: list.nth($type, 2);
+
+	#{list.nth($type, 1)} {
+		color: list.nth($type, 3);
+		background-color: list.nth($type, 4);
+		border-inline-start-color: $status;
+
+		@supports (color: color-mix(in srgb, red, red)) {
+			color: inherit;
+			background-color: color-mix(in srgb, #{$status} 10%, transparent);
+		}
+	}
+}
+
+// Legacy error markup pads each message rather than the container.
+.edd_errors:not(.edd-alert) {
+	padding: 0;
+
+	.edd_error {
+		margin: 0;
+		padding: 0.75rem 1rem;
+	}
+}

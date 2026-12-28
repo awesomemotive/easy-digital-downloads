@@ -320,6 +320,34 @@ class ActionScheduler implements Scheduler {
 	}
 
 	/**
+	 * Schedule the next run of a chain from inside its running step.
+	 *
+	 * Skips only when a matching action is already pending, so the running step,
+	 * which schedule_single() counts as scheduled, never blocks its own continuation.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $hook      The hook name to execute.
+	 * @param int    $timestamp When the continuation should run.
+	 * @param array  $args      Optional arguments to pass to the hook.
+	 * @param string $group     Optional group identifier. Default 'edd'.
+	 * @return bool True if the continuation is scheduled, false otherwise.
+	 */
+	public function schedule_continuation( string $hook, int $timestamp, array $args = array(), string $group = '' ): bool {
+		if ( ! self::is_available() ) {
+			return false;
+		}
+
+		$group = ! empty( $group ) ? $group : self::GROUP;
+
+		if ( $this->has_pending( $hook, $args, $group ) ) {
+			return true;
+		}
+
+		return 0 !== as_schedule_single_action( $timestamp, $hook, $args, $group );
+	}
+
+	/**
 	 * Get all scheduled hooks, optionally filtered by prefix.
 	 *
 	 * @since 3.6.5

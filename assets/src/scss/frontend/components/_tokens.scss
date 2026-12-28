@@ -1,0 +1,39 @@
+/**
+ * Shared frontend tokens.
+ *
+ * Borders, tints and muted text mix from `currentcolor`, so they follow the
+ * theme's text color on light or dark sites. A custom property is substituted
+ * where it is used, so `currentcolor` resolves against the consuming element.
+ * The hex values are for browsers without `color-mix()`; a declaration that
+ * reads a `var()` cannot fall back to an earlier declaration, so the fallback
+ * has to live on the token itself.
+ *
+ * `--edd-error` is a single red that passes 4.5:1 on both white and black.
+ *
+ * --edd-border-subtle   Dividers, fieldset and table borders.
+ * --edd-surface-subtle  Subtle section and zebra backgrounds.
+ * --edd-text-muted      Secondary and de-emphasized text.
+ * --edd-error           Validation and danger status text and borders.
+ * --edd-radius-*        Corner radius for each component; controls take theirs
+ *                       from `--edd-button-border-radius` and `--edd-input-border-radius`.
+ */
+:root {
+	--edd-border-subtle: #ddd;
+	--edd-surface-subtle: #f9f9f9;
+	--edd-text-muted: #666;
+	--edd-error: #d93636;
+	--edd-radius-badge: 3px;
+	--edd-radius-alert: 4px;
+	--edd-radius-menu: 4px;
+	--edd-radius-card: 8px;
+	--edd-radius-dialog: 10px;
+}
+
+@supports (color: color-mix(in srgb, red, red)) {
+
+	:root {
+		--edd-border-subtle: color-mix(in srgb, currentcolor 20%, transparent);
+		--edd-surface-subtle: color-mix(in srgb, currentcolor 4%, transparent);
+		--edd-text-muted: color-mix(in srgb, currentcolor 70%, transparent);
+	}
+}

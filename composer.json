@@ -17,7 +17,9 @@
   "require": {
     "nesbot/carbon": "^2.73.0",
     "stripe/stripe-php": "15.10.0",
-    "square/square": "^40.0"
+    "square/square": "^40.0",
+    "dompdf/dompdf": "^3.1",
+    "symfony/http-foundation": "^5.4"
   },
   "require-dev": {
     "phpunit/phpunit": "^9.6",
@@ -46,6 +48,7 @@
     "exclude-from-classmap": ["/tests/helpers/stubs"]
   },
   "scripts": {
+    "post-autoload-dump": "php bin/strip-eager-autoload-files.php",
     "mozart": "mozart compose && php bin/cleanup-square-sdk.php && composer dump-autoload --no-dev"
   },
   "extra": {
@@ -57,11 +60,17 @@
       "packages": [
         "stripe/stripe-php",
         "nesbot/carbon",
-        "square/square"
+        "square/square",
+        "symfony/http-foundation"
       ],
       "excluded_packages": [
         "symfony/deprecation-contracts",
-        "symfony/polyfill-php80"
+        "symfony/polyfill-php80",
+        "dompdf/dompdf",
+        "dompdf/php-font-lib",
+        "dompdf/php-svg-lib",
+        "masterminds/html5",
+        "sabberworm/php-css-parser"
       ],
       "delete_vendor_directories": true,
       "generate_autoloader": false,

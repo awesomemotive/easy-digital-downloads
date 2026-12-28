@@ -243,4 +243,26 @@ class Cart extends Ajax_UnitTestCase {
 		$this->assertEquals( 1, $cart[0]['options']['price_id'] );
 		$this->assertEquals( 100.00, edd_get_cart_subtotal() );
 	}
+
+	/**
+	 * A validated request with no price IDs adds nothing and raises no warning.
+	 *
+	 * @since 3.7.4
+	 * @return void
+	 */
+	public function test_add_to_cart_without_price_ids_adds_nothing_without_warning() {
+		$download_id = $this->create_ajax_download( 20.00 );
+
+		// No price_ids key, so the handler has nothing to add.
+		$_POST['download_id'] = $download_id;
+		$_POST['nonce']       = wp_create_nonce( 'edd-add-to-cart-' . $download_id );
+
+		$response = json_decode( $this->_handleAjax( 'edd_add_to_cart' ), true );
+
+		$this->assertIsArray( $response );
+		foreach ( array( 'subtotal', 'total', 'cart_item', 'cart_quantity' ) as $key ) {
+			$this->assertArrayHasKey( $key, $response );
+		}
+		$this->assertEquals( 0, edd_get_cart_quantity() );
+	}
 }

@@ -538,6 +538,7 @@ $mobile-top-offset: 90px; // Space visible above mobile dialog
 	padding: 0.75rem var(--edd-cart-preview-spacing-md);
 	border: none;
 	border-radius: var(--edd-cart-preview-border-radius);
+	font-family: inherit;
 	font-size: var(--edd-cart-preview-font-size-medium);
 	font-weight: 600;
 	cursor: pointer;

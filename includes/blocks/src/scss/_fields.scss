@@ -1,0 +1,7 @@
+@use "../../../../assets/src/scss/frontend/components/mixins";
+
+// Without specificity, so a theme that styles its own fields keeps its look. Imported at the top
+// level of each block, since the checkout block nests the forms partial under an ID.
+:where(.edd-blocks-form) :where(select, input[type="text"], input[type="email"], input[type="password"], input[type="tel"]) {
+	@include mixins.field;
+}

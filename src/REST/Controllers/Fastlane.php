@@ -61,6 +61,7 @@ class Fastlane {
 	 *
 	 * @since 3.6.9
 	 * @since 3.7.2 Fails the order before contacting PayPal when its discount uses could not be claimed.
+	 * @since 3.7.4 Unlinks a resumed order from its earlier PayPal order before creating a new one.
 	 *
 	 * @param \WP_REST_Request $request Request object.
 	 * @return \WP_REST_Response|\WP_Error
@@ -173,6 +174,9 @@ class Fastlane {
 				array( 'status' => 500 )
 			);
 		}
+
+		// A resumed order keeps its meta, so it is linked again only once PayPal accepts an order for this cart.
+		edd_delete_order_meta( $order_id, 'paypal_order_id' );
 
 		$refusal = \EDD\Discounts\OrderValidation::refuse_unclaimed( $order_id );
 		if ( $refusal ) {

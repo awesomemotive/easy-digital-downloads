@@ -13,6 +13,7 @@ namespace EDD\Database\Schemas;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Database\Column;
 use EDD\Database\Schema;
 
 /**
@@ -88,7 +89,7 @@ class Customer_Addresses extends Schema {
 			'type'       => 'mediumtext',
 			'searchable' => true,
 			'sortable'   => true,
-			'validate'   => 'sanitize_text_field',
+			'validate'   => array( Column::class, 'validate_text' ),
 		),
 
 		// address.

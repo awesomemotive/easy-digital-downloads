@@ -1,0 +1,80 @@
+@use "mixins";
+
+/**
+ * Disclosure menus.
+ *
+ * The trigger toggles `aria-expanded`; the items are plain buttons and links
+ * in the page's tab order, not `role="menu"`.
+ */
+.edd-menu {
+	position: relative;
+}
+
+.edd-menu__list {
+	position: absolute;
+	inset-block-start: calc(100% + 0.25rem);
+	inset-inline-start: 0;
+	z-index: 10;
+	min-width: 200px;
+	max-width: calc(100vw - 2rem);
+	margin: 0;
+	padding: 0.25rem 0;
+	list-style: none;
+	background: Canvas;
+	color: CanvasText;
+	border: 1px solid var(--edd-border-subtle);
+	border-radius: var(--edd-radius-menu);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.edd-menu__item {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+	background: none;
+	color: inherit;
+	border: 0;
+	border-radius: 0;
+
+	&:hover,
+	&:focus-visible {
+		background: rgba(34, 113, 177, 0.08);
+		color: inherit;
+
+		@supports (color: color-mix(in srgb, red, red)) {
+			background: color-mix(in srgb, #{mixins.$accent} 8%, transparent);
+		}
+	}
+
+	// The tint alone is under 3:1 against the menu, so focus also gets a ring.
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: -2px;
+	}
+}
+
+.edd-menu__item--danger {
+	color: var(--edd-error);
+
+	&:hover,
+	&:focus-visible {
+		background: var(--edd-error);
+		color: #fff;
+	}
+}
+
+.edd-menu__divider {
+	height: 1px;
+	margin: 0.25rem 0;
+	background: var(--edd-border-subtle);
+	border: 0;
+}

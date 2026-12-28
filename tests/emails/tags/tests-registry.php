@@ -49,6 +49,8 @@ class Registry extends EDD_UnitTestCase {
 		'refund_id',
 		'phone',
 		'company',
+		'current_date',
+		'hold_reason',
 	);
 
 	public function setUp(): void {

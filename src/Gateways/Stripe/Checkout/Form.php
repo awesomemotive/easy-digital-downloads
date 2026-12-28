@@ -11,6 +11,8 @@ namespace EDD\Gateways\Stripe\Checkout;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Gateways\Nonce;
+
 /**
  * Represents a form for processing Stripe checkout in Easy Digital Downloads Pro.
  */
@@ -67,6 +69,17 @@ class Form {
 	 * @throws \EDD_Stripe_Gateway_Exception If an error occurs.
 	 */
 	public function process() {
+		if ( ! Nonce::verify( $this->purchase_data ) ) {
+			edd_debug_log( 'EDD Stripe: Gateway nonce verification failed.' );
+			wp_send_json_error(
+				array(
+					'message' => esc_html__( 'Error processing purchase. Please reload the page and try again.', 'easy-digital-downloads' ),
+				)
+			);
+
+			return;
+		}
+
 		// Catch a straight to gateway request.
 		// Remove the error set by the "gateway mismatch" and allow the redirect.
 		if ( isset( $_REQUEST['edd_action'] ) && 'straight_to_gateway' === $_REQUEST['edd_action'] ) {

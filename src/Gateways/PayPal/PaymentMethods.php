@@ -62,6 +62,15 @@ class PaymentMethods {
 	const TOGGLEABLE_FUNDING = array( 'venmo', 'card', 'paylater' );
 
 	/**
+	 * Methods that cannot run without their capability, even when saved as enabled.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @var string[]
+	 */
+	private const CAPABILITY_REQUIRED = array( 'unbranded_card', 'fastlane' );
+
+	/**
 	 * Maps method slugs to their descriptor classes, in admin display order.
 	 *
 	 * @since 3.6.9
@@ -141,6 +150,29 @@ class PaymentMethods {
 		}
 
 		return $class::default_state( self::is_capability_granted( $class::get_capability() ) );
+	}
+
+	/**
+	 * Returns whether the card fields or Fastlane can take a payment.
+	 *
+	 * Returns false for any method not listed in `CAPABILITY_REQUIRED`.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $slug Method slug.
+	 * @return bool
+	 */
+	public static function is_capability_method_active( string $slug ): bool {
+		if ( ! in_array( $slug, self::CAPABILITY_REQUIRED, true ) ) {
+			return false;
+		}
+
+		$class = self::get_method( $slug );
+
+		return edd_is_gateway_active( 'paypal_commerce' )
+			&& 'v3' === CommerceVersion::get_version()
+			&& self::is_capability_granted( $class::get_capability() )
+			&& self::is_enabled( $slug, true );
 	}
 
 	/**
@@ -398,9 +430,10 @@ class PaymentMethods {
 	 * Resolves whether a capability is granted, from the stored onboarding decision.
 	 *
 	 * Uses the options written at onboarding / merchant-status refresh rather
-	 * than a live proxy call, so default resolution stays cheap on the checkout
-	 * runtime. The admin settings UI resolves grants from live merchant status
-	 * for its capability locks; this is only the default-state source.
+	 * than a live proxy call, so it stays cheap on the checkout runtime. The
+	 * admin settings UI resolves grants from live merchant status for its
+	 * capability locks. Besides setting each method's default state, this
+	 * decides whether a method in `CAPABILITY_REQUIRED` can take a payment.
 	 *
 	 * @since 3.6.9
 	 *

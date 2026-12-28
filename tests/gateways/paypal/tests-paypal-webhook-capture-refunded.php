@@ -10,7 +10,6 @@
 
 namespace EDD\Tests\Gateways\PayPal;
 
-use EDD\Tests\Helpers;
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
 use EDD\Gateways\PayPal\Webhooks\Events\Payment_Capture_Refunded;
 
@@ -22,6 +21,8 @@ use EDD\Gateways\PayPal\Webhooks\Events\Payment_Capture_Refunded;
  * @group paypal-webhook-capture-refunded
  */
 class WebhookCaptureRefunded extends EDD_UnitTestCase {
+
+	use PayPalOrders;
 
 	const CAPTURE_ID = '27M47624FP291604U';
 
@@ -56,35 +57,7 @@ class WebhookCaptureRefunded extends EDD_UnitTestCase {
 
 		add_filter( 'pre_http_request', array( $this, 'mock_paypal_api' ), 10, 3 );
 
-		$order_id = Helpers\EDD_Helper_Payment::create_simple_payment(
-			array(
-				'gateway' => 'paypal_commerce',
-			)
-		);
-		edd_update_order(
-			$order_id,
-			array(
-				'gateway' => 'paypal_commerce',
-				'status'  => 'complete',
-			)
-		);
-		// The webhook checks the capture against the order's primary transaction, which the helper has already created.
-		$primary_transaction = edd_get_order_transactions(
-			array(
-				'object_id'   => $order_id,
-				'object_type' => 'order',
-				'number'      => 1,
-			)
-		);
-		edd_update_order_transaction(
-			$primary_transaction[0]->id,
-			array(
-				'transaction_id' => self::CAPTURE_ID,
-				'gateway'        => 'paypal_commerce',
-			)
-		);
-
-		$this->order = edd_get_order( $order_id );
+		$this->order = $this->create_paypal_order( self::CAPTURE_ID, 'complete' );
 	}
 
 	/**

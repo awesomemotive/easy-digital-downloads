@@ -29,7 +29,6 @@
 	input[type="tel"] {
 		box-sizing: border-box;
 		display: block;
-		padding: 4px 6px;
 		width: 100%;
 		// A <select> takes its min-content from its longest option, which floors the whole form's
 		// width; width:100% already sets the real size.
@@ -49,7 +48,7 @@
 	}
 
 	.edd-required-indicator {
-		color: #dc3232
+		color: var(--edd-error, #d93636);
 	}
 }
 

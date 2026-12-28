@@ -80,6 +80,7 @@ class Core extends EventManagement\Subscribers {
 
 			// Captcha.
 			new Captcha\Validate(),
+			new Captcha\Handler(),
 
 			// Blocks.
 			new Blocks\Loader(),
@@ -92,6 +93,8 @@ class Core extends EventManagement\Subscribers {
 
 			// Abilities API.
 			new Abilities\Loader(),
+
+			new Invoices\PDF\EmailAttachment(),
 		);
 	}
 
@@ -149,6 +152,9 @@ class Core extends EventManagement\Subscribers {
 			// Elementor is active.
 			new Admin\Checkout\Templates\Settings(),
 			new Admin\Checkout\Templates\Browser(),
+
+			// Lite PDF receipt setting in email editor.
+			new Invoices\Admin\Settings(),
 		);
 
 		return $providers;

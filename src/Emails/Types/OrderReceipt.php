@@ -215,7 +215,7 @@ class OrderReceipt extends Email {
 	 * @return void
 	 */
 	protected function set_attachments() {
-		$this->attachments = array();
+		parent::set_attachments();
 
 		$this->maybe_run_legacy_filter( 'edd_receipt_attachments' );
 

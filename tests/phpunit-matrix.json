@@ -2,22 +2,26 @@
   "pr": {
     "cells": [
       { "php": "8.0", "wp": "6.7", "ms": 0 },
-      { "php": "8.4", "wp": "latest", "ms": 0 },
       { "php": "8.3", "wp": "latest", "ms": 1 }
+    ]
+  },
+  "nightly": {
+    "cells": [
+      { "php": "8.3", "wp": "nightly", "ms": 0 }
     ]
   },
   "full": {
     "cells": [
       { "php": "8.0", "wp": "6.7", "ms": 0 },
       { "php": "8.2", "wp": "6.7", "ms": 0 },
-      { "php": "8.4", "wp": "latest", "ms": 0 },
+      { "php": "8.2", "wp": "latest", "ms": 0 },
       { "php": "8.3", "wp": "latest", "ms": 1 }
     ]
   },
   "coverage": {
     "note": "Exactly one cell. The coverage job's SonarCloud step submits once per cell, so a second cell would double-submit; making it shard-aware is a separate change.",
     "cells": [
-      { "php": "8.2", "wp": "latest", "ms": 0 }
+      { "php": "8.4", "wp": "latest", "ms": 0 }
     ]
   }
 }

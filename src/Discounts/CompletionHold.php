@@ -14,6 +14,7 @@ namespace EDD\Discounts;
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use EDD\EventManagement\SubscriberInterface;
+use EDD\Orders\StatusChange;
 
 /**
  * Puts a paid order on hold instead of completing it when one of its discounts has no use left.
@@ -33,6 +34,14 @@ class CompletionHold implements SubscriberInterface {
 	const META_KEY = '_edd_discount_completion_held';
 
 	/**
+	 * Hold reason recorded when a discount had no use left.
+	 *
+	 * @since 3.7.4
+	 * @var string
+	 */
+	const HOLD_REASON = 'discount_max_uses';
+
+	/**
 	 * Gets the subscribed events.
 	 *
 	 * @since 3.7.2
@@ -41,6 +50,7 @@ class CompletionHold implements SubscriberInterface {
 	public static function get_subscribed_events(): array {
 		return array(
 			'edd_should_update_payment_status' => array( 'maybe_hold', 10, 4 ),
+			'edd_order_hold_reasons'           => 'add_hold_reason',
 		);
 	}
 
@@ -59,7 +69,7 @@ class CompletionHold implements SubscriberInterface {
 	 * @return bool
 	 */
 	public function maybe_hold( $do_change, $order_id, $new_status, $old_status ) {
-		if ( ! $do_change || 'complete' !== $new_status || $this->is_admin_decision() ) {
+		if ( ! $do_change || 'complete' !== $new_status || StatusChange::is_admin_decision() ) {
 			return $do_change;
 		}
 
@@ -73,6 +83,20 @@ class CompletionHold implements SubscriberInterface {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Adds the label for the discount hold reason.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param array $reasons The hold reason labels, keyed by reason.
+	 * @return array
+	 */
+	public function add_hold_reason( $reasons ) {
+		$reasons[ self::HOLD_REASON ] = __( 'A discount had no uses left', 'easy-digital-downloads' );
+
+		return $reasons;
 	}
 
 	/**
@@ -90,6 +114,18 @@ class CompletionHold implements SubscriberInterface {
 	}
 
 	/**
+	 * Whether the order's recorded hold reason is a discount with no use left.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param int $order_id The order ID.
+	 * @return bool
+	 */
+	public static function has_discount_hold_reason( $order_id ): bool {
+		return self::HOLD_REASON === edd_get_order_hold_reason( $order_id );
+	}
+
+	/**
 	 * Moves an order to on hold and tells the store why.
 	 *
 	 * @since 3.7.2
@@ -102,6 +138,7 @@ class CompletionHold implements SubscriberInterface {
 		$codes = wp_list_pluck( Claims::get_unclaimed( $order, $from_status ), 'code' );
 
 		edd_update_order_meta( $order->id, self::META_KEY, time() );
+		edd_update_order_meta( $order->id, 'hold_reason', self::HOLD_REASON );
 		edd_update_order_status( $order->id, 'on_hold' );
 		edd_add_note(
 			array(
@@ -129,15 +166,5 @@ class CompletionHold implements SubscriberInterface {
 		 * @param string[]          $codes The discount codes that had no use left.
 		 */
 		do_action( 'edd/discounts/completion_held', edd_get_order( $order->id ), $codes );
-	}
-
-	/**
-	 * Whether a store admin is completing the order on purpose, rather than a gateway or webhook.
-	 *
-	 * @since 3.7.2
-	 * @return bool
-	 */
-	private function is_admin_decision(): bool {
-		return is_admin() && ! wp_doing_ajax() && current_user_can( 'edit_shop_payments' );
 	}
 }

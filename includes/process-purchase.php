@@ -1127,6 +1127,7 @@ add_action( 'edd_checkout_error_checks', 'edd_check_purchase_email_length', 10, 
  * Process a straight-to-gateway purchase.
  *
  * @since 1.7
+ * @since 3.7.4 Sends the customer back to checkout while the checkout CAPTCHA applies.
  * @return void
  */
 function edd_process_straight_to_gateway( $data ) {
@@ -1145,9 +1146,10 @@ function edd_process_straight_to_gateway( $data ) {
 		edd_set_purchase_session( $purchase_data );
 	}
 
-	// If taxes are enabled and the download is not tax exclusive, send back to checkout.
-	if ( edd_use_taxes() && ! edd_download_is_tax_exclusive( $download_id ) ) {
+	// Straight-to-gateway buttons have no CAPTCHA input, and taxes are calculated on checkout.
+	if ( \EDD\Captcha\Utility::can_do_captcha() || ( edd_use_taxes() && ! edd_download_is_tax_exclusive( $download_id ) ) ) {
 		edd_send_back_to_checkout();
+		return;
 	}
 
 	$enabled_gateways = edd_get_enabled_payment_gateways();

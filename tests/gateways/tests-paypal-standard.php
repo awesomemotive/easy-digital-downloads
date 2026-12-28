@@ -36,6 +36,13 @@ class PayPalStandard extends EDD_UnitTestCase {
 	protected $order;
 
 	/**
+	 * The PayPal email setting before the test changed it.
+	 *
+	 * @var string|false|null
+	 */
+	private $original_paypal_email;
+
+	/**
 	 * Set up test fixtures.
 	 */
 	public function setUp(): void {
@@ -58,6 +65,15 @@ class PayPalStandard extends EDD_UnitTestCase {
 
 		// Clear GET parameters.
 		unset( $_GET['payment-id'], $_GET['payment-confirmation'], $_GET['order'] );
+
+		if ( null !== $this->original_paypal_email ) {
+			if ( false === $this->original_paypal_email ) {
+				edd_delete_option( 'paypal_email' );
+			} else {
+				edd_update_option( 'paypal_email', $this->original_paypal_email );
+			}
+			$this->original_paypal_email = null;
+		}
 
 		parent::tearDown();
 	}
@@ -359,5 +375,224 @@ class PayPalStandard extends EDD_UnitTestCase {
 		// Clean up.
 		remove_filter( 'pre_http_request', $mock_invalid, 10 );
 		unset( $_POST, $_SERVER['REQUEST_METHOD'] );
+	}
+
+	public function test_ipn_amount_below_a_four_figure_total_fails_the_order() {
+		$order = $this->create_paypal_order( 1500, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '9.00' ), $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid amount in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_ipn_amount_one_unit_into_a_four_figure_total_fails_the_order() {
+		$order = $this->create_paypal_order( 1000, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '1.00' ), $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid amount in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_ipn_amount_below_a_three_figure_total_fails_the_order() {
+		$order = $this->create_paypal_order( 999, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '9.00' ), $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid amount in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_non_numeric_ipn_amount_fails_the_order() {
+		$order = $this->create_paypal_order( 1500, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, 'not-an-amount' ), $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid amount in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_ipn_amount_matching_a_four_figure_total_completes_the_order() {
+		$order = $this->create_paypal_order( 1500, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '1500.00' ), $order->id );
+
+		$this->assertSame( 'complete', edd_get_order( $order->id )->status );
+	}
+
+	public function test_ipn_records_the_full_four_figure_amount_on_the_transaction() {
+		$order = $this->create_paypal_order( 1500, 'pending' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '1500.00' ), $order->id );
+
+		$transactions = edd_get_order_transactions(
+			array(
+				'object_id'   => $order->id,
+				'object_type' => 'order',
+			)
+		);
+		$this->assertCount( 1, $transactions );
+		$this->assertSame( 1500.0, (float) $transactions[0]->total );
+	}
+
+	public function test_refund_below_a_four_figure_total_is_recorded_as_partial() {
+		$order = $this->create_paypal_order( 1500, 'complete' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_refund_ipn_data( $order, '-9.00' ), $order->id );
+
+		$this->assertSame( 'complete', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Partial PayPal refund processed: PARENT_TXN', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_refund_of_a_four_figure_total_refunds_the_order() {
+		$order = $this->create_paypal_order( 1500, 'complete' );
+
+		edd_process_paypal_web_accept_and_cart( $this->get_refund_ipn_data( $order, '-1500.00' ), $order->id );
+
+		$this->assertSame( 'refunded', edd_get_order( $order->id )->status );
+	}
+
+	public function test_ipn_failing_the_amount_check_prints_nothing() {
+		$order = $this->create_paypal_order( 1500, 'pending' );
+
+		$this->expectOutputString( '' );
+		edd_process_paypal_web_accept_and_cart( $this->get_ipn_data( $order, '9.00' ), $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid amount in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_ipn_failing_the_purchase_key_check_prints_nothing() {
+		$order    = $this->create_paypal_order( 1500, 'pending' );
+		$ipn_data = array_merge( $this->get_ipn_data( $order, '1500.00' ), array( 'invoice' => 'another-purchase-key' ) );
+
+		$this->expectOutputString( '' );
+		edd_process_paypal_web_accept_and_cart( $ipn_data, $order->id );
+
+		$this->assertSame( 'failed', edd_get_order( $order->id )->status );
+		$this->assertContains( 'Payment failed due to invalid purchase key in PayPal IPN.', $this->get_order_note_contents( $order->id ) );
+	}
+
+	public function test_refund_for_a_missing_order_is_ignored() {
+		$missing_order_id = 999999;
+		$this->assertFalse( edd_get_order( $missing_order_id ) );
+
+		edd_process_paypal_refund(
+			array(
+				'mc_gross'      => '-9.00',
+				'parent_txn_id' => 'PARENT_TXN',
+				'txn_id'        => 'REFUND_TXN',
+				'reason_code'   => 'refund',
+			),
+			$missing_order_id
+		);
+
+		$this->assertEmpty( $this->get_order_note_contents( $missing_order_id ) );
+	}
+
+	/**
+	 * Creates a PayPal Standard order, and sets the store's PayPal email to the IPN's business.
+	 *
+	 * @param float  $total  Order total.
+	 * @param string $status Order status.
+	 * @return \EDD\Orders\Order
+	 */
+	private function create_paypal_order( $total, $status ) {
+		if ( null === $this->original_paypal_email ) {
+			$this->original_paypal_email = edd_get_option( 'paypal_email', false );
+		}
+		edd_update_option( 'paypal_email', 'merchant@edd.test' );
+
+		// The factory's fixed order item would leave a refund of the whole total unbalanced.
+		$order_id = edd_add_order(
+			array(
+				'status'      => $status,
+				'gateway'     => 'paypal',
+				'email'       => 'customer@edd.test',
+				'currency'    => 'USD',
+				'payment_key' => 'paypal-key-' . wp_generate_password( 8, false ),
+				'subtotal'    => $total,
+				'total'       => $total,
+			)
+		);
+		edd_add_order_item(
+			array(
+				'order_id'     => $order_id,
+				'product_id'   => 1,
+				'product_name' => 'Simple Download',
+				'status'       => $status,
+				'amount'       => $total,
+				'subtotal'     => $total,
+				'total'        => $total,
+				'quantity'     => 1,
+			)
+		);
+		$order = edd_get_order( $order_id );
+
+		$this->assertSame( 'paypal', $order->gateway );
+		$this->assertSame( $status, $order->status );
+		$this->assertSame( (float) $total, (float) edd_get_payment_amount( $order->id ) );
+		$this->assertSame( 'merchant@edd.test', edd_get_option( 'paypal_email' ) );
+
+		return $order;
+	}
+
+	/**
+	 * Builds a completed web_accept IPN for an order.
+	 *
+	 * @param \EDD\Orders\Order $order    The order.
+	 * @param string            $mc_gross The amount PayPal received.
+	 * @return array
+	 */
+	private function get_ipn_data( $order, $mc_gross ) {
+		return array(
+			'txn_type'       => 'web_accept',
+			'payment_status' => 'Completed',
+			'txn_id'         => 'TXN_' . $order->id,
+			'mc_gross'       => $mc_gross,
+			'mc_currency'    => $order->currency,
+			'business'       => 'merchant@edd.test',
+			'invoice'        => $order->payment_key,
+		);
+	}
+
+	/**
+	 * Builds a refund IPN for an order.
+	 *
+	 * @param \EDD\Orders\Order $order    The order.
+	 * @param string            $mc_gross The refunded amount, negative as PayPal sends it.
+	 * @return array
+	 */
+	private function get_refund_ipn_data( $order, $mc_gross ) {
+		return array_merge(
+			$this->get_ipn_data( $order, $mc_gross ),
+			array(
+				'payment_status' => 'Refunded',
+				'txn_id'         => 'REFUND_TXN',
+				'parent_txn_id'  => 'PARENT_TXN',
+				'reason_code'    => 'refund',
+			)
+		);
+	}
+
+	/**
+	 * Gets the content of every note on an order.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return string[]
+	 */
+	private function get_order_note_contents( $order_id ) {
+		return wp_list_pluck(
+			edd_get_notes(
+				array(
+					'object_id'   => $order_id,
+					'object_type' => 'order',
+					// Berlin's no-limit value.
+					'number'      => 0,
+				)
+			),
+			'content'
+		);
 	}
 }

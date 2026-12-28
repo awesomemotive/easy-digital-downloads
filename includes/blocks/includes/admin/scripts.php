@@ -92,10 +92,19 @@ add_action( 'admin_print_footer_scripts', '\edd_print_payment_icons_on_checkout'
  * @since 3.7.0 Switched from enqueue_block_assets (which also loads in the
  *                        editor's admin chrome, overriding metabox styles) to inlining
  *                        the stylesheet into the iframe via block_editor_settings_all.
+ * @since 3.7.4 Also inlines the shared components stylesheet, which blocks depend on only outside the admin.
  * @param array $editor_settings Block editor settings.
  * @return array
  */
 function add_edd_styles_block_editor( $editor_settings ) {
+	if ( wp_style_is( 'edd-components', 'registered' ) ) {
+		$editor_settings = \EDD\Assets\Styles::add_to_editor_settings(
+			$editor_settings,
+			\EDD\Assets\Components::get_stylesheet_path(),
+			wp_styles()->registered['edd-components']->src
+		);
+	}
+
 	if ( ! wp_style_is( 'edd-styles', 'registered' ) ) {
 		return $editor_settings;
 	}

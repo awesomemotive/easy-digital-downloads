@@ -5,6 +5,7 @@ namespace EDD\Sessions;
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use EDD\Database\Row;
+use EDD\Utils\Data\Serializer;
 
 /**
  * Class Session
@@ -58,6 +59,9 @@ class Session extends Row {
 			return array();
 		}
 
-		return maybe_unserialize( $session_value );
+		// Session values are data, never objects.
+		$value = Serializer::unserialize( $session_value );
+
+		return false === $value ? array() : $value;
 	}
 }

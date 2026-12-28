@@ -162,6 +162,8 @@ class Registry {
 				'refund_id'          => Definitions\RefundId::class,
 				'phone'              => Definitions\Phone::class,
 				'company'            => Definitions\Company::class,
+				'current_date'       => Definitions\CurrentDate::class,
+				'hold_reason'        => Definitions\HoldReason::class,
 			)
 		);
 	}

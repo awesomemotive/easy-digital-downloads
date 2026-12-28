@@ -1,15 +1,15 @@
 # Copyright (C) 2026 Easy Digital Downloads
-# This file is distributed under the same license as the Easy Digital Downloads plugin.
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Easy Digital Downloads 3.7.3\n"
+"Project-Id-Version: Easy Digital Downloads 3.7.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easy-digital-downloads\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-28T20:15:57+00:00\n"
+"POT-Creation-Date: 2026-12-16T17:28:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -41,11 +41,11 @@ msgstr ""
 msgid "Easy Digital Downloads"
 msgstr ""
 
-#: easy-digital-downloads.php:132
+#: easy-digital-downloads.php:134
 msgid "Heads up!"
 msgstr ""
 
-#: easy-digital-downloads.php:133
+#: easy-digital-downloads.php:135
 msgid "Your site already has Easy Digital Downloads activated. If you want to switch to Easy Digital Downloads, please first go to Plugins → Installed Plugins and deactivate Easy Digital Downloads. Then, you can activate Easy Digital Downloads."
 msgstr ""
 
@@ -5929,7 +5929,7 @@ msgstr ""
 #: includes/admin/payments/actions.php:81
 #: includes/admin/payments/actions.php:293
 #: includes/admin/payments/actions.php:325
-#: src/Emails/Triggers.php:67
+#: src/Emails/Triggers.php:79
 msgid "You do not have permission to edit this payment record"
 msgstr ""
 
@@ -5987,11 +5987,10 @@ msgstr ""
 #: includes/admin/upgrades/deprecated-upgrade-functions.php:518
 #: includes/admin/upgrades/deprecated-upgrade-functions.php:593
 #: includes/admin/upgrades/deprecated-upgrade-functions.php:711
-#: includes/api/class-edd-api.php:2021
-#: includes/api/class-edd-api.php:2025
-#: includes/api/class-edd-api.php:2047
-#: includes/api/class-edd-api.php:2057
-#: includes/blocks/includes/forms/recaptcha.php:178
+#: includes/api/class-edd-api.php:2026
+#: includes/api/class-edd-api.php:2030
+#: includes/api/class-edd-api.php:2052
+#: includes/api/class-edd-api.php:2062
 #: includes/class-edd-license-handler.php:478
 #: includes/deprecated-functions.php:506
 #: includes/deprecated-functions.php:514
@@ -6000,7 +5999,8 @@ msgstr ""
 #: includes/download-functions.php:1599
 #: includes/EDD_SL_Plugin_Updater.php:561
 #: includes/emails/template.php:109
-#: includes/gateways/functions.php:257
+#: includes/gateways/amazon-payments.php:859
+#: includes/gateways/functions.php:265
 #: includes/gateways/manual.php:34
 #: includes/gateways/paypal-standard.php:173
 #: includes/gateways/paypal/admin/connect.php:803
@@ -6009,10 +6009,9 @@ msgstr ""
 #: includes/gateways/paypal/admin/connect.php:850
 #: includes/gateways/paypal/admin/connect.php:1051
 #: includes/gateways/paypal/admin/connect.php:1063
-#: includes/gateways/paypal/checkout-actions.php:188
+#: includes/gateways/paypal/checkout-actions.php:187
 #: includes/gateways/stripe/includes/admin/upgrade-functions.php:87
 #: includes/process-download.php:295
-#: includes/query-filters.php:50
 #: includes/user-functions.php:885
 #: includes/user-functions.php:909
 #: includes/user-functions.php:958
@@ -6033,17 +6032,22 @@ msgstr ""
 #: src/Admin/Exports/Legacy/BatchExport.php:187
 #: src/Admin/Exports/Legacy/Export.php:198
 #: src/Admin/Upgrades/v3/Base.php:117
+#: src/API/WP/Attachments.php:163
+#: src/Captcha/Handler.php:146
 #: src/Cart/SavedCart.php:142
 #: src/Cart/SavedCart.php:157
-#: src/Emails/Triggers.php:63
-#: src/Emails/Triggers.php:67
-#: src/Emails/Triggers.php:89
-#: src/Extensions/Updater.php:514
+#: src/Emails/Triggers.php:75
+#: src/Emails/Triggers.php:79
+#: src/Emails/Triggers.php:101
+#: src/Extensions/Updater.php:516
 #: src/Gateways/PayPal/V3/Onboarding.php:374
 #: src/Gateways/Square/Connection.php:64
 #: src/Pro/CartRecovery/Admin/Carts/Actions.php:293
 #: src/Pro/CartRecovery/Admin/Carts/Actions.php:302
 #: src/Pro/CartRecovery/Admin/Carts/Actions.php:312
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:50
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:97
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:102
 #: src/Users/Verification.php:290
 #: src/Utils/Messages.php:306
 msgid "Error"
@@ -6167,19 +6171,19 @@ msgid "Price ID: %s"
 msgstr ""
 
 #: includes/admin/admin-deprecated-functions.php:1549
-#: src/Admin/Assets/Localization.php:97
+#: src/Admin/Assets/Localization.php:96
 msgid "Show advanced settings"
 msgstr ""
 
 #. translators: %s: The bundle product index number.
 #: includes/admin/admin-deprecated-functions.php:1556
-#: includes/admin/downloads/metabox.php:390
+#: includes/admin/downloads/metabox.php:395
 #: includes/admin/downloads/views/metabox-bundled-products.php:140
-#: includes/admin/settings/register-settings.php:1569
+#: includes/admin/settings/register-settings.php:1570
 #: includes/blocks/views/checkout/cart/cart-fees.php:15
 #: includes/blocks/views/checkout/cart/cart-item.php:75
 #: includes/blocks/views/forms/profile-editor.php:71
-#: src/Admin/Assets/Localization.php:92
+#: src/Admin/Assets/Localization.php:91
 #: src/Admin/Downloads/Editor/VariablePrices.php:350
 #: src/Cart/Preview/templates/dialog.php:182
 #: templates/checkout_cart.php:57
@@ -6364,14 +6368,14 @@ msgstr ""
 
 #. translators: %s: Uploads directory
 #: includes/admin/class-edd-notices.php:441
-#: src/Admin/SiteHealth/Direct.php:217
+#: src/Admin/SiteHealth/Direct.php:219
 #, php-format
 msgid "The .htaccess file is missing from: %s"
 msgstr ""
 
 #. translators: %s: Uploads directory
 #: includes/admin/class-edd-notices.php:443
-#: src/Admin/SiteHealth/Direct.php:222
+#: src/Admin/SiteHealth/Direct.php:224
 #, php-format
 msgid "First, please re-save the Misc settings tab a few times. If this warning continues to appear, create a file called \".htaccess\" in the %s directory, and copy the following into it:"
 msgstr ""
@@ -6710,10 +6714,10 @@ msgstr ""
 #: src/Admin/Emails/Manager.php:51
 #: src/Admin/Emails/Manager.php:99
 #: src/Admin/Emails/Manager.php:197
-#: src/Admin/Promos/PromoHandler.php:162
-#: src/Admin/Promos/PromoHandler.php:169
-#: src/Admin/Promos/PromoHandler.php:174
-#: src/Admin/Promos/PromoHandler.php:198
+#: src/Admin/Promos/PromoHandler.php:164
+#: src/Admin/Promos/PromoHandler.php:171
+#: src/Admin/Promos/PromoHandler.php:176
+#: src/Admin/Promos/PromoHandler.php:200
 #: src/Gateways/PayPal/V3/ApplePay/DomainSubscriber.php:66
 #: src/Gateways/PayPal/V3/Onboarding.php:85
 #: src/Gateways/PayPal/V3/Onboarding.php:211
@@ -6742,8 +6746,8 @@ msgstr ""
 #: includes/admin/customers/class-customer-addresses-table.php:142
 #: includes/admin/customers/class-customer-email-addresses-table.php:135
 #: includes/admin/customers/class-customer-table.php:129
-#: includes/admin/payments/orders.php:1115
-#: includes/misc-functions.php:1551
+#: includes/admin/payments/orders.php:1137
+#: includes/misc-functions.php:1526
 #: includes/payments/functions.php:541
 #: src/Admin/Tools/ScheduledActions.php:412
 #: src/Pro/CartRecovery/Traits/Status.php:41
@@ -6755,7 +6759,7 @@ msgstr ""
 #: includes/admin/customers/class-customer-table.php:140
 #: includes/admin/views/customer/edit.php:82
 #: includes/class-edd-discount.php:706
-#: includes/misc-functions.php:1546
+#: includes/misc-functions.php:1521
 #: src/Admin/Discounts/Editor/Status.php:56
 #: src/Admin/Promos/About.php:834
 msgid "Active"
@@ -6782,7 +6786,7 @@ msgstr ""
 #: src/Admin/Settings/Tabs/Privacy.php:130
 #: src/Licensing/Traits/Controls.php:83
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:1124
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:743
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:745
 #: src/Pro/CartRecovery/Emails/Templates/Custom.php:149
 msgid "Delete"
 msgstr ""
@@ -6816,7 +6820,7 @@ msgstr ""
 #: includes/admin/customers/class-customer-addresses-table.php:298
 #: includes/admin/customers/customers.php:1080
 #: includes/admin/customers/customers.php:1121
-#: includes/admin/settings/register-settings.php:1565
+#: includes/admin/settings/register-settings.php:1566
 msgid "Region"
 msgstr ""
 
@@ -6824,7 +6828,7 @@ msgstr ""
 #: includes/admin/customers/customers.php:1082
 #: includes/admin/customers/customers.php:1135
 #: includes/admin/reporting/class-export-payments.php:65
-#: includes/admin/settings/register-settings.php:1564
+#: includes/admin/settings/register-settings.php:1565
 #: includes/admin/tools.php:575
 #: includes/admin/views/customer/edit.php:127
 #: includes/gateways/stripe/includes/template-functions.php:584
@@ -6853,7 +6857,7 @@ msgstr ""
 #: includes/admin/payments/orders.php:162
 #: includes/admin/reporting/class-file-downloads-logs-list-table.php:127
 #: includes/admin/reporting/class-sales-logs-list-table.php:98
-#: src/Emails/Templates/Registry.php:79
+#: src/Emails/Templates/Registry.php:80
 #: src/Pro/CartRecovery/Admin/Carts/Modal.php:129
 #: src/Pro/CartRecovery/Admin/Carts/Modal.php:476
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:100
@@ -6878,7 +6882,7 @@ msgstr ""
 #: includes/admin/customers/customers.php:829
 #: includes/admin/downloads/dashboard-columns.php:38
 #: includes/admin/payments/class-payments-table.php:427
-#: includes/admin/payments/orders.php:1243
+#: includes/admin/payments/orders.php:1259
 #: includes/admin/reporting/class-api-requests-logs-list-table.php:43
 #: includes/admin/reporting/class-export-download-history.php:59
 #: includes/admin/reporting/class-export-payments.php:76
@@ -6964,7 +6968,7 @@ msgstr ""
 #: includes/admin/customers/class-customer-table.php:135
 #: includes/admin/views/customer/edit.php:83
 #: includes/class-edd-discount.php:700
-#: includes/misc-functions.php:1547
+#: includes/misc-functions.php:1522
 #: src/Admin/Discounts/Editor/Status.php:57
 #: src/Admin/Promos/About.php:840
 msgid "Inactive"
@@ -6980,7 +6984,7 @@ msgid "Edit"
 msgstr ""
 
 #: includes/admin/customers/class-customer-table.php:194
-#: includes/admin/payments/orders.php:600
+#: includes/admin/payments/orders.php:622
 #: includes/upgrades/functions.php:170
 #: src/Admin/Emails/Screen.php:77
 msgid "Logs"
@@ -7063,13 +7067,13 @@ msgstr ""
 #: includes/admin/import/import-functions.php:150
 #: includes/admin/reporting/export/export-actions.php:25
 #: includes/admin/reporting/export/export-functions.php:35
-#: includes/api/class-edd-api.php:2021
+#: includes/api/class-edd-api.php:2026
 #: includes/class-edd-license-handler.php:478
 #: includes/user-functions.php:909
 #: src/Admin/Customers/Emails.php:80
 #: src/Admin/Emails/Manager.php:47
 #: src/Admin/Emails/Manager.php:201
-#: src/Emails/Triggers.php:63
+#: src/Emails/Triggers.php:75
 #: src/Pro/Admin/Discounts/Generate.php:96
 #: src/Users/Verification.php:290
 msgid "Nonce verification failed."
@@ -7306,7 +7310,7 @@ msgid "No privacy policy agreement found."
 msgstr ""
 
 #: includes/admin/customers/customers.php:772
-#: includes/admin/dashboard-widgets.php:216
+#: includes/admin/dashboard-widgets.php:215
 msgid "Recent Orders"
 msgstr ""
 
@@ -7320,8 +7324,8 @@ msgstr ""
 #: includes/admin/customers/customers.php:777
 #: includes/admin/customers/customers.php:827
 #: includes/admin/payments/class-payments-table.php:425
-#: includes/admin/payments/orders.php:935
-#: includes/admin/payments/orders.php:941
+#: includes/admin/payments/orders.php:957
+#: includes/admin/payments/orders.php:963
 #: includes/admin/reporting/class-gateway-error-logs-list-table.php:101
 #: includes/admin/reporting/class-gateways-reports-table.php:74
 #: src/Admin/Exports/Exporters/TaxedOrders.php:79
@@ -7335,10 +7339,11 @@ msgstr ""
 #: includes/admin/tools.php:497
 #: includes/blocks/views/checkout/cart/cart-total.php:22
 #: includes/blocks/views/orders/totals.php:64
-#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:149
-#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:196
+#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:155
+#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:202
 #: src/Admin/Orders/Overview.php:69
 #: src/Admin/Refund_Items_Table.php:92
+#: src/Invoices/PDF/Generator.php:493
 #: templates/checkout_cart.php:129
 #: templates/shortcode-receipt.php:163
 msgid "Total"
@@ -7508,44 +7513,44 @@ msgstr ""
 msgid "Resend verification email"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:24
+#: includes/admin/dashboard-widgets.php:22
 msgid "Easy Digital Downloads Sales Summary"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:45
+#: includes/admin/dashboard-widgets.php:42
 msgid "Easy Digital Downloads is performing a database migration via WP-CLI."
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:46
-#: includes/admin/dashboard-widgets.php:63
+#: includes/admin/dashboard-widgets.php:43
+#: includes/admin/dashboard-widgets.php:60
 msgid "This summary will be available when that has completed."
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:62
+#: includes/admin/dashboard-widgets.php:59
 msgid "Easy Digital Downloads needs to upgrade the database."
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:65
+#: includes/admin/dashboard-widgets.php:62
 msgid "Begin the upgrade."
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:126
+#: includes/admin/dashboard-widgets.php:124
 msgid "Current Month"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:126
-#: includes/admin/dashboard-widgets.php:145
-#: includes/admin/dashboard-widgets.php:167
-#: includes/admin/dashboard-widgets.php:187
+#: includes/admin/dashboard-widgets.php:124
+#: includes/admin/dashboard-widgets.php:143
+#: includes/admin/dashboard-widgets.php:165
+#: includes/admin/dashboard-widgets.php:185
 #: src/Reports/Data/Taxes/Tax_Collected_By_Location.php:80
 #: src/Reports/Endpoints/Charts/Sales.php:60
 #: src/Reports/Endpoints/Tiles/AverageSalesEarnings.php:52
 msgid "Net"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:131
-#: includes/admin/dashboard-widgets.php:151
-#: includes/admin/dashboard-widgets.php:172
+#: includes/admin/dashboard-widgets.php:129
+#: includes/admin/dashboard-widgets.php:149
+#: includes/admin/dashboard-widgets.php:170
 #: includes/admin/reporting/class-download-reports-table.php:104
 #: includes/admin/reporting/graphing.php:299
 #: includes/admin/reporting/graphing.php:598
@@ -7564,62 +7569,62 @@ msgstr ""
 msgid "Earnings"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:134
-#: includes/admin/dashboard-widgets.php:157
-#: includes/admin/dashboard-widgets.php:176
-#: includes/admin/dashboard-widgets.php:197
+#: includes/admin/dashboard-widgets.php:132
+#: includes/admin/dashboard-widgets.php:155
+#: includes/admin/dashboard-widgets.php:174
+#: includes/admin/dashboard-widgets.php:195
 msgid "Sale"
 msgid_plural "Sales"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/dashboard-widgets.php:145
+#: includes/admin/dashboard-widgets.php:143
 #: includes/class-edd-stats.php:79
-#: src/Reports/Dates/Range.php:47
+#: src/Reports/Dates/Range.php:46
 msgid "Today"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:167
+#: includes/admin/dashboard-widgets.php:165
 #: includes/class-edd-stats.php:84
-#: src/Reports/Dates/Range.php:53
+#: src/Reports/Dates/Range.php:52
 msgid "Last Month"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:187
+#: includes/admin/dashboard-widgets.php:185
 msgid "All Time"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:193
+#: includes/admin/dashboard-widgets.php:191
 #: includes/admin/reporting/class-categories-reports-table.php:78
 #: includes/admin/tools.php:794
 #: src/Reports/Data/Downloads/Earnings_By_Taxonomy_List_Table.php:180
 msgid "Total Earnings"
 msgstr ""
 
-#: includes/admin/dashboard-widgets.php:233
+#: includes/admin/dashboard-widgets.php:231
 msgid "No Name"
 msgstr ""
 
 #. translators: 1: customer name, 2: number of items purchased, 3: order total
-#: includes/admin/dashboard-widgets.php:238
+#: includes/admin/dashboard-widgets.php:236
 #, php-format
 msgid "%1$s purchased %2$s item for <strong>%3$s</strong>"
 msgid_plural "%1$s purchased %2$s items for <strong>%3$s</strong>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/dashboard-widgets.php:262
+#: includes/admin/dashboard-widgets.php:260
 msgid "View All Orders"
 msgstr ""
 
 #. translators: %s: Download label singular
-#: includes/admin/dashboard-widgets.php:296
+#: includes/admin/dashboard-widgets.php:302
 #, php-format
 msgid "1 %s"
 msgstr ""
 
 #. translators: 1: Number of downloads, 2: Download label plural
-#: includes/admin/dashboard-widgets.php:302
+#: includes/admin/dashboard-widgets.php:308
 #, php-format
 msgid "%1$d %2$s"
 msgstr ""
@@ -7660,7 +7665,7 @@ msgstr ""
 #: includes/admin/settings/register-settings.php:508
 #: includes/admin/settings/register-settings.php:515
 #: includes/admin/settings/register-settings.php:537
-#: includes/gateways/stripe/includes/admin/admin-filters.php:74
+#: includes/gateways/stripe/includes/gateway-filters.php:221
 #: src/Admin/Sections.php:99
 #: src/Admin/Settings/Screen.php:192
 #: src/Admin/Tools/Screen.php:77
@@ -7891,12 +7896,12 @@ msgid "%s Configuration"
 msgstr ""
 
 #. translators: %1$s is the singular label, %2$s is the file ID.
-#: includes/admin/downloads/metabox.php:354
+#: includes/admin/downloads/metabox.php:359
 #, php-format
 msgid "%1$s file ID: %2$s"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:369
+#: includes/admin/downloads/metabox.php:374
 #: includes/admin/downloads/views/metabox-bundled-products.php:119
 #: src/Admin/Downloads/Editor/VariablePrices.php:219
 #: includes/blocks/build/profile-editor/index.js:1
@@ -7905,13 +7910,13 @@ msgid "Move up"
 msgstr ""
 
 #. translators: %s: Download singular label
-#: includes/admin/downloads/metabox.php:375
+#: includes/admin/downloads/metabox.php:380
 #: includes/admin/downloads/views/metabox-bundled-products.php:125
 #, php-format
 msgid "Move %s up"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:379
+#: includes/admin/downloads/metabox.php:384
 #: includes/admin/downloads/views/metabox-bundled-products.php:129
 #: src/Admin/Downloads/Editor/VariablePrices.php:229
 #: includes/blocks/build/profile-editor/index.js:1
@@ -7920,127 +7925,127 @@ msgid "Move down"
 msgstr ""
 
 #. translators: %s: Download singular label
-#: includes/admin/downloads/metabox.php:385
+#: includes/admin/downloads/metabox.php:390
 #: includes/admin/downloads/views/metabox-bundled-products.php:135
 #, php-format
 msgid "Move %s down"
 msgstr ""
 
 #. translators: %s: file ID.
-#: includes/admin/downloads/metabox.php:394
+#: includes/admin/downloads/metabox.php:399
 #, php-format
 msgid "Remove file %s"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:404
+#: includes/admin/downloads/metabox.php:409
 #: includes/privacy-functions.php:931
 msgid "File Name"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:415
+#: includes/admin/downloads/metabox.php:420
 msgid "My Neat File"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:425
+#: includes/admin/downloads/metabox.php:430
 msgid "File URL"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:434
+#: includes/admin/downloads/metabox.php:439
 msgid "Enter, upload, choose from Media Library"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:441
-#: includes/admin/downloads/metabox.php:443
+#: includes/admin/downloads/metabox.php:446
+#: includes/admin/downloads/metabox.php:448
 msgid "Select Files"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:441
+#: includes/admin/downloads/metabox.php:446
 msgid "Select"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:463
-#: includes/admin/downloads/metabox.php:466
+#: includes/admin/downloads/metabox.php:468
+#: includes/admin/downloads/metabox.php:471
 msgid "Price Assignment"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:467
+#: includes/admin/downloads/metabox.php:472
 msgid "With variable pricing enabled, you can choose to allow certain price variations access to specific files, or allow all price variations to access a file."
 msgstr ""
 
 #. translators: %s: Download singular label, in lowercase form.
-#: includes/admin/downloads/metabox.php:523
+#: includes/admin/downloads/metabox.php:528
 #, php-format
 msgid "Insert into %s"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:555
+#: includes/admin/downloads/metabox.php:560
 msgid "Refund Status"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:558
+#: includes/admin/downloads/metabox.php:563
 #: includes/refund-functions.php:26
 msgid "Refundable"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:559
+#: includes/admin/downloads/metabox.php:564
 msgid "Allow or disallow refunds for this specific product. When allowed, the refund window will be used on all future purchases.<br /><strong>Refund Window</strong>: Limit the number of days this product can be refunded after purchasing."
 msgstr ""
 
 #. translators: %s: Default refund status
-#: includes/admin/downloads/metabox.php:577
+#: includes/admin/downloads/metabox.php:582
 #, php-format
 msgctxt "Download refund status"
 msgid "Default (%s)"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:595
+#: includes/admin/downloads/metabox.php:600
 #: src/Admin/Settings/Tabs/Gateways.php:270
 msgid "Refund Window"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:599
+#: includes/admin/downloads/metabox.php:604
 msgctxt "refund window interval"
 msgid "Days"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:602
-#: includes/admin/downloads/metabox.php:653
+#: includes/admin/downloads/metabox.php:607
+#: includes/admin/downloads/metabox.php:658
 msgid "Leave blank to use global setting. Enter <code>0</code> for unlimited"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:639
-#: includes/admin/downloads/metabox.php:642
+#: includes/admin/downloads/metabox.php:644
+#: includes/admin/downloads/metabox.php:647
 #: includes/admin/tools.php:775
 #: src/Admin/Exports/Exporters/Downloads.php:57
-#: src/Admin/Settings/Tabs/Misc.php:182
+#: src/Admin/Settings/Tabs/Misc.php:216
 msgid "File Download Limit"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:643
+#: includes/admin/downloads/metabox.php:648
 msgid "Limit the number of times a customer who purchased this product can access their download links."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:689
+#: includes/admin/downloads/metabox.php:694
 msgid "This product is non-taxable"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:696
+#: includes/admin/downloads/metabox.php:701
 msgid "When taxes are enabled, all products are taxable by default. Check this box to mark this product as non-taxable."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:729
+#: includes/admin/downloads/metabox.php:734
 msgid "Disable quantity input for this product"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:736
+#: includes/admin/downloads/metabox.php:741
 msgid "If disabled, customers will not be provided an option to change the number they wish to purchase."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:765
+#: includes/admin/downloads/metabox.php:770
 msgid "Enter an SKU for this product."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:768
+#: includes/admin/downloads/metabox.php:773
 #: includes/emails/tags.php:223
 #: includes/emails/tags.php:368
 #: src/Admin/Exports/Exporters/Downloads.php:59
@@ -8048,77 +8053,77 @@ msgstr ""
 msgid "SKU"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:769
+#: includes/admin/downloads/metabox.php:774
 msgid "If an SKU is entered for this product, it will be shown on the purchase receipt and exported purchase histories."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:818
+#: includes/admin/downloads/metabox.php:823
 msgid "By default, the buy button will be displayed at the bottom of the download. Disable the default buy button and use the EDD Buy Button block to place the button where you prefer."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:821
+#: includes/admin/downloads/metabox.php:826
 msgid "<strong>Purchase button behavior</strong>: Add to Cart buttons follow a traditional eCommerce flow. A Buy Now button bypasses most of the process, taking the customer directly from button click to payment, greatly speeding up the process of buying the product."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:828
-#: includes/admin/downloads/metabox.php:831
+#: includes/admin/downloads/metabox.php:833
+#: includes/admin/downloads/metabox.php:836
 msgid "Buy Buttons"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:841
+#: includes/admin/downloads/metabox.php:846
 msgid "Copy Buy Button Block"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:845
+#: includes/admin/downloads/metabox.php:850
 msgid "Copy Buy Button Shortcode"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:849
+#: includes/admin/downloads/metabox.php:854
 #: src/Admin/Downloads/Editor/VariablePrices.php:319
 msgid "Copy Add to Cart Link"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:862
+#: includes/admin/downloads/metabox.php:867
 msgid "Hide default purchase button."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:868
+#: includes/admin/downloads/metabox.php:873
 msgid "Buy Button Block Detected"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:869
+#: includes/admin/downloads/metabox.php:874
 msgid "The Buy Button block is in the post content, so we recommend disabling the default purchase button."
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:882
+#: includes/admin/downloads/metabox.php:887
 msgid "Purchase button behavior"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:892
+#: includes/admin/downloads/metabox.php:897
 #: includes/admin/thickbox.php:128
-#: src/Admin/Settings/Tabs/Misc.php:138
+#: src/Admin/Settings/Tabs/Misc.php:172
 #: src/Pro/Recommendations/Preview.php:175
 msgid "Add to Cart"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:893
+#: includes/admin/downloads/metabox.php:898
 #: includes/blocks/includes/downloads/downloads.php:171
 #: includes/gateways/stripe/includes/payment-methods/buy-now/template.php:36
 #: includes/shortcodes.php:50
 #: includes/template-functions.php:95
-#: src/Admin/Settings/Tabs/Misc.php:279
+#: src/Admin/Settings/Tabs/Misc.php:313
 #: includes/blocks/build/buy-button/index.js:6
 #: includes/blocks/src/buy-button/edit.js:63
 msgid "Buy Now"
 msgstr ""
 
-#: includes/admin/downloads/metabox.php:931
+#: includes/admin/downloads/metabox.php:936
 #: src/Admin/Downloads/Editor/Notes.php:75
 msgid "Download Instructions"
 msgstr ""
 
 #. translators: %s: singular label.
-#: includes/admin/downloads/metabox.php:939
+#: includes/admin/downloads/metabox.php:944
 #: src/Admin/Downloads/Editor/Notes.php:83
 #, php-format
 msgid "Special instructions for this %s. These will be added to the purchase receipt, and may be used by some extensions or themes."
@@ -8351,7 +8356,7 @@ msgstr ""
 #: includes/reports/reports-functions.php:1400
 #: src/HTML/FromTo.php:41
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:765
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:572
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:574
 msgctxt "date filter"
 msgid "From"
 msgstr ""
@@ -8361,7 +8366,7 @@ msgstr ""
 #: includes/reports/reports-functions.php:1410
 #: src/HTML/FromTo.php:52
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:774
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:581
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:583
 msgctxt "date filter"
 msgid "To"
 msgstr ""
@@ -8420,11 +8425,11 @@ msgstr ""
 #: includes/admin/payments/class-payments-table.php:356
 #: includes/admin/payments/contextual-help.php:105
 #: includes/admin/reporting/class-base-logs-list-table.php:578
+#: src/Admin/Assets/Localization.php:82
 #: src/Admin/Assets/Localization.php:83
-#: src/Admin/Assets/Localization.php:84
 #: src/Admin/Emails/ListTable.php:286
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:810
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:621
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:623
 msgid "Search"
 msgstr ""
 
@@ -8441,7 +8446,7 @@ msgid "No orders found."
 msgstr ""
 
 #: includes/admin/payments/class-payments-table.php:428
-#: includes/admin/payments/orders.php:1110
+#: includes/admin/payments/orders.php:1132
 #: includes/admin/reporting/class-export-payments.php:78
 #: includes/admin/tools.php:469
 #: includes/admin/views/customer/edit.php:79
@@ -8475,7 +8480,7 @@ msgid "View Receipt"
 msgstr ""
 
 #: includes/admin/payments/class-payments-table.php:593
-#: includes/admin/payments/orders.php:397
+#: includes/admin/payments/orders.php:398
 msgid "Resend Receipt"
 msgstr ""
 
@@ -8525,7 +8530,7 @@ msgid "Delete permanently"
 msgstr ""
 
 #: includes/admin/payments/class-payments-table.php:766
-#: includes/admin/payments/orders.php:1211
+#: includes/admin/payments/orders.php:1227
 #: includes/admin/payments/refunds.php:292
 msgid "Move to Trash"
 msgstr ""
@@ -8539,6 +8544,8 @@ msgstr ""
 #: includes/admin/payments/class-payments-table.php:1191
 #: includes/admin/payments/class-payments-table.php:1209
 #: includes/admin/payments/class-payments-table.php:1211
+#: includes/admin/payments/orders.php:406
+#: includes/admin/payments/orders.php:408
 #: includes/admin/payments/view-order-details.php:139
 #: includes/admin/payments/view-order-details.php:141
 #: includes/admin/reporting/class-api-requests-logs-list-table.php:75
@@ -8550,7 +8557,7 @@ msgstr ""
 #: includes/emails/tags-inserter.php:168
 #: includes/emails/tags-inserter.php:170
 #: includes/gateways/stripe/includes/utils/modal.php:69
-#: src/Admin/Assets/Localization.php:109
+#: src/Admin/Assets/Localization.php:108
 #: src/Admin/Emails/Styles.php:149
 #: src/Admin/Emails/Styles.php:151
 #: src/Admin/Pointers.php:42
@@ -8573,11 +8580,11 @@ msgstr ""
 
 #: includes/admin/payments/class-payments-table.php:1198
 #: includes/admin/payments/class-payments-table.php:1218
-#: includes/admin/settings/register-settings.php:1563
+#: includes/admin/settings/register-settings.php:1564
 #: includes/admin/thickbox.php:185
 #: includes/gateways/stripe/includes/template-functions.php:682
 #: includes/gateways/stripe/includes/template-functions.php:727
-#: src/Admin/Assets/Localization.php:107
+#: src/Admin/Assets/Localization.php:106
 #: src/Admin/Emails/Reset.php:52
 #: src/Admin/Promos/Notices/LogPruningConfirmModal.php:177
 #: src/Admin/Promos/Notices/SquareWebhooksModal.php:115
@@ -8586,7 +8593,7 @@ msgstr ""
 
 #: includes/admin/payments/class-payments-table.php:1199
 #: includes/admin/payments/class-payments-table.php:1219
-#: src/Admin/Assets/Localization.php:106
+#: src/Admin/Assets/Localization.php:105
 msgid "Confirm"
 msgstr ""
 
@@ -8862,7 +8869,23 @@ msgstr ""
 msgid "Customer Email"
 msgstr ""
 
-#: includes/admin/payments/orders.php:438
+#: includes/admin/payments/orders.php:405
+msgid "Resend Purchase Receipt"
+msgstr ""
+
+#: includes/admin/payments/orders.php:413
+msgid "Are you sure you want to resend the purchase receipt?"
+msgstr ""
+
+#: includes/admin/payments/orders.php:414
+msgid "If download URLs were included in the original receipt, new ones will be included."
+msgstr ""
+
+#: includes/admin/payments/orders.php:418
+msgid "Send Receipt"
+msgstr ""
+
+#: includes/admin/payments/orders.php:460
 #: includes/blocks/views/forms/profile-editor.php:113
 #: includes/privacy-functions.php:839
 #: src/Emails/Tags/Definitions/BillingAddress.php:43
@@ -8872,89 +8895,89 @@ msgstr ""
 msgid "Billing Address"
 msgstr ""
 
-#: includes/admin/payments/orders.php:441
+#: includes/admin/payments/orders.php:463
 msgid "Existing Address:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:446
+#: includes/admin/payments/orders.php:468
 #: pro/templates/invoice/invoice-form.php:34
 msgid "Company:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:453
+#: includes/admin/payments/orders.php:475
 msgid "Line 1:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:460
+#: includes/admin/payments/orders.php:482
 #: pro/templates/invoice/invoice-form.php:46
 msgid "Line 2:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:467
+#: includes/admin/payments/orders.php:489
 msgctxt "Address City"
 msgid "City:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:474
+#: includes/admin/payments/orders.php:496
 msgctxt "Postal code of address"
 msgid "Postal / ZIP Code:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:481
+#: includes/admin/payments/orders.php:503
 msgctxt "Address country"
 msgid "Country:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:493
+#: includes/admin/payments/orders.php:515
 msgid "Search Countries"
 msgstr ""
 
-#: includes/admin/payments/orders.php:503
+#: includes/admin/payments/orders.php:525
 msgctxt "Region of address"
 msgid "Region:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:515
+#: includes/admin/payments/orders.php:537
 msgid "Search Regions"
 msgstr ""
 
-#: includes/admin/payments/orders.php:601
+#: includes/admin/payments/orders.php:623
 msgid "File Download Log for Order"
 msgstr ""
 
-#: includes/admin/payments/orders.php:602
+#: includes/admin/payments/orders.php:624
 msgid "Customer Download Log"
 msgstr ""
 
-#: includes/admin/payments/orders.php:603
+#: includes/admin/payments/orders.php:625
 #: includes/privacy-functions.php:867
 msgid "Customer Orders"
 msgstr ""
 
-#: includes/admin/payments/orders.php:620
+#: includes/admin/payments/orders.php:642
 msgid "Recalculate Order Values"
 msgstr ""
 
-#: includes/admin/payments/orders.php:876
+#: includes/admin/payments/orders.php:898
 #: src/Pro/Admin/Settings/VAT.php:97
 msgid "Order Details"
 msgstr ""
 
-#: includes/admin/payments/orders.php:925
+#: includes/admin/payments/orders.php:947
 msgid "Order Extras"
 msgstr ""
 
-#: includes/admin/payments/orders.php:963
+#: includes/admin/payments/orders.php:985
 msgid "Key"
 msgstr ""
 
-#: includes/admin/payments/orders.php:973
-#: includes/admin/payments/orders.php:981
+#: includes/admin/payments/orders.php:995
+#: includes/admin/payments/orders.php:1003
 msgid "IP"
 msgstr ""
 
-#: includes/admin/payments/orders.php:988
-#: includes/admin/payments/orders.php:1011
+#: includes/admin/payments/orders.php:1010
+#: includes/admin/payments/orders.php:1033
 #: includes/admin/reporting/class-export-payments.php:74
 #: includes/admin/tools.php:507
 #: src/Admin/Exports/Exporters/Orders.php:70
@@ -8963,135 +8986,135 @@ msgstr ""
 msgid "Transaction ID"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1000
+#: includes/admin/payments/orders.php:1022
 msgid "Dispute ID"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1025
+#: includes/admin/payments/orders.php:1047
 msgid "Unlimited Downloads"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1029
+#: includes/admin/payments/orders.php:1051
 msgid "Checking this box will override all other file download limits for this purchase, granting the customer unlimited downloads of all files included on the purchase."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1040
+#: includes/admin/payments/orders.php:1062
 msgid "Deferred Actions"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1043
+#: includes/admin/payments/orders.php:1065
 msgid "Not Run"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1047
+#: includes/admin/payments/orders.php:1069
 #: includes/payments/functions.php:543
 msgid "Completed"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1050
+#: includes/admin/payments/orders.php:1072
 #: src/Admin/Discounts/ListTable.php:384
 msgid "Scheduled"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1064
+#: includes/admin/payments/orders.php:1086
 msgid "Deferred Actions were added in Easy Digital Downloads 2.8. Orders placed on prior versions will not have a deferred actions status. If this order was placed on a version of Easy Digital Downloads supporting Deferred Actions, please verify that WP Cron is able to be run."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1101
+#: includes/admin/payments/orders.php:1123
 msgid "Order Attributes"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1116
+#: includes/admin/payments/orders.php:1138
 msgid "Order is still processing or was abandoned by customer. Successful orders will be marked as Complete automatically once processing is finalized."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1119
+#: includes/admin/payments/orders.php:1141
 #: src/Admin/Tools/ScheduledActions.php:414
 msgid "Complete"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1120
+#: includes/admin/payments/orders.php:1142
 msgid "All processing is completed for this purchase."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1123
+#: includes/admin/payments/orders.php:1145
 #: includes/payments/functions.php:546
 msgid "Revoked"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1124
+#: includes/admin/payments/orders.php:1146
 msgid "Access to purchased items is disabled, perhaps due to policy violation or fraud."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1127
+#: includes/admin/payments/orders.php:1149
 #: includes/payments/functions.php:544
 #: pro/invoices/templates.php:127
 #: src/Admin/Exports/Exporters/Orders.php:67
 msgid "Refunded"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1128
+#: includes/admin/payments/orders.php:1150
 msgid "The purchase amount is returned to the customer and access to items is disabled."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1131
+#: includes/admin/payments/orders.php:1153
 #: includes/payments/functions.php:548
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:224
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:226
 #: src/Pro/CartRecovery/Admin/Reports/Endpoints/Tiles/Abandoned.php:45
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:166
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:167
 #: src/Pro/CartRecovery/Traits/Status.php:24
 msgid "Abandoned"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1132
+#: includes/admin/payments/orders.php:1154
 msgid "The purchase attempt was not completed by the customer."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1135
+#: includes/admin/payments/orders.php:1157
 #: includes/payments/functions.php:547
 #: src/Admin/Tools/ScheduledActions.php:416
 #: src/Pro/CartRecovery/Traits/Status.php:45
 msgid "Failed"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1136
+#: includes/admin/payments/orders.php:1158
 msgid "Customer clicked Cancel before completing the purchase."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1139
+#: includes/admin/payments/orders.php:1161
 #: includes/payments/functions.php:549
 msgid "On Hold"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1140
+#: includes/admin/payments/orders.php:1162
 msgid "Order is held for review. Order items are not available to download."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1179
+#: includes/admin/payments/orders.php:1201
 msgid "On Hold Due To:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1180
+#: includes/admin/payments/orders.php:1202
 msgid "Original Hold Reason:"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1225
+#: includes/admin/payments/orders.php:1241
 msgid "Recover"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1228
+#: includes/admin/payments/orders.php:1244
 msgid "Pending and abandoned payments can be resumed by the customer, using this custom URL. Payments can be resumed only when they do not have a transaction ID from the gateway."
 msgstr ""
 
-#: includes/admin/payments/orders.php:1254
+#: includes/admin/payments/orders.php:1270
 msgid "Time"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1259
+#: includes/admin/payments/orders.php:1275
 msgid "Hour"
 msgstr ""
 
-#: includes/admin/payments/orders.php:1265
+#: includes/admin/payments/orders.php:1281
 msgid "Minute"
 msgstr ""
 
@@ -9444,6 +9467,7 @@ msgstr ""
 #: src/Admin/Exports/Exporters/Orders.php:64
 #: src/Admin/Exports/Exporters/TaxedOrders.php:76
 #: src/Admin/Orders/Overview.php:66
+#: src/Invoices/PDF/Generator.php:435
 #: src/Reports/Data/Discounts/Top_Five_Discounts_List_Table.php:80
 #: templates/history-purchases.php:53
 msgid "Amount"
@@ -9459,6 +9483,7 @@ msgstr ""
 #: src/Admin/Orders/Overview.php:68
 #: src/Admin/Refund_Items_Table.php:88
 #: src/Emails/Tags/Definitions/Tax.php:43
+#: src/Invoices/PDF/Generator.php:482
 #: src/Reports/Data/Taxes/Tax_Collected_By_Location.php:79
 #: templates/checkout_cart.php:120
 #: templates/shortcode-receipt.php:134
@@ -9503,7 +9528,7 @@ msgstr ""
 #: src/Admin/Exports/Exporters/Orders.php:73
 #: src/Admin/Exports/Exporters/ProductSales.php:73
 #: src/Admin/Exports/Exporters/TaxedOrders.php:83
-#: src/Emails/Templates/Registry.php:81
+#: src/Emails/Templates/Registry.php:82
 msgid "User"
 msgstr ""
 
@@ -9654,10 +9679,12 @@ msgid "You do not have permission to export data."
 msgstr ""
 
 #: includes/admin/reporting/export/export-functions.php:89
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:75
 msgid "Export location or file not writable"
 msgstr ""
 
 #: includes/admin/reporting/export/export-functions.php:120
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:102
 msgid "No data found for export parameters."
 msgstr ""
 
@@ -9822,12 +9849,12 @@ msgid "Export Earnings Start"
 msgstr ""
 
 #: includes/admin/reporting/views/export-earnings-report.php:5
-#: src/Pro/Invoices/Admin/Bulk.php:157
+#: src/Pro/Invoices/Admin/Exports/Loader.php:110
 msgid "Select start month"
 msgstr ""
 
 #: includes/admin/reporting/views/export-earnings-report.php:7
-#: src/Pro/Invoices/Admin/Bulk.php:159
+#: src/Pro/Invoices/Admin/Exports/Loader.php:112
 msgid "Select start year"
 msgstr ""
 
@@ -9854,14 +9881,14 @@ msgstr ""
 
 #: includes/admin/reporting/views/export-orders.php:10
 #: src/Pro/CartRecovery/Admin/Exports/Loader.php:79
-#: src/Pro/Invoices/Admin/Bulk.php:162
+#: src/Pro/Invoices/Admin/Exports/Loader.php:128
 msgid "Select Status"
 msgstr ""
 
 #: includes/admin/reporting/views/export-orders.php:16
 #: src/Pro/CartRecovery/Admin/Exports/Loader.php:86
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:987
-#: src/Pro/Invoices/Admin/Bulk.php:175
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:989
+#: src/Pro/Invoices/Admin/Exports/Loader.php:137
 msgid "All Statuses"
 msgstr ""
 
@@ -10134,7 +10161,7 @@ msgstr ""
 #: includes/admin/settings/register-settings.php:565
 #: includes/class-edd-discount.php:691
 #: src/Admin/Settings/Tabs/Gateways.php:501
-#: src/Admin/Settings/Tabs/Misc.php:351
+#: src/Admin/Settings/Tabs/Misc.php:380
 #: src/Cart/Preview/Component.php:85
 #: includes/blocks/build/downloads/index.js:1
 #: includes/blocks/build/terms/index.js:1
@@ -10177,12 +10204,12 @@ msgstr ""
 msgid "The callback function used for the %s setting is missing."
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1470
-#: src/Admin/Assets/Localization.php:123
+#: includes/admin/settings/register-settings.php:1471
+#: src/Admin/Assets/Localization.php:122
 msgid "Enter a region"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1531
+#: includes/admin/settings/register-settings.php:1532
 #: pro/admin/views/export-eu-vat-sales.php:22
 #: pro/admin/views/export-eu-vat.php:22
 #: src/HTML/CountrySelect.php:41
@@ -10190,49 +10217,49 @@ msgid "All Countries"
 msgstr ""
 
 #. translators: %s: Tax rate country/region identifier
-#: includes/admin/settings/register-settings.php:1557
+#: includes/admin/settings/register-settings.php:1558
 #, php-format
 msgid "Duplicate tax rates are not allowed. Please deactivate the existing %s tax rate before adding or activating another."
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1558
+#: includes/admin/settings/register-settings.php:1559
 #: src/Pro/Taxes/VAT/Checkout.php:491
 #: src/Pro/Taxes/VAT/Result.php:227
 msgid "Please select a country."
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1559
+#: includes/admin/settings/register-settings.php:1560
 msgid "Please enter a tax rate greater than 0."
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1560
+#: includes/admin/settings/register-settings.php:1561
 msgid "Are you sure you want to add a 0% tax rate?"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1561
+#: includes/admin/settings/register-settings.php:1562
 msgid "Add Tax Rate"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1562
+#: includes/admin/settings/register-settings.php:1563
 msgid "Add Rate"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1566
+#: includes/admin/settings/register-settings.php:1567
 msgid "Rate"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1567
+#: includes/admin/settings/register-settings.php:1568
 #: src/CommandPalette/Navigation.php:230
 #: src/CommandPalette/Navigation.php:258
 #: templates/checkout_cart.php:13
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1568
+#: includes/admin/settings/register-settings.php:1569
 msgid "No rates found."
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1570
+#: includes/admin/settings/register-settings.php:1571
 #: src/Admin/Discounts/ListTable.php:251
 #: src/Admin/Discounts/ListTable.php:452
 #: src/Admin/Promos/About.php:841
@@ -10241,7 +10268,7 @@ msgstr ""
 msgid "Activate"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1571
+#: includes/admin/settings/register-settings.php:1572
 #: src/Admin/Discounts/ListTable.php:236
 #: src/Admin/Discounts/ListTable.php:453
 #: src/Admin/PassHandler/Handler.php:101
@@ -10250,23 +10277,23 @@ msgstr ""
 msgid "Deactivate"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1572
+#: includes/admin/settings/register-settings.php:1573
 msgid "Bulk Actions"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1573
+#: includes/admin/settings/register-settings.php:1574
 #: src/Pro/CartRecovery/Admin/Screens/Analytics.php:154
 #: src/Pro/CartRecovery/Admin/Screens/Journey.php:129
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:794
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:594
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:596
 msgid "Apply"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1574
+#: includes/admin/settings/register-settings.php:1575
 msgid "Show deactivated rates"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1575
+#: includes/admin/settings/register-settings.php:1576
 #: src/Admin/Settings/Tabs/General.php:101
 #: src/Pro/Admin/Settings/VAT.php:139
 #: src/Pro/Admin/Settings/VAT.php:184
@@ -10274,17 +10301,17 @@ msgstr ""
 msgid "Select a country"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1576
+#: includes/admin/settings/register-settings.php:1577
 msgid "Apply to whole country"
 msgstr ""
 
 #. translators: Tax rate percentage symbol
-#: includes/admin/settings/register-settings.php:1578
+#: includes/admin/settings/register-settings.php:1579
 msgctxt "tax rate"
 msgid "%"
 msgstr ""
 
-#: includes/admin/settings/register-settings.php:1584
+#: includes/admin/settings/register-settings.php:1585
 msgid "Configure rates for each region you wish to collect sales tax in."
 msgstr ""
 
@@ -10313,7 +10340,7 @@ msgstr ""
 #: includes/gateways/stripe/includes/payment-methods/buy-now/template.php:191
 #: includes/shortcodes.php:52
 #: includes/template-functions.php:95
-#: src/Admin/Settings/Tabs/Misc.php:124
+#: src/Admin/Settings/Tabs/Misc.php:158
 msgid "Purchase"
 msgstr ""
 
@@ -10614,6 +10641,7 @@ msgstr ""
 #: src/Admin/Orders/Overview.php:67
 #: src/Admin/Refund_Items_Table.php:82
 #: src/Emails/Tags/Definitions/Subtotal.php:43
+#: src/Invoices/PDF/Generator.php:464
 #: templates/checkout_cart.php:102
 #: templates/shortcode-receipt.php:76
 msgid "Subtotal"
@@ -11218,73 +11246,75 @@ msgid "Missing nonce when adding an item to the cart. Please read the following 
 msgstr ""
 
 #. translators: %s is the product name
-#: includes/ajax-functions.php:257
+#: includes/ajax-functions.php:260
 #: src/REST/Controllers/Cart.php:108
 #, php-format
 msgid "%s added to cart."
 msgstr ""
 
-#: includes/ajax-functions.php:500
+#: includes/ajax-functions.php:503
 msgid "Untitled"
 msgstr ""
 
-#: includes/ajax-functions.php:517
+#: includes/ajax-functions.php:520
 msgid "Missing nonce when recalculating taxes. Please read the following for more information: https://easydigitaldownloads.com/development/2018/07/05/important-update-to-ajax-requests-in-easy-digital-downloads-2-9-4"
 msgstr ""
 
-#: includes/ajax-functions.php:578
+#: includes/ajax-functions.php:581
 msgid "Missing nonce when retrieving state list. Please read the following for more information: https://easydigitaldownloads.com/development/2018/07/05/important-update-to-ajax-requests-in-easy-digital-downloads-2-9-4"
 msgstr ""
 
-#: includes/ajax-functions.php:624
+#: includes/ajax-functions.php:627
 #: src/Forms/Checkout/State.php:59
 #: src/Forms/User/State.php:67
 msgid "Select a State / Province"
 msgstr ""
 
-#: includes/ajax-functions.php:626
+#: includes/ajax-functions.php:629
 msgid "Select a Region"
 msgstr ""
 
-#: includes/ajax-functions.php:697
+#: includes/ajax-functions.php:700
 msgid "No results found"
 msgstr ""
 
-#: includes/ajax-functions.php:745
+#: includes/ajax-functions.php:748
 msgid "No categories found"
 msgstr ""
 
-#: includes/ajax-functions.php:791
+#: includes/ajax-functions.php:794
 msgid "All Prices"
 msgstr ""
 
-#: includes/ajax-functions.php:860
+#: includes/ajax-functions.php:863
 msgid "No users found"
 msgstr ""
 
-#: includes/ajax-functions.php:1058
+#: includes/ajax-functions.php:1061
 #: includes/blocks/views/checkout/discount.php:28
 #: includes/blocks/views/orders/discounts.php:7
 #: includes/checkout/template.php:583
 #: includes/discount-functions.php:1335
-#: pro/invoices/functions.php:288
+#: pro/invoices/functions.php:261
 #: src/Admin/Orders/Overview.php:75
+#: src/Invoices/PDF/Generator.php:470
 #: templates/shortcode-receipt.php:87
 msgid "Discount"
 msgid_plural "Discounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/ajax-functions.php:1091
+#: includes/ajax-functions.php:1094
 #: src/Admin/Orders/Overview.php:79
 #: src/Admin/Refund_Items_Table.php:162
 msgid "Order Credit"
 msgstr ""
 
-#: includes/ajax-functions.php:1092
+#: includes/ajax-functions.php:1095
 #: includes/blocks/views/orders/credits.php:8
 #: includes/blocks/views/orders/credits.php:12
 #: src/Admin/Orders/Overview.php:77
+#: src/Invoices/PDF/Generator.php:488
 #: templates/shortcode-receipt.php:143
 #: templates/shortcode-receipt.php:147
 msgid "Credit"
@@ -11292,12 +11322,12 @@ msgid_plural "Credits"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/ajax-functions.php:1314
-#: includes/ajax-functions.php:1323
+#: includes/ajax-functions.php:1317
+#: includes/ajax-functions.php:1326
 msgid "Unable to verify action. Please refresh the page and try again."
 msgstr ""
 
-#: includes/ajax-functions.php:1368
+#: includes/ajax-functions.php:1371
 msgid "Unable to find download. Please refresh the page and try again."
 msgstr ""
 
@@ -11306,73 +11336,73 @@ msgid "Customer not found!"
 msgstr ""
 
 #: includes/api/class-edd-api-v2.php:368
-#: includes/api/class-edd-api.php:1068
+#: includes/api/class-edd-api.php:1073
 msgid "No customers found!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:456
+#: includes/api/class-edd-api.php:461
 msgid "You must specify both a token and API key!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:473
+#: includes/api/class-edd-api.php:478
 msgid "Your request could not be authenticated!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:490
+#: includes/api/class-edd-api.php:495
 msgid "Invalid API key!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:506
+#: includes/api/class-edd-api.php:511
 msgid "Invalid API version!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:679
+#: includes/api/class-edd-api.php:684
 msgid "Invalid query!"
 msgstr ""
 
 #. translators: %s: customer ID.
-#: includes/api/class-edd-api.php:1062
+#: includes/api/class-edd-api.php:1067
 #, php-format
 msgid "Customer %s not found!"
 msgstr ""
 
 #. translators: %s: product ID.
-#: includes/api/class-edd-api.php:1165
+#: includes/api/class-edd-api.php:1170
 #, php-format
 msgid "Product %s not found!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:1268
-#: includes/api/class-edd-api.php:1385
+#: includes/api/class-edd-api.php:1273
+#: includes/api/class-edd-api.php:1390
 msgid "The end date must be later than the start date!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:1273
-#: includes/api/class-edd-api.php:1390
+#: includes/api/class-edd-api.php:1278
+#: includes/api/class-edd-api.php:1395
 msgid "Invalid or no date range specified!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:1660
+#: includes/api/class-edd-api.php:1665
 msgid "No discounts found!"
 msgstr ""
 
 #. translators: %s: discount ID.
-#: includes/api/class-edd-api.php:1706
+#: includes/api/class-edd-api.php:1711
 #, php-format
 msgid "Discount %s not found!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:1759
+#: includes/api/class-edd-api.php:1764
 msgid "No download logs found!"
 msgstr ""
 
-#: includes/api/class-edd-api.php:2025
+#: includes/api/class-edd-api.php:2030
 msgid "User ID Required"
 msgstr ""
 
 #. translators: %s: action being performed.
-#: includes/api/class-edd-api.php:2044
-#: includes/api/class-edd-api.php:2054
+#: includes/api/class-edd-api.php:2049
+#: includes/api/class-edd-api.php:2059
 #, php-format
 msgid "You do not have permission to %s API keys for this user"
 msgstr ""
@@ -11389,6 +11419,7 @@ msgstr ""
 #: includes/blocks/edd-blocks.php:81
 #: includes/emails/template.php:130
 #: src/Emails/Tags/Definitions/Receipt.php:43
+#: src/Invoices/PDF/Generator.php:409
 msgid "Receipt"
 msgstr ""
 
@@ -11552,14 +11583,6 @@ msgstr ""
 #: includes/blocks/includes/forms/forms.php:93
 #: includes/users/lost-password.php:231
 msgid "Your password reset link appears to be invalid. Please request a new link below."
-msgstr ""
-
-#: includes/blocks/includes/forms/recaptcha.php:179
-msgid "There was an error validating the form. Please contact support."
-msgstr ""
-
-#: includes/blocks/includes/forms/recaptcha.php:180
-msgid "Unable to verify purchase session. Please try again."
 msgstr ""
 
 #: includes/blocks/includes/orders/functions.php:30
@@ -11904,6 +11927,7 @@ msgstr ""
 #: includes/blocks/views/orders/fees.php:12
 #: src/Admin/Orders/Overview.php:76
 #: src/Emails/Tags/Definitions/FeesList.php:76
+#: src/Invoices/PDF/Generator.php:476
 #: templates/shortcode-receipt.php:116
 #: templates/shortcode-receipt.php:120
 msgid "Fee"
@@ -11985,8 +12009,8 @@ msgstr ""
 #: src/Admin/Settings/Tabs/Gateways.php:243
 #: src/Cart/Preview/templates/dialog.php:46
 #: src/Gateways/Square/Checkout/Form.php:138
-#: src/REST/Controllers/Fastlane.php:96
-#: src/REST/Controllers/UnbrandedCard.php:91
+#: src/REST/Controllers/Fastlane.php:97
+#: src/REST/Controllers/UnbrandedCard.php:93
 msgid "Your cart is empty."
 msgstr ""
 
@@ -12007,12 +12031,12 @@ msgid "Update Cart"
 msgstr ""
 
 #. Translators: %s: name of the download that was added to the cart.
-#: includes/cart/template.php:322
+#: includes/cart/template.php:333
 #, php-format
 msgid "You have successfully added %s to your shopping cart."
 msgstr ""
 
-#: includes/cart/template.php:323
+#: includes/cart/template.php:334
 msgid "Checkout."
 msgstr ""
 
@@ -12125,7 +12149,7 @@ msgid "Go back"
 msgstr ""
 
 #: includes/checkout/template.php:840
-#: src/Admin/Settings/Tabs/Misc.php:131
+#: src/Admin/Settings/Tabs/Misc.php:165
 msgid "Free Download"
 msgstr ""
 
@@ -12928,7 +12952,7 @@ msgstr ""
 
 #: includes/class-edd-discount.php:697
 #: includes/gateways/stripe/includes/template-functions.php:391
-#: includes/misc-functions.php:1548
+#: includes/misc-functions.php:1523
 #: src/Pro/CartRecovery/Traits/Status.php:26
 msgid "Expired"
 msgstr ""
@@ -13099,17 +13123,17 @@ msgid "Reset EDD User Roles"
 msgstr ""
 
 #: includes/class-edd-stats.php:80
-#: src/Reports/Dates/Range.php:48
+#: src/Reports/Dates/Range.php:47
 msgid "Yesterday"
 msgstr ""
 
 #: includes/class-edd-stats.php:81
-#: src/Reports/Dates/Range.php:49
+#: src/Reports/Dates/Range.php:48
 msgid "This Week"
 msgstr ""
 
 #: includes/class-edd-stats.php:82
-#: src/Reports/Dates/Range.php:50
+#: src/Reports/Dates/Range.php:49
 msgid "Last Week"
 msgstr ""
 
@@ -13122,7 +13146,7 @@ msgid "This Quarter"
 msgstr ""
 
 #: includes/class-edd-stats.php:86
-#: src/Reports/Dates/Range.php:55
+#: src/Reports/Dates/Range.php:54
 msgid "Last Quarter"
 msgstr ""
 
@@ -13131,7 +13155,7 @@ msgid "This Year"
 msgstr ""
 
 #: includes/class-edd-stats.php:88
-#: src/Reports/Dates/Range.php:57
+#: src/Reports/Dates/Range.php:56
 msgid "Last Year"
 msgstr ""
 
@@ -13480,7 +13504,7 @@ msgstr ""
 msgid "%1$s is deprecated since Easy Digital Downloads version %2$s! Use %3$s instead."
 msgstr ""
 
-#: includes/discount-functions.php:1371
+#: includes/discount-functions.php:1366
 #: src/Admin/Orders/Overview.php:72
 msgid "Remove discount"
 msgstr ""
@@ -13503,37 +13527,37 @@ msgstr ""
 
 #. translators: the plugin name.
 #: includes/EDD_SL_Plugin_Updater.php:296
-#: src/Extensions/Updater.php:319
+#: src/Extensions/Updater.php:321
 #, php-format
 msgid "There is a new version of %1$s available."
 msgstr ""
 
 #: includes/EDD_SL_Plugin_Updater.php:302
-#: src/Extensions/Updater.php:325
+#: src/Extensions/Updater.php:327
 msgid "Contact your network administrator to install the update."
 msgstr ""
 
 #. translators: 1: opening anchor tag, do not translate 2. the new plugin version 3. closing anchor tag, do not translate.
 #: includes/EDD_SL_Plugin_Updater.php:307
-#: src/Extensions/Updater.php:330
+#: src/Extensions/Updater.php:332
 #, php-format
 msgid "%1$sView version %2$s details%3$s."
 msgstr ""
 
 #. translators: 1: opening anchor tag, do not translate 2. the new plugin version 3. closing anchor tag, do not translate 4. opening anchor tag, do not translate 5. closing anchor tag, do not translate.
 #: includes/EDD_SL_Plugin_Updater.php:315
-#: src/Extensions/Updater.php:339
+#: src/Extensions/Updater.php:341
 #, php-format
 msgid "%1$sView version %2$s details%3$s or %4$supdate now%5$s."
 msgstr ""
 
 #: includes/EDD_SL_Plugin_Updater.php:326
-#: src/Extensions/Updater.php:350
+#: src/Extensions/Updater.php:352
 msgid "Update now."
 msgstr ""
 
 #: includes/EDD_SL_Plugin_Updater.php:561
-#: src/Extensions/Updater.php:514
+#: src/Extensions/Updater.php:516
 msgid "You do not have permission to install plugin updates"
 msgstr ""
 
@@ -13796,68 +13820,75 @@ msgid "Logout"
 msgstr ""
 
 #: includes/gateways/amazon-payments.php:845
-#: includes/gateways/amazon-payments.php:860
+#: includes/gateways/amazon-payments.php:863
 msgid "Missing Reference ID, please try again."
 msgstr ""
 
-#: includes/gateways/amazon-payments.php:898
+#: includes/gateways/amazon-payments.php:859
+#: includes/gateways/manual.php:34
+#: includes/gateways/paypal-standard.php:173
+#: includes/gateways/paypal/checkout-actions.php:187
+msgid "Nonce verification has failed"
+msgstr ""
+
+#: includes/gateways/amazon-payments.php:901
 msgid "There was an issue processing your payment. Please try again."
 msgstr ""
 
 #. translators: %s: Payment Failure Reason (dynamic, provided by the gateway)
-#: includes/gateways/amazon-payments.php:918
+#: includes/gateways/amazon-payments.php:921
 #, php-format
 msgid "Your payment could not be authorized, please try a different payment method. Reason: %s"
 msgstr ""
 
 #. translators: %s: Amazon Error (dynamic, provided by the gateway)
-#: includes/gateways/amazon-payments.php:951
+#: includes/gateways/amazon-payments.php:954
 #, php-format
 msgid "There was an issue processing your payment. Amazon error: %s"
 msgstr ""
 
-#: includes/gateways/amazon-payments.php:1067
+#: includes/gateways/amazon-payments.php:1070
 msgid "Invalid Amazon seller ID"
 msgstr ""
 
-#: includes/gateways/amazon-payments.php:1068
-#: includes/gateways/amazon-payments.php:1112
+#: includes/gateways/amazon-payments.php:1071
+#: includes/gateways/amazon-payments.php:1115
 #: includes/gateways/paypal-standard.php:509
 #: includes/gateways/paypal-standard.php:520
 #: includes/gateways/paypal-standard.php:616
 #: includes/gateways/paypal-standard.php:631
-#: includes/gateways/paypal-standard.php:711
-#: includes/gateways/paypal-standard.php:725
-#: src/Gateways/PayPal/IPN.php:267
-#: src/Gateways/PayPal/IPN.php:302
-#: src/Gateways/PayPal/IPN.php:375
+#: includes/gateways/paypal-standard.php:708
+#: includes/gateways/paypal-standard.php:722
+#: src/Gateways/PayPal/IPN.php:269
+#: src/Gateways/PayPal/IPN.php:304
+#: src/Gateways/PayPal/IPN.php:377
 msgid "IPN Error"
 msgstr ""
 
-#: includes/gateways/amazon-payments.php:1089
+#: includes/gateways/amazon-payments.php:1092
 msgid "Capture declined in Amazon"
 msgstr ""
 
 #. translators: %s: Amazon Refund ID
-#: includes/gateways/amazon-payments.php:1104
-#: includes/gateways/amazon-payments.php:1184
+#: includes/gateways/amazon-payments.php:1107
+#: includes/gateways/amazon-payments.php:1187
 #, php-format
 msgid "Refund completed in Amazon. Refund ID: %s"
 msgstr ""
 
 #. translators: %s: Amazon Refund ID
-#: includes/gateways/amazon-payments.php:1178
+#: includes/gateways/amazon-payments.php:1181
 #, php-format
 msgid "Refund declined in Amazon. Refund ID: %s"
 msgstr ""
 
 #. translators: %s: Amazon Refund ID
-#: includes/gateways/amazon-payments.php:1189
+#: includes/gateways/amazon-payments.php:1192
 #, php-format
 msgid "Refund initiated in Amazon. Reference ID: %s"
 msgstr ""
 
-#: includes/gateways/amazon-payments.php:1195
+#: includes/gateways/amazon-payments.php:1198
 msgid "Refund request failed in Amazon."
 msgstr ""
 
@@ -13865,14 +13896,8 @@ msgstr ""
 msgid "Test"
 msgstr ""
 
-#: includes/gateways/functions.php:257
+#: includes/gateways/functions.php:265
 msgid "The requested price ID does not exist."
-msgstr ""
-
-#: includes/gateways/manual.php:34
-#: includes/gateways/paypal-standard.php:173
-#: includes/gateways/paypal/checkout-actions.php:188
-msgid "Nonce verification has failed"
 msgstr ""
 
 #. translators: %s: payment data
@@ -14014,132 +14039,132 @@ msgid "Payment failed due to invalid currency in PayPal IPN."
 msgstr ""
 
 #. translators: %s: IPN Verification response
-#: includes/gateways/paypal-standard.php:713
+#: includes/gateways/paypal-standard.php:710
 #, php-format
 msgid "Invalid payment amount in IPN response. IPN data: %s"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:718
+#: includes/gateways/paypal-standard.php:715
 msgid "Payment failed due to invalid amount in PayPal IPN."
 msgstr ""
 
 #. translators: %s: IPN Verification response
-#: includes/gateways/paypal-standard.php:727
+#: includes/gateways/paypal-standard.php:724
 #, php-format
 msgid "Invalid purchase key in IPN response. IPN data: %s"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:731
+#: includes/gateways/paypal-standard.php:728
 msgid "Payment failed due to invalid purchase key in PayPal IPN."
 msgstr ""
 
 #. translators: %s: PayPal Transaction ID
-#: includes/gateways/paypal-standard.php:737
+#: includes/gateways/paypal-standard.php:734
 #: src/Gateways/PayPal/V3/TransactionRecorder.php:65
 #, php-format
 msgid "PayPal Transaction ID: %s"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:750
+#: includes/gateways/paypal-standard.php:747
 msgid "Payment made via eCheck and will clear automatically in 5-8 days"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:756
+#: includes/gateways/paypal-standard.php:753
 msgid "Payment requires a confirmed customer address and must be accepted manually through PayPal"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:761
+#: includes/gateways/paypal-standard.php:758
 msgid "Payment must be accepted manually through PayPal due to international account regulations"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:766
+#: includes/gateways/paypal-standard.php:763
 msgid "Payment received in non-shop currency and must be accepted manually through PayPal"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:772
+#: includes/gateways/paypal-standard.php:769
 msgid "Payment is being reviewed by PayPal staff as high-risk or in possible violation of government regulations"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:777
+#: includes/gateways/paypal-standard.php:774
 msgid "Payment was sent to non-confirmed or non-registered email address."
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:782
+#: includes/gateways/paypal-standard.php:779
 msgid "PayPal account must be upgraded before this payment can be accepted"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:787
+#: includes/gateways/paypal-standard.php:784
 msgid "PayPal account is not verified. Verify account in order to accept this payment"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:792
+#: includes/gateways/paypal-standard.php:789
 msgid "Payment is pending for unknown reasons. Contact PayPal support for assistance"
 msgstr ""
 
 #. translators: %s: PayPal transaction ID
-#: includes/gateways/paypal-standard.php:844
+#: includes/gateways/paypal-standard.php:845
 #, php-format
 msgid "Partial PayPal refund processed: %s"
 msgstr ""
 
 #. translators: 1: PayPal transaction ID, 2: Reason for refund
-#: includes/gateways/paypal-standard.php:850
+#: includes/gateways/paypal-standard.php:851
 #, php-format
 msgid "PayPal Payment #%1$s Refunded for reason: %2$s"
 msgstr ""
 
 #. translators: %s: PayPal transaction ID
-#: includes/gateways/paypal-standard.php:852
+#: includes/gateways/paypal-standard.php:853
 #, php-format
 msgid "PayPal Refund Transaction ID: %s"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1110
+#: includes/gateways/paypal-standard.php:1111
 msgid "Payment could not be verified while validating PayPal PDT. Missing payment total fields."
 msgstr ""
 
 #. translators: 1: Expected payment amount, 2: Received payment amount
-#: includes/gateways/paypal-standard.php:1122
+#: includes/gateways/paypal-standard.php:1123
 #, php-format
 msgid "Payment failed while validating PayPal PDT. Amount expected: %1$f. Amount Received: %2$f"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1151
+#: includes/gateways/paypal-standard.php:1152
 msgid "Payment failed while validating PayPal PDT."
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1158
+#: includes/gateways/paypal-standard.php:1159
 msgid "PayPal PDT encountered an unexpected result, payment set to pending"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1247
+#: includes/gateways/paypal-standard.php:1248
 #: includes/gateways/paypal/refunds.php:203
 msgid "Refund transaction in PayPal"
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1287
+#: includes/gateways/paypal-standard.php:1288
 #: includes/gateways/paypal/refunds.php:246
 msgid "Transaction not refunded in PayPal, as checkbox was not selected."
 msgstr ""
 
-#: includes/gateways/paypal-standard.php:1411
+#: includes/gateways/paypal-standard.php:1412
 msgid "PayPal refund failed for unknown reason."
 msgstr ""
 
 #. translators: 1:  amount refunded; %2$s - transaction ID.
-#: includes/gateways/paypal-standard.php:1423
+#: includes/gateways/paypal-standard.php:1424
 #, php-format
 msgid "%1$s refunded in PayPal. Transaction ID: %2$s"
 msgstr ""
 
 #. translators: %s: PayPal Transaction ID.
-#: includes/gateways/paypal-standard.php:1426
+#: includes/gateways/paypal-standard.php:1427
 #, php-format
 msgid "PayPal refund transaction ID: %s"
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/gateways/paypal-standard.php:1463
+#: includes/gateways/paypal-standard.php:1464
 #, php-format
 msgid "PayPal refund failed: %s"
 msgstr ""
@@ -14347,6 +14372,8 @@ msgid "Your IPN notification URL is: <code>%s</code>"
 msgstr ""
 
 #: includes/gateways/paypal/admin/notices.php:108
+#: src/Admin/Promos/Notices/CloudflareTrusted.php:56
+#: src/Admin/Promos/Notices/IPAddressDetection.php:65
 #: src/Database/NotificationsDB.php:68
 msgid "Dismiss"
 msgstr ""
@@ -14446,114 +14473,114 @@ msgstr ""
 msgid "PayPal requires an SSL certificate to accept payments. You can learn more about obtaining an SSL certificate in our <a href=\"%s\" target=\"_blank\">SSL setup article</a>."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:45
+#: includes/gateways/paypal/checkout-actions.php:46
 #: includes/gateways/stripe/includes/i18n.php:132
 msgid "Subscriptions and non-subscriptions may not be purchased at the same time. Please purchase each separately."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:46
+#: includes/gateways/paypal/checkout-actions.php:47
 #: includes/gateways/stripe/includes/i18n.php:138
 msgid "Subscriptions must be purchased individually. Please update your cart to only contain a single subscription."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:82
+#: includes/gateways/paypal/checkout-actions.php:80
 msgid "Or Pay with"
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:94
+#: includes/gateways/paypal/checkout-actions.php:92
 msgctxt "Divider between PayPal buttons and the card fields"
 msgid "Or"
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:119
-#: includes/gateways/paypal/checkout-actions.php:200
+#: includes/gateways/paypal/checkout-actions.php:117
+#: includes/gateways/paypal/checkout-actions.php:199
 msgid "Please connect your PayPal account in the gateway settings."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:120
-#: includes/gateways/paypal/checkout-actions.php:201
+#: includes/gateways/paypal/checkout-actions.php:118
+#: includes/gateways/paypal/checkout-actions.php:200
 msgid "Unexpected authentication error. Please contact a site administrator."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:195
+#: includes/gateways/paypal/checkout-actions.php:194
 #: src/Gateways/PayPal/Exceptions/Gateway_Exception.php:53
 #: src/Gateways/PayPal/Payments.php:236
 msgid "PayPal Gateway Error"
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:196
+#: includes/gateways/paypal/checkout-actions.php:195
 msgid "Account not ready to accept payments."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:227
-#: includes/gateways/paypal/checkout-actions.php:339
-#: includes/gateways/paypal/checkout-actions.php:486
-#: includes/gateways/paypal/scripts.php:311
-#: src/REST/Controllers/Fastlane.php:160
-#: src/REST/Controllers/Fastlane.php:172
-#: src/REST/Controllers/Fastlane.php:280
-#: src/REST/Controllers/UnbrandedCard.php:136
-#: src/REST/Controllers/UnbrandedCard.php:142
-#: src/REST/Controllers/UnbrandedCard.php:219
+#: includes/gateways/paypal/checkout-actions.php:226
+#: includes/gateways/paypal/checkout-actions.php:341
+#: includes/gateways/paypal/checkout-actions.php:489
+#: includes/gateways/paypal/scripts.php:310
+#: src/REST/Controllers/Fastlane.php:161
+#: src/REST/Controllers/Fastlane.php:173
+#: src/REST/Controllers/Fastlane.php:284
+#: src/REST/Controllers/UnbrandedCard.php:138
+#: src/REST/Controllers/UnbrandedCard.php:144
+#: src/REST/Controllers/UnbrandedCard.php:225
 msgid "An unexpected error occurred. Please try again."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:330
-#: includes/gateways/paypal/checkout-actions.php:390
-#: includes/gateways/paypal/checkout-actions.php:424
-#: includes/gateways/paypal/checkout-actions.php:548
-#: includes/gateways/paypal/checkout-actions.php:784
+#: includes/gateways/paypal/checkout-actions.php:332
+#: includes/gateways/paypal/checkout-actions.php:392
+#: includes/gateways/paypal/checkout-actions.php:426
+#: includes/gateways/paypal/checkout-actions.php:551
+#: includes/gateways/paypal/checkout-actions.php:796
 msgid "An error occurred while communicating with PayPal. Please try again."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:368
+#: includes/gateways/paypal/checkout-actions.php:370
 msgid "PayPal Gateway Warning"
 msgstr ""
 
 #. translators: %s: Original order data sent to PayPal.
-#: includes/gateways/paypal/checkout-actions.php:371
+#: includes/gateways/paypal/checkout-actions.php:373
 #, php-format
 msgid "PayPal could not complete the transaction with the itemized breakdown. Original order data sent: %s"
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:422
-#: includes/gateways/paypal/checkout-actions.php:782
+#: includes/gateways/paypal/checkout-actions.php:424
+#: includes/gateways/paypal/checkout-actions.php:794
 msgid "An authentication error occurred. Please try again."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:463
-#: includes/gateways/paypal/checkout-actions.php:471
-#: includes/gateways/paypal/checkout-actions.php:478
+#: includes/gateways/paypal/checkout-actions.php:466
+#: includes/gateways/paypal/checkout-actions.php:474
+#: includes/gateways/paypal/checkout-actions.php:481
 msgid "A validation error occurred. Please try again."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:495
-#: includes/gateways/paypal/checkout-actions.php:512
-#: includes/gateways/paypal/checkout-actions.php:520
+#: includes/gateways/paypal/checkout-actions.php:498
+#: includes/gateways/paypal/checkout-actions.php:515
+#: includes/gateways/paypal/checkout-actions.php:523
 #: src/Discounts/OrderValidation.php:206
-#: src/Gateways/Square/Checkout/Process.php:160
-#: src/REST/Controllers/UnbrandedCard.php:260
+#: src/Gateways/Square/Checkout/Process.php:161
+#: src/REST/Controllers/UnbrandedCard.php:266
 msgid "This order can no longer be processed."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:563
+#: includes/gateways/paypal/checkout-actions.php:566
 msgid "Failed to process payment. Please try again."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:572
+#: includes/gateways/paypal/checkout-actions.php:575
 msgid "Unable to complete your order with your chosen payment method. Please choose a new funding source."
 msgstr ""
 
 #. translators: %s: PayPal capture status reason (e.g. PENDING_REVIEW).
 #. translators: %s: PayPal capture status reason.
-#: includes/gateways/paypal/checkout-actions.php:644
-#: src/REST/Controllers/Fastlane.php:366
-#: src/REST/Controllers/UnbrandedCard.php:444
+#: includes/gateways/paypal/checkout-actions.php:656
+#: src/REST/Controllers/Fastlane.php:370
+#: src/REST/Controllers/UnbrandedCard.php:468
 #, php-format
 msgid "PayPal placed this capture in a pending state (%s). The order will update automatically when PayPal completes review."
 msgstr ""
 
-#: includes/gateways/paypal/checkout-actions.php:764
+#: includes/gateways/paypal/checkout-actions.php:776
 msgid "Your payment was declined. Please try a new payment method."
 msgstr ""
 
@@ -14638,7 +14665,7 @@ msgstr ""
 msgid "Successfully refunded in PayPal. Refund transaction ID: %s"
 msgstr ""
 
-#: includes/gateways/paypal/scripts.php:316
+#: includes/gateways/paypal/scripts.php:315
 #: src/Gateways/Square/Gateway.php:245
 msgid "Please check your card details and try again."
 msgstr ""
@@ -14714,61 +14741,6 @@ msgstr ""
 
 #: includes/gateways/stripe/includes/admin/admin-actions.php:123
 msgid "This order is currently on hold. You can create the refund transaction in EDD; Stripe may have already issued a refund."
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:67
-msgid "Bank cannot process"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:68
-msgid "Check returned"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:69
-msgid "Credit not processed"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:70
-msgid "Customer initiated"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:71
-msgid "Debit not authorized"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:72
-#: src/Pro/Admin/Duplicator/Controls.php:49
-#: src/Pro/Admin/Duplicator/Controls.php:72
-#: src/Pro/Admin/Duplicator/Controls.php:94
-msgid "Duplicate"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:73
-msgid "Fraudulent"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:75
-msgid "Incorrect account details"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:76
-msgid "Insufficient funds"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:77
-msgid "Product not received"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:78
-msgid "Product unacceptable"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:79
-msgid "Subscription canceled"
-msgstr ""
-
-#: includes/gateways/stripe/includes/admin/admin-filters.php:80
-msgid "Unrecognized"
 msgstr ""
 
 #: includes/gateways/stripe/includes/admin/class-notices-registry.php:92
@@ -15037,7 +15009,7 @@ msgid "Card successfully added."
 msgstr ""
 
 #: includes/gateways/stripe/includes/class-edd-stripe-rate-limiting.php:421
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:33
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:41
 #: includes/gateways/stripe/includes/template-functions.php:24
 msgid "We are unable to process your payment at this time, please try again later or contact support."
 msgstr ""
@@ -15058,10 +15030,12 @@ msgstr ""
 
 #: includes/gateways/stripe/includes/compat.php:135
 #: includes/gateways/stripe/includes/compat.php:149
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:26
 #: includes/process-purchase.php:39
 #: src/Gateways/Square/Checkout/Form.php:149
 #: src/Gateways/Square/Checkout/Form.php:165
-#: src/Gateways/Square/Checkout/Process.php:68
+#: src/Gateways/Square/Checkout/Process.php:69
+#: src/Gateways/Stripe/Checkout/Form.php:76
 msgid "Error processing purchase. Please reload the page and try again."
 msgstr ""
 
@@ -15122,6 +15096,61 @@ msgstr ""
 
 #: includes/gateways/stripe/includes/gateway-filters.php:60
 msgid "Please enter a name for the credit card."
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:214
+msgid "Bank cannot process"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:215
+msgid "Check returned"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:216
+msgid "Credit not processed"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:217
+msgid "Customer initiated"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:218
+msgid "Debit not authorized"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:219
+#: src/Pro/Admin/Duplicator/Controls.php:49
+#: src/Pro/Admin/Duplicator/Controls.php:72
+#: src/Pro/Admin/Duplicator/Controls.php:94
+msgid "Duplicate"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:220
+msgid "Fraudulent"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:222
+msgid "Incorrect account details"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:223
+msgid "Insufficient funds"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:224
+msgid "Product not received"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:225
+msgid "Product unacceptable"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:226
+msgid "Subscription canceled"
+msgstr ""
+
+#: includes/gateways/stripe/includes/gateway-filters.php:227
+msgid "Unrecognized"
 msgstr ""
 
 #: includes/gateways/stripe/includes/i18n.php:24
@@ -15220,66 +15249,68 @@ msgstr ""
 msgid "No user records were found that needed to be migrated."
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:54
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:62
 msgid "Unable to locate payment method. Please try again with a new payment method."
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:72
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:80
 msgid "Prepaid cards are not a valid payment method. Please try again with a new payment method."
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:90
-#: src/Gateways/Stripe/Checkout/Form.php:310
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:98
+#: src/Gateways/Stripe/Checkout/Form.php:323
 msgid "Unable to create customer. Please try again."
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:218
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:226
 msgid "Charges are no longer directly created in Stripe. Please read the following for more information: https://easydigitaldownloads.com/development/"
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:367
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:392
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:413
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:495
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:583
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:673
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:766
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:965
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1114
-#: src/Gateways/Stripe/Checkout/Complete.php:93
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:375
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:400
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:421
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:503
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:591
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:681
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:774
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:975
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1164
+#: src/Gateways/Stripe/Checkout/Complete.php:91
 msgid "Stripe Error"
 msgstr ""
 
 #. translators: %s: Error message
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:370
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:395
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:378
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:403
 #, php-format
 msgid "There was an error while processing a Stripe payment. Payment data: %s"
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:459
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:469
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:534
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:544
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:621
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:632
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:711
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:721
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:805
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:816
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:866
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1003
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1014
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1043
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1099
-#: src/Gateways/Stripe/Checkout/Validation.php:41
-#: src/Gateways/Stripe/Checkout/Validation.php:146
-#: src/Gateways/Stripe/Checkout/Validation.php:173
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:467
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:477
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:542
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:552
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:629
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:640
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:719
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:729
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:813
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:824
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:876
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1013
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1024
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1053
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1118
+#: src/Gateways/Stripe/Checkout/Validation.php:320
 msgid "An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:950
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:960
 msgid "Unable to create payment."
+msgstr ""
+
+#: includes/gateways/stripe/includes/payment-actions/card-elements-actions.php:1089
+msgid "Error 1010: Your payment is still being processed. Please do not submit your purchase again."
 msgstr ""
 
 #: includes/gateways/stripe/includes/payment-actions/functions.php:94
@@ -15371,8 +15402,8 @@ msgid "Express Checkout"
 msgstr ""
 
 #. translators: %d: Quantity.
-#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:165
-#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:222
+#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:171
+#: includes/gateways/stripe/includes/payment-methods/payment-request/functions.php:228
 #, php-format
 msgid " × %d"
 msgstr ""
@@ -15514,100 +15545,100 @@ msgid "Purchase History"
 msgstr ""
 
 #. translators: 1: function, 2: version, 3: replacement
-#: includes/misc-functions.php:525
+#: includes/misc-functions.php:500
 #, php-format
 msgctxt "deprecated function error logging with replacement function"
 msgid "%1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s! Use %3$s instead."
 msgstr ""
 
 #. translators: 1: function, 2: version
-#: includes/misc-functions.php:534
+#: includes/misc-functions.php:509
 #, php-format
 msgctxt "deprecated function error logging with no replacement"
 msgid "%1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s with no alternative available."
 msgstr ""
 
 #. translators: 1: argument, 2: function, 3: version, 4: replacement
-#: includes/misc-functions.php:573
+#: includes/misc-functions.php:548
 #, php-format
 msgctxt "deprecated function argument error logging with replacement"
 msgid "The %1$s argument of %2$s is <strong>deprecated</strong> since Easy Digital Downloads version %3$s! Please use %4$s instead."
 msgstr ""
 
 #. translators: 1: argument, 2: function, 3: version
-#: includes/misc-functions.php:582
+#: includes/misc-functions.php:557
 #, php-format
 msgctxt "deprecated function argument error logging with no replacement"
 msgid "The %1$s argument of %2$s is <strong>deprecated</strong> since Easy Digital Downloads version %3$s with no alternative available."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number, 3: alternative file name
-#: includes/misc-functions.php:638
+#: includes/misc-functions.php:613
 #, php-format
 msgid "%1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s! Use %3$s instead."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number
-#: includes/misc-functions.php:641
+#: includes/misc-functions.php:616
 #, php-format
 msgid "%1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s with no alternative available."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number
-#: includes/misc-functions.php:669
+#: includes/misc-functions.php:644
 #, php-format
 msgid "Code within %1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s. See message for further details."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number
-#: includes/misc-functions.php:711
+#: includes/misc-functions.php:686
 #, php-format
 msgid "The class %1$s is <strong>deprecated</strong> since Easy Digital Downloads version %2$s. See message for further details."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number, 3: alternative hook name
-#: includes/misc-functions.php:839
+#: includes/misc-functions.php:814
 #, php-format
 msgid "The %1$s hook is <strong>deprecated</strong> since Easy Digital Downloads version %2$s! Use the %3$s hook instead."
 msgstr ""
 
 #. translators: 1: PHP file name, 2: EDD version number
-#: includes/misc-functions.php:842
+#: includes/misc-functions.php:817
 #, php-format
 msgid "The %1$s hook is <strong>deprecated</strong> since Easy Digital Downloads version %2$s with no alternative available."
 msgstr ""
 
-#: includes/misc-functions.php:1243
+#: includes/misc-functions.php:1218
 #: includes/privacy-functions.php:923
 #: src/Reports/Endpoints/Tiles/MostValuableDownload.php:69
 msgid "N/A"
 msgstr ""
 
-#: includes/misc-functions.php:1312
+#: includes/misc-functions.php:1287
 msgid "Store Bot"
 msgstr ""
 
-#: includes/misc-functions.php:1552
+#: includes/misc-functions.php:1527
 msgid "Verified"
 msgstr ""
 
-#: includes/misc-functions.php:1553
+#: includes/misc-functions.php:1528
 msgid "Spam"
 msgstr ""
 
-#: includes/misc-functions.php:1554
+#: includes/misc-functions.php:1529
 msgid "Deleted"
 msgstr ""
 
-#: includes/misc-functions.php:1555
+#: includes/misc-functions.php:1530
 msgid "Cancelled"
 msgstr ""
 
-#: includes/misc-functions.php:1672
+#: includes/misc-functions.php:1647
 msgid "Please define default parameters in the form of an array."
 msgstr ""
 
-#: includes/misc-functions.php:1677
+#: includes/misc-functions.php:1652
 msgid "Please define an SVG icon filename."
 msgstr ""
 
@@ -15634,7 +15665,7 @@ msgstr ""
 
 #: includes/orders/functions/types.php:90
 #: includes/orders/functions/ui.php:36
-#: src/Emails/Templates/Registry.php:114
+#: src/Emails/Templates/Registry.php:115
 #: includes/blocks/build/downloads/index.js:3
 #: includes/blocks/build/terms/index.js:5
 #: includes/blocks/src/downloads/edit.js:225
@@ -15644,7 +15675,7 @@ msgstr ""
 
 #: includes/orders/functions/types.php:101
 #: src/Admin/Orders/Overview.php:80
-#: src/Emails/Templates/Registry.php:115
+#: src/Emails/Templates/Registry.php:116
 msgid "Refund"
 msgstr ""
 
@@ -16373,15 +16404,15 @@ msgstr ""
 msgid "Purchase Verification Failed"
 msgstr ""
 
-#: includes/process-download.php:1162
+#: includes/process-download.php:1168
 msgid "Invalid file"
 msgstr ""
 
-#: includes/process-download.php:1169
+#: includes/process-download.php:1175
 msgid "The requested file could not be found. Error 404."
 msgstr ""
 
-#: includes/process-download.php:1170
+#: includes/process-download.php:1176
 msgid "File not found"
 msgstr ""
 
@@ -16489,10 +16520,6 @@ msgstr ""
 
 #: includes/process-purchase.php:1121
 msgid "Your email address must be shorter than 100 characters."
-msgstr ""
-
-#: includes/query-filters.php:50
-msgid "You do not have permission to view this file."
 msgstr ""
 
 #: includes/refund-functions.php:27
@@ -16632,7 +16659,7 @@ msgid "No checkout page has been configured. Visit <a href=\"%s\">Settings</a> t
 msgstr ""
 
 #: includes/template-functions.php:96
-#: src/Admin/Settings/Tabs/Misc.php:145
+#: src/Admin/Settings/Tabs/Misc.php:179
 msgctxt "text shown on the Add to Cart Button when the product is already in the cart"
 msgid "Checkout"
 msgstr ""
@@ -16796,28 +16823,28 @@ msgid "Your password reset link has expired. Please request a new link below."
 msgstr ""
 
 #: includes/users/lost-password.php:251
-#: includes/users/lost-password.php:256
-#: includes/users/lost-password.php:261
-#: includes/users/lost-password.php:267
+#: includes/users/lost-password.php:259
+#: includes/users/lost-password.php:265
+#: includes/users/lost-password.php:271
 msgid "Invalid password reset request."
 msgstr ""
 
-#: includes/users/lost-password.php:276
+#: includes/users/lost-password.php:281
 #: includes/users/register.php:108
 msgid "The password cannot be a space or all spaces."
 msgstr ""
 
-#: includes/users/lost-password.php:281
+#: includes/users/lost-password.php:287
 #: includes/users/register.php:113
 msgid "The passwords do not match."
 msgstr ""
 
-#: includes/users/lost-password.php:286
-#: includes/users/lost-password.php:291
+#: includes/users/lost-password.php:292
+#: includes/users/lost-password.php:298
 msgid "Your password could not be reset."
 msgstr ""
 
-#: includes/users/lost-password.php:303
+#: includes/users/lost-password.php:311
 msgid "Your password was successfully reset."
 msgstr ""
 
@@ -16949,10 +16976,10 @@ msgstr ""
 
 #: pro/admin/invoices.php:28
 #: pro/admin/invoices.php:53
-#: pro/invoices/actions.php:111
-#: pro/invoices/actions.php:133
-#: pro/invoices/actions.php:155
-#: pro/invoices/actions.php:179
+#: pro/invoices/actions.php:99
+#: pro/invoices/actions.php:121
+#: pro/invoices/actions.php:143
+#: pro/invoices/actions.php:167
 #: pro/invoices/emails.php:43
 msgid "View Invoice"
 msgstr ""
@@ -16966,23 +16993,23 @@ msgstr ""
 msgid "Export EU VAT Dates"
 msgstr ""
 
-#: pro/invoices/actions.php:82
+#: pro/invoices/actions.php:70
 #: pro/invoices/emails.php:22
 msgid "Invoice"
 msgstr ""
 
-#: pro/invoices/actions.php:153
-#: pro/invoices/actions.php:176
+#: pro/invoices/actions.php:141
+#: pro/invoices/actions.php:164
 msgid "Invoice:"
 msgstr ""
 
-#: pro/invoices/actions.php:205
-#: pro/invoices/actions.php:258
+#: pro/invoices/actions.php:193
+#: pro/invoices/actions.php:246
 #: src/Pro/Invoices/Generator.php:90
 msgid "You do not have permission to view this invoice."
 msgstr ""
 
-#: pro/invoices/actions.php:258
+#: pro/invoices/actions.php:246
 msgid "Access Denied"
 msgstr ""
 
@@ -16990,7 +17017,7 @@ msgstr ""
 msgid "Creates a link to a printable invoice."
 msgstr ""
 
-#: pro/invoices/functions.php:247
+#: pro/invoices/functions.php:220
 msgid "License Renewal Discount:"
 msgstr ""
 
@@ -17032,16 +17059,16 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: pro/invoices/templates.php:229
+#: pro/invoices/templates.php:236
 msgid "Download PDF"
 msgstr ""
 
-#: pro/invoices/templates.php:235
+#: pro/invoices/templates.php:242
 msgid "Download Electronic Invoice"
 msgstr ""
 
 #. Translators: %1$s - opening <span> tag; %2$s - closing </span> tag
-#: pro/invoices/templates.php:261
+#: pro/invoices/templates.php:268
 #, php-format
 msgid "Update %1$sbilling information%2$s"
 msgstr ""
@@ -17068,28 +17095,6 @@ msgstr ""
 
 #: pro/templates/invoice/invoice-additional-info.php:30
 msgid "Notes:"
-msgstr ""
-
-#: pro/templates/invoice/invoice-bulk-header.php:17
-msgid "Bulk Invoices Export"
-msgstr ""
-
-#: pro/templates/invoice/invoice-bulk-header.php:23
-msgid "A print dialog should open automatically where you can use the Print dialog to save the invoices as a PDF."
-msgstr ""
-
-#. translators: %s: the URL to the PDF invoices documentation
-#: pro/templates/invoice/invoice-bulk-header.php:27
-#, php-format
-msgid "View the <a href=\"%s\" target=\"_blank\">documentation</a> for more information on how to export invoices as a PDF."
-msgstr ""
-
-#: pro/templates/invoice/invoice-bulk-header.php:37
-msgid "If the print dialog does not open, click the button below."
-msgstr ""
-
-#: pro/templates/invoice/invoice-bulk-header.php:41
-msgid "Print Invoices"
 msgstr ""
 
 #: pro/templates/invoice/invoice-customer.php:16
@@ -17138,6 +17143,7 @@ msgstr ""
 
 #. translators: %d: quantity
 #: pro/templates/invoice/invoice-table.php:30
+#: src/Invoices/PDF/Generator.php:447
 #: src/Pro/CartRecovery/Admin/Carts/Modal.php:310
 #, php-format
 msgid "Quantity: %d"
@@ -18105,115 +18111,111 @@ msgid "Are you sure you want to regenerate this API key?"
 msgstr ""
 
 #: src/Admin/Assets/Localization.php:76
-msgid "Are you sure you want to resend the purchase receipt?"
-msgstr ""
-
-#: src/Admin/Assets/Localization.php:77
 msgid "Are you sure you want to disconnect the WordPress user from this customer record?"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:78
+#: src/Admin/Assets/Localization.php:77
 msgid "This account was matched by email address only, and its owner hasn't confirmed they own it. Verifying links it to this customer, makes its address the customer's email, and moves the customer's orders (and licenses, if Software Licensing is active) to it. To have the owner confirm instead, use Resend verification email. Verify anyway?"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:79
+#: src/Admin/Assets/Localization.php:78
 msgid "Copy these links to your clipboard and give them to your customer"
 msgstr ""
 
 #. translators: %s: Download singular label
-#: src/Admin/Assets/Localization.php:81
+#: src/Admin/Assets/Localization.php:80
 #, php-format
 msgid "Are you sure you want to delete this %s?"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:82
+#: src/Admin/Assets/Localization.php:81
 msgid "Type to search"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:85
+#: src/Admin/Assets/Localization.php:84
 msgid "You must have at least one price"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:86
+#: src/Admin/Assets/Localization.php:85
 msgid "You must have at least one field"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:87
+#: src/Admin/Assets/Localization.php:86
 msgid "Payments must contain at least one item"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:88
+#: src/Admin/Assets/Localization.php:87
 msgid "No results found."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:89
+#: src/Admin/Assets/Localization.php:88
 msgid "Item price must be numeric"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:90
+#: src/Admin/Assets/Localization.php:89
 msgid "Item tax must be numeric"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:91
+#: src/Admin/Assets/Localization.php:90
 msgid "Quantity must be numeric"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:93
+#: src/Admin/Assets/Localization.php:92
 msgid "You must choose a method."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:94
+#: src/Admin/Assets/Localization.php:93
 msgid "Required fields not completed."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:95
+#: src/Admin/Assets/Localization.php:94
 msgid "Are you sure you want to reset your store? This process is <strong><em>not reversible</em></strong>. Please be sure you have a recent backup."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:96
+#: src/Admin/Assets/Localization.php:95
 msgid "We are sorry but your browser is not compatible with this kind of file upload. Please upgrade your browser."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:98
+#: src/Admin/Assets/Localization.php:97
 msgid "Hide advanced settings"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:99
+#: src/Admin/Assets/Localization.php:98
 msgid "There are no downloads attached to this payment"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:100
+#: src/Admin/Assets/Localization.php:99
 msgid "Please wait &hellip;"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:101
+#: src/Admin/Assets/Localization.php:100
 msgid "You must save your changes to send the test email."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:102
+#: src/Admin/Assets/Localization.php:101
 msgid "Either Letters or Numbers should be selected."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:103
+#: src/Admin/Assets/Localization.php:102
 msgid "Deleting a price ID with existing orders can cause issues with your store. Are you sure you want to delete this?"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:108
+#: src/Admin/Assets/Localization.php:107
 msgid "Copied"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:115
+#: src/Admin/Assets/Localization.php:114
 msgid "The edd_use_35_media_ui filter is no longer supported."
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:124
+#: src/Admin/Assets/Localization.php:123
 #: src/Admin/Settings/Tabs/General.php:112
 #: src/HTML/RegionSelect.php:50
 #: src/HTML/RegionSelect.php:55
 msgid "Select a region"
 msgstr ""
 
-#: src/Admin/Assets/Localization.php:127
+#: src/Admin/Assets/Localization.php:126
 #: src/Users/LoginLink/Assets.php:114
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -19221,7 +19223,7 @@ msgstr ""
 #: src/Gateways/Stripe/Admin/LicenseManager.php:311
 #: src/Gateways/Stripe/Admin/LicenseManager.php:338
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:515
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:386
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:388
 msgid "Learn More"
 msgstr ""
 
@@ -20633,6 +20635,14 @@ msgstr ""
 msgid "Please rate %1$s %2$s on %3$s to help us spread the word."
 msgstr ""
 
+#: src/Admin/Promos/Notices/CloudflareTrusted.php:46
+msgid "Trust Cloudflare is now on"
+msgstr ""
+
+#: src/Admin/Promos/Notices/CloudflareTrusted.php:49
+msgid "This page was loaded through Cloudflare, so your store now uses the customer IP address Cloudflare reports. If your server also accepts traffic that doesn't come through your Cloudflare zone, limit it with Cloudflare Tunnel or Authenticated Origin Pulls using your own certificate."
+msgstr ""
+
 #: src/Admin/Promos/Notices/Emails.php:48
 #: src/Admin/Promos/Notices/Emails.php:88
 msgid "Need More Emails?"
@@ -20683,6 +20693,7 @@ msgstr ""
 #: src/Lite/Admin/Promos/Notices/CampaignTracker.php:107
 #: src/Lite/Admin/Promos/Notices/ConditionalEmailTags.php:106
 #: src/Lite/Admin/Promos/Notices/FeaturedDownloads.php:91
+#: src/Lite/Admin/Promos/Notices/PDFInvoices.php:107
 #: src/Lite/Admin/Promos/Notices/PreviewRecommendations.php:107
 msgid "Maybe Later"
 msgstr ""
@@ -20718,6 +20729,10 @@ msgstr ""
 
 #: src/Admin/Promos/Notices/Five_Star_Review_Dashboard.php:104
 msgid "Ok, you deserve it!"
+msgstr ""
+
+#: src/Admin/Promos/Notices/IPAddressDetection.php:48
+msgid "This page was loaded with forwarded IP address headers that your store ignored. If your site is behind a proxy, firewall, or load balancer service, every customer may share one IP address, so limits on account registrations and login links apply to all of them together."
 msgstr ""
 
 #. translators: %1$s opening strong tag; %2$s closing strong tag; %3$s opening anchor tag; %4$s closing anchor tag
@@ -20895,8 +20910,8 @@ msgstr ""
 msgid "Easy data export for accounting"
 msgstr ""
 
-#: src/Admin/Promos/PromoHandler.php:158
-#: src/Admin/Promos/PromoHandler.php:192
+#: src/Admin/Promos/PromoHandler.php:160
+#: src/Admin/Promos/PromoHandler.php:194
 msgid "Missing notice ID."
 msgstr ""
 
@@ -21045,6 +21060,22 @@ msgstr ""
 msgid "Invoices"
 msgstr ""
 
+#: src/Admin/Settings/IPAddressDetection.php:32
+msgid "Your store may be saving the wrong IP address for customers"
+msgstr ""
+
+#: src/Admin/Settings/IPAddressDetection.php:42
+msgid "This page was loaded through Cloudflare. If your site is behind Cloudflare, set IP Address Detection to Automatic or Custom trusted proxies, and turn on Trust Cloudflare."
+msgstr ""
+
+#: src/Admin/Settings/IPAddressDetection.php:52
+msgid "This page was loaded with a Cloudflare header from an address outside Cloudflare's published network. If your Cloudflare plan uses Dedicated CDN Egress IPs, choose Custom trusted proxies and add your egress IPs."
+msgstr ""
+
+#: src/Admin/Settings/IPAddressDetection.php:62
+msgid "Review IP Address Detection"
+msgstr ""
+
 #: src/Admin/Settings/Pointers.php:51
 msgid "Update your Store's Country"
 msgstr ""
@@ -21147,6 +21178,12 @@ msgstr ""
 
 #: src/Admin/Settings/Reviews.php:136
 msgid "Product Reviews"
+msgstr ""
+
+#. translators: %s: Comma-separated list of the entries that were removed.
+#: src/Admin/Settings/Sanitize/Tabs/Misc/Main.php:78
+#, php-format
+msgid "These trusted proxies are not valid IP addresses or ranges, or are too broad, and were not saved: %s"
 msgstr ""
 
 #: src/Admin/Settings/Tabs/Emails.php:47
@@ -21490,7 +21527,7 @@ msgid "Cart saving allows shoppers to create a temporary link to their current s
 msgstr ""
 
 #: src/Admin/Settings/Tabs/Gateways.php:222
-#: src/Admin/Settings/Tabs/Misc.php:90
+#: src/Admin/Settings/Tabs/Misc.php:124
 msgid "Cart Item Quantities"
 msgstr ""
 
@@ -21699,7 +21736,7 @@ msgstr ""
 #. translators: 1: opening button tag, 2: closing button tag
 #. translators: 1: opening anchor tag, 2: closing anchor tag
 #: src/Admin/Settings/Tabs/Gateways.php:647
-#: src/Pro/Recommendations/Manager.php:106
+#: src/Pro/Recommendations/Manager.php:107
 #, php-format
 msgid "Enable smart product recommendations in your cart preview when you %1$sUpgrade to Pro%2$s."
 msgstr ""
@@ -21896,252 +21933,294 @@ msgstr ""
 msgid "Automatically capture UTM campaign data and see which campaigns drive sales when you %1$sUpgrade to Pro%2$s."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:71
+#: src/Admin/Settings/Tabs/Misc.php:73
 msgid "Session Handling"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:75
+#: src/Admin/Settings/Tabs/Misc.php:77
 msgid "PHP Sessions"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:76
+#: src/Admin/Settings/Tabs/Misc.php:78
 msgid "Database Sessions"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:78
+#: src/Admin/Settings/Tabs/Misc.php:80
 msgid "Choose how you want to handle sessions. PHP based sessions are generally faster, but if you are experiencing issues with empty carts, database sessions may be more reliable."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:82
+#: src/Admin/Settings/Tabs/Misc.php:84
+#: src/Admin/Settings/Tabs/Misc.php:93
+#: src/Admin/SiteHealth/IPAddressDetection.php:36
+msgid "IP Address Detection"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:88
+msgid "Automatic (recommended)"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:89
+msgid "Direct connection only"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:90
+msgid "Custom trusted proxies"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:92
+msgid "Choose how your store finds a customer's IP address. Automatic works for most sites; if your site is behind Cloudflare, also turn on Trust Cloudflare."
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:94
+msgid "Customer IP addresses are saved with orders and used to limit repeated requests. Choose Direct connection only if your site is not behind a proxy, firewall, or load balancer. Choose Custom trusted proxies if your host or firewall service gave you a list of its proxy addresses."
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:101
+msgid "Trusted Proxies"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:103
+msgid "Enter one IP address or range per line, such as 203.0.113.10 or 203.0.113.0/24. Your store believes the customer IP address reported by these proxies and by this server itself, but not by other proxies on your private network."
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:108
+msgid "Trust Cloudflare"
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:109
+msgid "My site is behind Cloudflare."
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:111
+msgid "Your store believes the customer IP address reported by Cloudflare. It is most reliable when your server only accepts traffic from your own Cloudflare zone, such as with Cloudflare Tunnel or zone-level Authenticated Origin Pulls using your own certificate. If your Cloudflare plan uses Dedicated CDN Egress IPs, choose Custom trusted proxies and list those IPs instead."
+msgstr ""
+
+#: src/Admin/Settings/Tabs/Misc.php:116
 msgid "Disable Styles"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:83
-msgid "Disable general EDD core styles for buttons, checkout fields, product pages, and other elements. EDD blocks will still load minimal styles."
+#: src/Admin/Settings/Tabs/Misc.php:117
+msgid "Disable general EDD core styles for buttons, checkout fields, product pages, and other elements. EDD blocks still load their own styles and the shared button, field and notice styles."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:85
+#: src/Admin/Settings/Tabs/Misc.php:119
 msgid "Disabling Styles"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:86
+#: src/Admin/Settings/Tabs/Misc.php:120
 msgid "If your theme has a complete custom CSS file for Easy Digital Downloads, you may wish to disable our default styles. This is not recommended unless you're sure your theme has a complete custom CSS."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:97
+#: src/Admin/Settings/Tabs/Misc.php:131
 msgid "Remove Data on Uninstall"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:98
+#: src/Admin/Settings/Tabs/Misc.php:132
 msgid "Completely remove all EDD core data when the plugin is deleted."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:106
+#: src/Admin/Settings/Tabs/Misc.php:140
 msgid "Default Button Style"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:107
+#: src/Admin/Settings/Tabs/Misc.php:141
 msgid "Choose the style you want to use for the buttons."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:113
+#: src/Admin/Settings/Tabs/Misc.php:147
 msgid "Default Button Color"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:114
+#: src/Admin/Settings/Tabs/Misc.php:148
 msgid "Choose the color you want to use for the buttons."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:121
+#: src/Admin/Settings/Tabs/Misc.php:155
 msgid "Complete Purchase Text"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:122
+#: src/Admin/Settings/Tabs/Misc.php:156
 msgid "The button label for completing a purchase."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:128
+#: src/Admin/Settings/Tabs/Misc.php:162
 msgid "Complete Free Purchase Text"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:129
+#: src/Admin/Settings/Tabs/Misc.php:163
 msgid "The button label for completing a free purchase."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:135
+#: src/Admin/Settings/Tabs/Misc.php:169
 msgid "Add to Cart Text"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:136
+#: src/Admin/Settings/Tabs/Misc.php:170
 msgid "Text shown on the Add to Cart Buttons."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:142
+#: src/Admin/Settings/Tabs/Misc.php:176
 msgid "Checkout Button Text"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:143
+#: src/Admin/Settings/Tabs/Misc.php:177
 msgid "Text shown on the Add to Cart Button when the product is already in the cart."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:152
-#: src/Admin/Settings/Tabs/Misc.php:154
+#: src/Admin/Settings/Tabs/Misc.php:186
+#: src/Admin/Settings/Tabs/Misc.php:188
 msgid "Require Login"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:153
+#: src/Admin/Settings/Tabs/Misc.php:187
 msgid "Require a user to login before file download links deliver the file."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:155
+#: src/Admin/Settings/Tabs/Misc.php:189
 msgid "Download links expire after the link expiration setting, but you can restrict file downloads to only logged in users. Note: This may affect links from purchase receipts and customers if you have guest checkout enabled."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:160
-#: src/Admin/Settings/Tabs/Misc.php:163
+#: src/Admin/Settings/Tabs/Misc.php:194
+#: src/Admin/Settings/Tabs/Misc.php:197
 msgid "Download Method"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:161
+#: src/Admin/Settings/Tabs/Misc.php:195
 msgid "Select the file download method. Note, not all methods work on all servers."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:164
+#: src/Admin/Settings/Tabs/Misc.php:198
 msgctxt "Tooltip Display: Quotations must use escaped single quotes, for example \\'forced\\'"
 msgid "Due to its consistency in multiple platforms and better file protection, 'forced' is the default method. Because Easy Digital Downloads uses PHP to process the file with the 'forced' method, larger files can cause problems with delivery, resulting in hitting the 'max execution time' of the server. If users are getting 404 or 403 errors when trying to access their purchased files when using the 'forced' method, changing to the 'redirect' method can help resolve this."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:170
+#: src/Admin/Settings/Tabs/Misc.php:204
 msgid "Forced"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:171
+#: src/Admin/Settings/Tabs/Misc.php:205
 msgid "Redirect"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:176
+#: src/Admin/Settings/Tabs/Misc.php:210
 msgid "Symbolically Link Files"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:177
+#: src/Admin/Settings/Tabs/Misc.php:211
 msgid "Check this if you are delivering really large files or having problems with file downloads completing."
 msgstr ""
 
 #. translators: %s: Download singular label
-#: src/Admin/Settings/Tabs/Misc.php:184
+#: src/Admin/Settings/Tabs/Misc.php:218
 #, php-format
 msgid "The maximum number of times files can be downloaded for purchases. Can be overwritten for each %s."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:187
+#: src/Admin/Settings/Tabs/Misc.php:221
 msgid "File Download Limits"
 msgstr ""
 
 #. translators: %s: Download singular label
-#: src/Admin/Settings/Tabs/Misc.php:189
+#: src/Admin/Settings/Tabs/Misc.php:223
 #, php-format
 msgid "Set the global default for the number of times a customer can download items they purchase. Using a value of 0 is unlimited. This can be defined on a %s-specific level as well. Download limits can also be reset for an individual purchase."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:193
-#: src/Admin/Settings/Tabs/Misc.php:195
+#: src/Admin/Settings/Tabs/Misc.php:227
+#: src/Admin/Settings/Tabs/Misc.php:229
 msgid "Download Link Expiration"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:194
+#: src/Admin/Settings/Tabs/Misc.php:228
 msgid "How long should download links be valid for? Default is 24 hours from the time they are generated. Enter a time in hours."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:196
+#: src/Admin/Settings/Tabs/Misc.php:230
 msgid "When a customer receives a link to their downloads via email, in their receipt, or in their purchase history, the link will only be valid for the timeframe (in hours) defined in this setting. Sending a new purchase receipt or visiting the account page will re-generate a valid link for the customer."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:204
+#: src/Admin/Settings/Tabs/Misc.php:238
 msgid "Limit File Access"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:205
+#: src/Admin/Settings/Tabs/Misc.php:239
 msgid "Only give customers access to download links right after they make a purchase."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:207
+#: src/Admin/Settings/Tabs/Misc.php:241
 msgid "Limiting Access"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:208
+#: src/Admin/Settings/Tabs/Misc.php:242
 msgctxt "It is important to escape any quotations within this string, specifically \\'File Download Limit\\'"
 msgid "This will prevent customers from viewing download links on your site after their initial purchase session has expired. This does not restrict the number of times a file can be downloaded; you can set a limit on the number of times a user can download a file with the 'File Download Limit' setting."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:253
+#: src/Admin/Settings/Tabs/Misc.php:287
 msgid "Hide Cart Recovery"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:254
+#: src/Admin/Settings/Tabs/Misc.php:288
 msgid "Hide the Cart Recovery menu item."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:261
+#: src/Admin/Settings/Tabs/Misc.php:295
 msgid "Cart Recovery is currently enabled. Disable it to hide the menu item."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:276
+#: src/Admin/Settings/Tabs/Misc.php:310
 msgid "Buy Now Text"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:277
+#: src/Admin/Settings/Tabs/Misc.php:311
 msgid "Text shown on the Buy Now Buttons."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:287
+#: src/Admin/Settings/Tabs/Misc.php:321
 msgid "Buy Now Disabled"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:288
-msgid "Buy Now buttons are only available for stores that have a single supported gateway active and that do not use taxes."
+#: src/Admin/Settings/Tabs/Misc.php:322
+msgid "Buy Now buttons are only available for stores that have a single supported gateway active, do not use taxes, and do not require CAPTCHA on checkout."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:304
+#: src/Admin/Settings/Tabs/Misc.php:336
 msgid "CAPTCHA on Checkout"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:306
-msgid "Enable CAPTCHA on the checkout block."
+#: src/Admin/Settings/Tabs/Misc.php:337
+msgid "Choose when checkout requires CAPTCHA verification. Whenever it is required, Buy Now buttons work as Add to Cart buttons, and express payment buttons only show on the checkout page."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:307
-msgid "This setting requires the checkout block and will not work with the shortcode."
-msgstr ""
-
-#: src/Admin/Settings/Tabs/Misc.php:310
+#: src/Admin/Settings/Tabs/Misc.php:340
 msgid "Never"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:311
+#: src/Admin/Settings/Tabs/Misc.php:341
 msgid "Always"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:312
+#: src/Admin/Settings/Tabs/Misc.php:342
 msgid "Only for guests"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:332
+#: src/Admin/Settings/Tabs/Misc.php:361
 msgid "CAPTCHA on Demand"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:333
+#: src/Admin/Settings/Tabs/Misc.php:362
 msgid "Enable CAPTCHA on checkout when Stripe determines that your site is experiencing card testing."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:334
+#: src/Admin/Settings/Tabs/Misc.php:363
 msgid "If CAPTCHA is always enabled on checkout, this setting is ignored. When needed, this will affect both guests and logged in users."
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:362
+#: src/Admin/Settings/Tabs/Misc.php:391
 msgid "CAPTCHA Provider"
 msgstr ""
 
-#: src/Admin/Settings/Tabs/Misc.php:363
+#: src/Admin/Settings/Tabs/Misc.php:392
 msgid "Choose which CAPTCHA provider to use for spam protection."
 msgstr ""
 
@@ -22448,135 +22527,135 @@ msgstr ""
 msgid "Enabled Gateways"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:34
+#: src/Admin/SiteHealth/Direct.php:36
 msgid "Scheduled Events"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:56
+#: src/Admin/SiteHealth/Direct.php:58
 msgid "You have a checkout page set"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:61
+#: src/Admin/SiteHealth/Direct.php:63
 msgid "Your checkout page is set up and ready to process orders."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:69
+#: src/Admin/SiteHealth/Direct.php:71
 msgid "Your checkout page is missing"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:76
+#: src/Admin/SiteHealth/Direct.php:78
 msgid "Easy Digital Downloads requires a specific checkout page to be set to easily handle user interactions."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:86
+#: src/Admin/SiteHealth/Direct.php:88
 msgid "Fix the Checkout Page"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:90
+#: src/Admin/SiteHealth/Direct.php:92
 msgid "Your checkout page is using the legacy shortcode"
 msgstr ""
 
 #. translators: 1:  opening <code> tag, 2.  closing <code> tag
-#: src/Admin/SiteHealth/Direct.php:97
+#: src/Admin/SiteHealth/Direct.php:99
 #, php-format
 msgid "Your checkout page is configured; however, it is currently using the legacy %1$s[download_checkout]%2$s shortcode. We recommend changing your checkout to use the EDD Checkout Block."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:106
+#: src/Admin/SiteHealth/Direct.php:108
 msgid "Edit Checkout Page"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:121
+#: src/Admin/SiteHealth/Direct.php:123
 msgid "Your download files are protected"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:126
+#: src/Admin/SiteHealth/Direct.php:128
 msgid "Your checkout page is a critical part of your store."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:149
+#: src/Admin/SiteHealth/Direct.php:151
 msgid "Your download files may not be protected"
 msgstr ""
 
 #. translators: 1: opening link tag, 2: closing link tag
-#: src/Admin/SiteHealth/Direct.php:156
+#: src/Admin/SiteHealth/Direct.php:158
 #, php-format
 msgid "To ensure the best protection, you should use this doc to add this %1$sNGINX redirect rule%2$s."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:160
+#: src/Admin/SiteHealth/Direct.php:162
 msgid "If you have already done this, you can disregard this notice."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:172
+#: src/Admin/SiteHealth/Direct.php:174
 msgid "No need to worry, you are using the recommended 'Forced' download method, and customers should never see the direct path to the files. The following action is still recommended, however."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:180
+#: src/Admin/SiteHealth/Direct.php:182
 msgid "You currently are using the 'Redirect' download method, which may expose your downloadable products. Either switch to the 'Forced' method or enable 'Symlinks'."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:191
+#: src/Admin/SiteHealth/Direct.php:193
 msgid "Protect your files"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:197
+#: src/Admin/SiteHealth/Direct.php:199
 msgid "Your current download method creates a temporary copy of the file for the customer to download. After they successfully download it, it is removed, ensuring they never have direct access to your product files."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:210
+#: src/Admin/SiteHealth/Direct.php:212
 msgid "Your download files are currently not protected"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:233
+#: src/Admin/SiteHealth/Direct.php:235
 msgid "Miscellaneous Settings"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:250
+#: src/Admin/SiteHealth/Direct.php:252
 msgid "You have at least one gateway enabled"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:255
+#: src/Admin/SiteHealth/Direct.php:257
 msgid "Fantastic! You have enabled a gateway and can accept orders."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:267
+#: src/Admin/SiteHealth/Direct.php:269
 msgid "Your store is not accepting payments"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:270
+#: src/Admin/SiteHealth/Direct.php:272
 msgid "To process orders that require payment, you must have a gateway enabled."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:274
+#: src/Admin/SiteHealth/Direct.php:276
 msgid "A gateway is a service, such as PayPal or Stripe, that allows your store to accept payments."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:278
+#: src/Admin/SiteHealth/Direct.php:280
 msgid "Stores that offer multiple ways for their customers to pay see higher conversion rates."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:291
+#: src/Admin/SiteHealth/Direct.php:293
 msgid "Configure a Gateway"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:310
+#: src/Admin/SiteHealth/Direct.php:312
 msgid "Scheduled events are running"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:315
+#: src/Admin/SiteHealth/Direct.php:317
 msgid "Easy Digital Downloads uses scheduled events in a number of ways to help maintain performance and stability."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:325
+#: src/Admin/SiteHealth/Direct.php:327
 msgid "Scheduled events are not running"
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:330
+#: src/Admin/SiteHealth/Direct.php:332
 msgid "Your site has cron events disabled. WordPress cron events should run at least every ten minutes for your store to manage order related events."
 msgstr ""
 
-#: src/Admin/SiteHealth/Direct.php:331
+#: src/Admin/SiteHealth/Direct.php:333
 msgid "Some hosting providers disable cron events by default, in favor of their own solution to running WP_CRON. Please contact your hosting provider to confirm any necessary changes."
 msgstr ""
 
@@ -22598,6 +22677,34 @@ msgstr ""
 #: src/Pro/CampaignTracker/Admin/Reports/Data/CampaignSourcesListTable.php:224
 #: src/Pro/CampaignTracker/Admin/Reports/Data/CampaignSourcesListTable.php:235
 msgid "Unknown"
+msgstr ""
+
+#: src/Admin/SiteHealth/IPAddressDetection.php:50
+msgid "Your store can detect customer IP addresses"
+msgstr ""
+
+#: src/Admin/SiteHealth/IPAddressDetection.php:55
+msgid "Customer IP addresses are saved with orders and used to limit repeated requests."
+msgstr ""
+
+#. translators: %s: The IP address the request connected from.
+#: src/Admin/SiteHealth/IPAddressDetection.php:78
+#, php-format
+msgid "This page was loaded from %s with forwarded IP address headers that your store ignored. If your site uses a proxy, firewall, or load balancer service, every customer may appear to have this same address."
+msgstr ""
+
+#: src/Admin/SiteHealth/IPAddressDetection.php:109
+msgid "If you are using a VPN or a work network, it may have added these addresses and no change is needed. Otherwise, review the IP Address Detection setting: if your site uses a proxy service with public addresses, choose Custom trusted proxies and add the service's addresses and the connecting address shown below."
+msgstr ""
+
+#: src/Admin/SiteHealth/IPAddressDetection.php:112
+msgid "Review the IP Address Detection setting. Automatic trusts proxies on a private network. For a proxy service with public addresses, choose Custom trusted proxies and add both the service's addresses and the connecting address shown below, since Custom does not trust your private network."
+msgstr ""
+
+#. translators: %s: The IP address the request connected from.
+#: src/Admin/SiteHealth/IPAddressDetection.php:145
+#, php-format
+msgid "Connecting address: %s"
 msgstr ""
 
 #: src/Admin/SiteHealth/Licenses.php:25
@@ -23259,6 +23366,14 @@ msgstr ""
 msgid "Tax rates migration completed successfully."
 msgstr ""
 
+#: src/API/WP/Attachments.php:127
+msgid "Invalid post ID."
+msgstr ""
+
+#: src/API/WP/Attachments.php:163
+msgid "You do not have permission to view this file."
+msgstr ""
+
 #: src/Assets/Localization.php:61
 msgid "You have already added this item to your cart"
 msgstr ""
@@ -23329,24 +23444,32 @@ msgstr ""
 msgid "In order for database caching to work with Easy Digital Downloads, you must add %1$s to the \"Ignored query stems\" option in %2$sW3 Total Cache settings%3$s."
 msgstr ""
 
+#: src/Captcha/Handler.php:147
+msgid "There was an error validating the form. Please contact support."
+msgstr ""
+
+#: src/Captcha/Handler.php:148
+msgid "Unable to verify purchase session. Please try again."
+msgstr ""
+
 #: src/Captcha/Providers/Recaptcha.php:40
 msgid "reCAPTCHA v3"
 msgstr ""
 
 #: src/Captcha/Providers/Recaptcha.php:145
 #: src/Captcha/Providers/Turnstile.php:142
-#: src/Captcha/Validate.php:193
+#: src/Captcha/Validate.php:282
 msgid "Unexpected CAPTCHA error. Please try again."
 msgstr ""
 
 #: src/Captcha/Providers/Recaptcha.php:153
 #: src/Captcha/Providers/Turnstile.php:150
-#: src/Captcha/Validate.php:198
+#: src/Captcha/Validate.php:287
 msgid "CAPTCHA verification failed. Please contact a site administrator."
 msgstr ""
 
 #: src/Captcha/Providers/Recaptcha.php:161
-#: src/Captcha/Validate.php:203
+#: src/Captcha/Validate.php:292
 msgid "CAPTCHA verification failed with low score. Please contact a site administrator."
 msgstr ""
 
@@ -23382,11 +23505,11 @@ msgstr ""
 msgid "Turnstile Secret Key"
 msgstr ""
 
-#: src/Captcha/Validate.php:188
+#: src/Captcha/Validate.php:277
 msgid "CAPTCHA validation missing."
 msgstr ""
 
-#: src/Captcha/Validate.php:207
+#: src/Captcha/Validate.php:296
 msgid "There was an error validating the CAPTCHA. Please try again."
 msgstr ""
 
@@ -23562,7 +23685,7 @@ msgstr ""
 
 #: src/Checkout/Templates/Traits/TemplateBrowserTrait.php:94
 #: src/Pro/CartRecovery/Admin/Screens/Settings.php:113
-#: src/Reports/Dates/Range.php:46
+#: src/Reports/Dates/Range.php:45
 msgid "Custom"
 msgstr ""
 
@@ -23795,8 +23918,12 @@ msgstr ""
 msgid "View Active"
 msgstr ""
 
+#: src/Discounts/CompletionHold.php:97
+msgid "A discount had no uses left"
+msgstr ""
+
 #. translators: %s: Comma-separated discount codes
-#: src/Discounts/CompletionHold.php:112
+#: src/Discounts/CompletionHold.php:149
 #, php-format
 msgid "Discount %s had no uses left, so this paid order is on hold. Complete it to count the use past the discount's maximum uses, or refund it."
 msgid_plural "Discounts %s had no uses left, so this paid order is on hold. Complete it to count the uses past the discounts' maximum uses, or refund it."
@@ -24434,24 +24561,24 @@ msgid ""
 ""
 msgstr ""
 
-#: src/Emails/Registry.php:62
+#: src/Emails/Registry.php:63
 msgid "An email ID and class must be provided."
 msgstr ""
 
-#: src/Emails/Registry.php:67
+#: src/Emails/Registry.php:68
 msgid "The email ID provided is already registered."
 msgstr ""
 
-#: src/Emails/Registry.php:72
+#: src/Emails/Registry.php:73
 msgid "The email class must exist and extend the EDD\\Emails\\Types\\Email class."
 msgstr ""
 
-#: src/Emails/Registry.php:102
+#: src/Emails/Registry.php:103
 msgid "The email ID provided is not registered."
 msgstr ""
 
 #. translators: 1: The number of arguments provided. 2: The number of arguments required. 3: The class name.
-#: src/Emails/Registry.php:114
+#: src/Emails/Registry.php:115
 #, php-format
 msgid "The number of arguments provided (%1$d) does not match the number of arguments required (%2$d) for %3$s."
 msgstr ""
@@ -24463,6 +24590,14 @@ msgstr ""
 #: src/Emails/Tags/Definitions/Company.php:50
 #: src/Forms/Checkout/Company.php:70
 msgid "The company or organization name for your order."
+msgstr ""
+
+#: src/Emails/Tags/Definitions/CurrentDate.php:43
+msgid "Current Date"
+msgstr ""
+
+#: src/Emails/Tags/Definitions/CurrentDate.php:50
+msgid "The date the email is sent, in your store's date format and timezone."
 msgstr ""
 
 #: src/Emails/Tags/Definitions/Date.php:43
@@ -24519,6 +24654,24 @@ msgstr ""
 
 #: src/Emails/Tags/Definitions/FullName.php:50
 msgid "The buyer's (or user's) full name: first and last."
+msgstr ""
+
+#: src/Emails/Tags/Definitions/HoldReason.php:53
+msgid "Hold Reason"
+msgstr ""
+
+#: src/Emails/Tags/Definitions/HoldReason.php:60
+msgid "A sentence giving the reason the order is on hold, or saying none was recorded. It is left out when the order is not on hold."
+msgstr ""
+
+#: src/Emails/Tags/Definitions/HoldReason.php:81
+msgid "No reason was recorded for this hold."
+msgstr ""
+
+#. translators: %s: Comma-separated reasons the order was put on hold
+#: src/Emails/Tags/Definitions/HoldReason.php:86
+#, php-format
+msgid "This order is on hold because of: %s."
 msgstr ""
 
 #: src/Emails/Tags/Definitions/IpAddress.php:50
@@ -24663,6 +24816,7 @@ msgstr ""
 
 #. translators: %s: The plural label for the Download post type.
 #: src/Emails/Templates/AdminOrderNotice.php:122
+#: src/Emails/Templates/OrderOnHold.php:132
 #: src/Emails/Templates/StripeEarlyFraudWarning.php:162
 #: src/Pro/Taxes/Emails/Templates/VATValidationReview.php:142
 msgid "Hello"
@@ -24683,6 +24837,7 @@ msgstr ""
 
 #. translators: %s: The email tag that will be replaced by the customer's full name
 #: src/Emails/Templates/AdminOrderNotice.php:135
+#: src/Emails/Templates/OrderOnHold.php:140
 #: src/Emails/Templates/StripeEarlyFraudWarning.php:170
 #, php-format
 msgid "Purchased by: %s"
@@ -24690,6 +24845,7 @@ msgstr ""
 
 #. translators: %s: The email tag that will be replaced by the order total.
 #: src/Emails/Templates/AdminOrderNotice.php:138
+#: src/Emails/Templates/OrderOnHold.php:142
 #: src/Emails/Templates/StripeEarlyFraudWarning.php:172
 #, php-format
 msgctxt "Context: This is a tag (placholder) for email content that will be replaced when sending."
@@ -24824,6 +24980,33 @@ msgctxt "Context: This is an email tag (placeholder) that will be replaced at th
 msgid "E-mail: %s"
 msgstr ""
 
+#: src/Emails/Templates/OrderOnHold.php:80
+#: src/Emails/Templates/OrderOnHold.php:103
+msgid "Order On Hold"
+msgstr ""
+
+#: src/Emails/Templates/OrderOnHold.php:90
+msgid "Be alerted when an order is put on hold, so you can review it."
+msgstr ""
+
+#. translators: %s: Email tag that will be replaced with the order ID.
+#: src/Emails/Templates/OrderOnHold.php:102
+#, php-format
+msgid "Order #%s Is On Hold"
+msgstr ""
+
+#. translators: %s: Email tag that will be replaced with the order ID.
+#: src/Emails/Templates/OrderOnHold.php:135
+#, php-format
+msgid "Order #%s has been put on hold."
+msgstr ""
+
+#. translators: 1: The opening anchor tag, 2: The closing anchor tag
+#: src/Emails/Templates/OrderOnHold.php:144
+#, php-format
+msgid "%1$sReview the order%2$s"
+msgstr ""
+
 #: src/Emails/Templates/OrderReceipt.php:106
 msgid "Thank you for your purchase. Please click on the link(s) below to download your files."
 msgstr ""
@@ -24902,40 +25085,40 @@ msgstr ""
 msgid "[%s] Password Reset"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:80
+#: src/Emails/Templates/Registry.php:81
 msgid "Admin"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:96
+#: src/Emails/Templates/Registry.php:97
 msgid "EDD Core"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:97
+#: src/Emails/Templates/Registry.php:98
 msgid "WordPress"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:116
+#: src/Emails/Templates/Registry.php:117
 msgid "Account"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:133
+#: src/Emails/Templates/Registry.php:134
 msgid "Add License Renewal Notice"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:137
+#: src/Emails/Templates/Registry.php:138
 msgid "Add Subscription Reminder"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:141
+#: src/Emails/Templates/Registry.php:142
 msgid "Add Per Product Email"
 msgstr ""
 
-#: src/Emails/Templates/Registry.php:215
+#: src/Emails/Templates/Registry.php:228
 msgid "Invalid email template."
 msgstr ""
 
 #. translators: %1$s is the class name, %2$s is the parent class name.
-#: src/Emails/Templates/Registry.php:220
+#: src/Emails/Templates/Registry.php:233
 #, php-format
 msgid "The %1$s class must extend the %2$s class."
 msgstr ""
@@ -25019,7 +25202,7 @@ msgstr ""
 msgid "Visit this link to verify your account: %s"
 msgstr ""
 
-#: src/Emails/Triggers.php:88
+#: src/Emails/Triggers.php:100
 msgid "That email address is not associated with this order."
 msgstr ""
 
@@ -25267,106 +25450,106 @@ msgid "Response Code: %1$d; Message: %2$s"
 msgstr ""
 
 #. translators: %1$s: Error message; %2$s: IPN data
-#: src/Gateways/PayPal/IPN.php:270
+#: src/Gateways/PayPal/IPN.php:272
 #, php-format
 msgid "PayPal IPN verification failed. Error: %1$s. IPN data: %2$s"
 msgstr ""
 
 #. translators: %s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:305
+#: src/Gateways/PayPal/IPN.php:307
 #, php-format
 msgid "PayPal rejected IPN as INVALID. Transaction ID: %s"
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:362
+#: src/Gateways/PayPal/IPN.php:364
 #: src/Gateways/PayPal/Traits/Validate.php:59
 msgid "IPN Warning"
 msgstr ""
 
 #. translators: %1$s: Details; %2$s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:365
+#: src/Gateways/PayPal/IPN.php:367
 #, php-format
 msgid "Processing IPN without PayPal verification due to: %1$s. Enhanced validation will be performed. Transaction ID: %2$s"
 msgstr ""
 
 #. translators: %1$s: Details; %2$s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:378
+#: src/Gateways/PayPal/IPN.php:380
 #, php-format
 msgid "IPN rejected due to verification unavailability: %1$s. Transaction ID: %2$s"
 msgstr ""
 
 #. translators: 1: Verification failure reason, 2: Details, 3: Transaction ID, 4: Amount, 5: Currency
-#: src/Gateways/PayPal/IPN.php:448
+#: src/Gateways/PayPal/IPN.php:450
 #, php-format
 msgid "Renewal order created with on_hold status for manual review.%1$s%1$sPayPal verification was unavailable:%1$sReason: %2$s%1$sDetails: %3$s%1$s%1$sThis appears to be a legitimate renewal based on:%1$s- Transaction ID: %4$s%1$s- Amount matches subscription: %5$s%1$s- Currency matches: %6$s%1$s%1$sPlease verify this transaction in your PayPal account and update the order status accordingly."
 msgstr ""
 
 #. translators: 1: Order ID, 2: Transaction ID
-#: src/Gateways/PayPal/IPN.php:469
+#: src/Gateways/PayPal/IPN.php:471
 #, php-format
 msgid "Renewal order %1$d created with on_hold status due to PayPal verification issues. Transaction ID: %2$s. Please review and approve if legitimate."
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:486
+#: src/Gateways/PayPal/IPN.php:488
 msgid "IPN - Manual Review Required"
 msgstr ""
 
 #. translators: %1$d: Order ID; %2$s: Reason; %3$s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:489
+#: src/Gateways/PayPal/IPN.php:491
 #, php-format
 msgid "Renewal order %1$d created with on_hold status. PayPal verification unavailable (%2$s). Transaction ID: %3$s. Please review in PayPal account."
 msgstr ""
 
 #. translators: 1: Dispute ID, 2: Dispute reason code. Example: The PayPal transaction has been disputed. Case ID: PP-R-NMW-10060094. Reason given: non_receipt.
-#: src/Gateways/PayPal/IPN.php:526
+#: src/Gateways/PayPal/IPN.php:528
 #, php-format
 msgid "The PayPal transaction has been disputed (IPN). Case ID: %1$s. Reason given: %2$s."
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:528
+#: src/Gateways/PayPal/IPN.php:530
 msgid "unknown"
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:635
-#: src/Gateways/PayPal/IPN.php:833
+#: src/Gateways/PayPal/IPN.php:637
+#: src/Gateways/PayPal/IPN.php:836
 msgid "Invalid Currency Code"
 msgstr ""
 
 #. translators: %1$d: Subscription ID; %2$s: Expected currency; %3$s: Received currency; %4$s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:638
+#: src/Gateways/PayPal/IPN.php:640
 #, php-format
 msgid "Currency mismatch for subscription %1$d. Expected: %2$s, Received: %3$s. Transaction ID: %4$s"
 msgstr ""
 
 #. translators: %s: The transaction ID of the failed payment
-#: src/Gateways/PayPal/IPN.php:668
+#: src/Gateways/PayPal/IPN.php:670
 #, php-format
 msgid "Transaction ID %s failed in PayPal"
 msgstr ""
 
 #. translators: %s: The collected outstanding balance of the subscription
-#: src/Gateways/PayPal/IPN.php:722
+#: src/Gateways/PayPal/IPN.php:724
 #, php-format
 msgid "Outstanding subscription balance of %s collected successfully."
 msgstr ""
 
 #. translators: %s: Transaction ID
-#: src/Gateways/PayPal/IPN.php:816
+#: src/Gateways/PayPal/IPN.php:818
 #, php-format
 msgid "Reversal processed in PayPal (IPN). Transaction ID: %s"
 msgstr ""
 
 #. translators: %1$d: Order ID; %2$s: Expected currency; %3$s: Received currency; %4$s: Refund transaction ID
-#: src/Gateways/PayPal/IPN.php:836
+#: src/Gateways/PayPal/IPN.php:839
 #, php-format
 msgid "Currency mismatch for refund of order %1$d. Expected: %2$s, Received: %3$s. Transaction ID: %4$s"
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:865
+#: src/Gateways/PayPal/IPN.php:868
 msgid "Full refund processed in PayPal (IPN)."
 msgstr ""
 
-#: src/Gateways/PayPal/IPN.php:866
+#: src/Gateways/PayPal/IPN.php:869
 msgid "Partial refund processed in PayPal (IPN)."
 msgstr ""
 
@@ -25686,6 +25869,22 @@ msgstr ""
 msgid "You can retry from the %1$sPayPal settings%2$s, or contact your host if the server root is not writable."
 msgstr ""
 
+#: src/Gateways/PayPal/V3/CaptureAmount.php:47
+msgid "Your payment could not be confirmed. Please contact the store for help."
+msgstr ""
+
+#. translators: 1: PayPal capture ID, 2: order total, 3: order currency code
+#: src/Gateways/PayPal/V3/CaptureAmount.php:86
+#, php-format
+msgid "PayPal capture %1$s did not report an amount, so it could not be checked against the order total of %2$s %3$s. Refund capture %1$s in PayPal, then update this order's status."
+msgstr ""
+
+#. translators: 1: PayPal capture ID, 2: captured amount, 3: captured currency code, 4: order total, 5: order currency code
+#: src/Gateways/PayPal/V3/CaptureAmount.php:95
+#, php-format
+msgid "PayPal capture %1$s took %2$s %3$s, which does not cover the order total of %4$s %5$s. Refund capture %1$s in PayPal, then update this order's status."
+msgstr ""
+
 #: src/Gateways/PayPal/V3/ConnectAPI.php:249
 msgid "Invalid JSON response from proxy."
 msgstr ""
@@ -25778,29 +25977,29 @@ msgid "Card"
 msgstr ""
 
 #. translators: 1: Dispute ID, 2: Dispute reason code. Example: The PayPal transaction has been disputed. Case ID: PP-R-NMW-10060094. Reason given: non_receipt.
-#: src/Gateways/PayPal/Webhooks/Events/Customer_Dispute_Created.php:58
+#: src/Gateways/PayPal/Webhooks/Events/Customer_Dispute_Created.php:60
 #, php-format
 msgid "The PayPal transaction has been disputed. Case ID: %1$s. Reason given: %2$s."
 msgstr ""
 
 #. translators: dispute message added by the customer
-#: src/Gateways/PayPal/Webhooks/Events/Customer_Dispute_Created.php:72
+#: src/Gateways/PayPal/Webhooks/Events/Customer_Dispute_Created.php:74
 #, php-format
 msgid "PayPal Dispute Message: %s"
 msgstr ""
 
-#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:55
+#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:57
 msgid "Webhook Error"
 msgstr ""
 
 #. translators: %s: webhook data
-#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:58
+#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:60
 #, php-format
 msgid "Invalid payment amount in webhook response. Webhook data: %s"
 msgstr ""
 
 #. translators: %1$s is the order amount, %2$s is the PayPal amount
-#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:70
+#: src/Gateways/PayPal/Webhooks/Events/Payment_Capture_Completed.php:72
 #, php-format
 msgid "Payment failed due to invalid amount in PayPal webhook. Expected amount: %1$s; PayPal amount: %2$s."
 msgstr ""
@@ -26053,12 +26252,12 @@ msgstr ""
 msgid "%1$sActivate or upgrade your license%2$s to prevent additional fees."
 msgstr ""
 
-#: src/Gateways/Square/Checkout/Process.php:149
+#: src/Gateways/Square/Checkout/Process.php:150
 msgid "Error 1106: An error occurred while creating your order. Please try again."
 msgstr ""
 
-#: src/Gateways/Square/Checkout/Process.php:189
 #: src/Gateways/Square/Checkout/Process.php:190
+#: src/Gateways/Square/Checkout/Process.php:191
 msgid "Error 1107: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
@@ -26118,9 +26317,9 @@ msgid "Invalid connection mode"
 msgstr ""
 
 #: src/Gateways/Square/Gateway.php:238
-#: src/REST/Controllers/Fastlane.php:268
-#: src/REST/Controllers/UnbrandedCard.php:211
-#: src/REST/Controllers/UnbrandedCard.php:331
+#: src/REST/Controllers/Fastlane.php:272
+#: src/REST/Controllers/UnbrandedCard.php:217
+#: src/REST/Controllers/UnbrandedCard.php:346
 msgid "An error occurred while processing your payment. Please try again."
 msgstr ""
 
@@ -26865,24 +27064,28 @@ msgstr ""
 msgid "You are in a grace period for your new license. Activate your license by %s to prevent additional fees."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Complete.php:39
+#: src/Gateways/Stripe/Checkout/Complete.php:60
 msgid "Error 1001: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Complete.php:50
+#: src/Gateways/Stripe/Checkout/Complete.php:71
 msgid "Error 1002: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Complete.php:169
-msgid "Error 1007: An error occurred completing the order, but your payment may have gone through. Please contact the site administrator."
+#: src/Gateways/Stripe/Checkout/Complete.php:392
+msgid "Error 1010: Your payment is still being processed. Please wait a moment, then submit your purchase again without leaving or reloading this page."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Complete.php:239
+#: src/Gateways/Stripe/Checkout/Complete.php:449
 msgid "Error 1003: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Complete.php:263
+#: src/Gateways/Stripe/Checkout/Complete.php:476
 msgid "Error 1005: An error occurred, but your payment may have gone through. Please contact the site administrator."
+msgstr ""
+
+#: src/Gateways/Stripe/Checkout/Complete.php:615
+msgid "Error 1007: An error occurred completing the order, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
 #: src/Gateways/Stripe/Checkout/Confirmation.php:66
@@ -26916,33 +27119,33 @@ msgstr ""
 msgid "The order %1$s could not be retrieved from the payment intent metadata: %2$s"
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Form.php:85
+#: src/Gateways/Stripe/Checkout/Form.php:98
 msgid "Error 1008: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Form.php:189
+#: src/Gateways/Stripe/Checkout/Form.php:202
 msgid "Stripe Error 002"
 msgstr ""
 
 #. translators: %s: Error message
-#: src/Gateways/Stripe/Checkout/Form.php:192
+#: src/Gateways/Stripe/Checkout/Form.php:205
 #, php-format
 msgid "There was an error while processing a Stripe payment. Order data: %s"
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Form.php:210
+#: src/Gateways/Stripe/Checkout/Form.php:223
 msgid "Stripe Error 003"
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Form.php:393
+#: src/Gateways/Stripe/Checkout/Form.php:406
 msgid "Error 1009: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Order.php:55
+#: src/Gateways/Stripe/Checkout/Order.php:56
 msgid "Error 1006: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Order.php:207
+#: src/Gateways/Stripe/Checkout/Order.php:252
 msgid "Error 1004: An error occurred, but your payment may have gone through. Please contact the site administrator."
 msgstr ""
 
@@ -26950,7 +27153,7 @@ msgstr ""
 msgid "Subscription activated via EDD Stripe Checkout."
 msgstr ""
 
-#: src/Gateways/Stripe/Checkout/Validation.php:214
+#: src/Gateways/Stripe/Checkout/Validation.php:290
 msgid "An error occurred processing your payment. Please try again or contact support."
 msgstr ""
 
@@ -27182,6 +27385,31 @@ msgstr ""
 msgid "Search Users"
 msgstr ""
 
+#: src/Invoices/Admin/Settings.php:131
+msgid "PDF Receipt"
+msgstr ""
+
+#: src/Invoices/Admin/Settings.php:142
+msgid "Attach a PDF receipt to the order confirmation email."
+msgstr ""
+
+#. translators: 1: opening button tag, 2: closing button tag
+#: src/Invoices/Admin/Settings.php:159
+#, php-format
+msgid "Provide a professional experience with customizable invoice templates when you %1$sUpgrade to Pro%2$s."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Invoices/PDF/Generator.php:373
+#, php-format
+msgid "Receipt #%s"
+msgstr ""
+
+#: src/Invoices/PDF/Generator.php:434
+#: src/Pro/CartRecovery/Admin/Tables/Carts.php:295
+msgid "Item"
+msgstr ""
+
 #: src/Licensing/Ajax.php:50
 #: src/Licensing/Ajax.php:136
 #: src/Licensing/Ajax.php:178
@@ -27398,6 +27626,7 @@ msgstr ""
 
 #: src/Lite/Admin/Promos/Notices/CampaignTracker.php:104
 #: src/Lite/Admin/Promos/Notices/ConditionalEmailTags.php:103
+#: src/Lite/Admin/Promos/Notices/PDFInvoices.php:103
 #: src/Lite/Admin/Promos/Notices/PreviewRecommendations.php:104
 msgid "Unlock This"
 msgstr ""
@@ -27416,6 +27645,18 @@ msgstr ""
 
 #: src/Lite/Admin/Promos/Notices/FeaturedDownloads.php:83
 msgid "Get more clicks and sales by making your top downloads impossible to miss. With EDD Pro, you can style featured products with custom borders, badges, and colors—grabbing attention and boosting conversions instantly."
+msgstr ""
+
+#: src/Lite/Admin/Promos/Notices/PDFInvoices.php:95
+msgid "Branded Invoices Your Customers Can Find Anytime"
+msgstr ""
+
+#: src/Lite/Admin/Promos/Notices/PDFInvoices.php:98
+msgid "Your receipts already include a PDF invoice. Make it yours with your logo, brand color, and a choice of styles, and let customers view and download their invoices anytime."
+msgstr ""
+
+#: src/Lite/Admin/Promos/Notices/PDFInvoices.php:104
+msgid "(opens in a new tab)"
 msgstr ""
 
 #: src/Lite/Admin/Promos/Notices/PreviewRecommendations.php:96
@@ -28669,7 +28910,7 @@ msgid "Cart Updated"
 msgstr ""
 
 #: src/Pro/CartRecovery/Admin/Carts/Timeline.php:160
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:170
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:171
 msgid "Cart Restored"
 msgstr ""
 
@@ -28698,7 +28939,7 @@ msgid "Email Bounced"
 msgstr ""
 
 #: src/Pro/CartRecovery/Admin/Carts/Timeline.php:167
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:168
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:169
 msgid "Email Opened"
 msgstr ""
 
@@ -28777,8 +29018,8 @@ msgstr ""
 #: src/Pro/CartRecovery/Admin/Privacy.php:112
 #: src/Pro/CartRecovery/Admin/Privacy.php:251
 #: src/Pro/CartRecovery/Admin/Privacy.php:338
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:589
 #: src/Pro/CartRecovery/Admin/Tables/Logs.php:591
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:593
 msgid "Cart ID"
 msgstr ""
 
@@ -28905,47 +29146,47 @@ msgstr ""
 msgid "Failed to delete abandoned cart with ID %d"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:71
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:73
 msgid "Customer Journey Funnel"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:115
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:117
 #: includes/blocks/build/terms/index.js:5
 #: includes/blocks/src/terms/edit.js:27
 msgid "Count"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:223
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:165
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:225
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:166
 msgid "Carts Created"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:225
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsSent.php:54
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:227
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsSent.php:56
 #: src/Pro/CartRecovery/Admin/Reports/Endpoints/Tiles/EmailsSent.php:45
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:103
 msgid "Emails Sent"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:226
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsOpened.php:53
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:228
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsOpened.php:55
 msgid "Emails Opened"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:227
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsClicked.php:53
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:229
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/EmailsClicked.php:55
 msgid "Emails Clicked"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:228
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:230
 msgid "Carts Restored"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:229
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/ConversionFunnel.php:231
 msgid "Carts Recovered"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/RecoveredRevenue.php:45
+#: src/Pro/CartRecovery/Admin/Reports/Endpoints/Charts/RecoveredRevenue.php:47
 #: src/Pro/CartRecovery/Admin/Reports/Endpoints/Tiles/RecoveredRevenue.php:45
 msgid "Recovered Revenue"
 msgstr ""
@@ -29022,16 +29263,16 @@ msgstr ""
 msgid "Unable to load analytics tiles."
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:168
+#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:169
 msgid "No email activity yet"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:169
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:424
+#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:170
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:426
 msgid "Email analytics will appear here once recovery emails are sent to customers with abandoned carts."
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:173
+#: src/Pro/CartRecovery/Admin/Screens/Analytics.php:174
 msgid "Configure Email Settings"
 msgstr ""
 
@@ -29073,34 +29314,50 @@ msgstr ""
 msgid "Funnel Stage Metrics"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:158
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:159
 msgid "Stage"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:159
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:160
 msgid "Unique Carts"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:160
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:161
 msgid "Conversion Rate"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:161
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:162
 msgid "Drop-Off"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:167
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:168
 msgid "Email Sent"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:169
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:170
 msgid "Email Clicked"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Screens/Journey.php:171
+#: src/Pro/CartRecovery/Admin/Screens/Journey.php:172
 #: src/Pro/CartRecovery/Traits/Status.php:42
 msgid "Converted"
 msgstr ""
+
+#. translators: 1: Number of days abandoned carts are kept, 2: First date the report shows
+#: src/Pro/CartRecovery/Admin/Screens/RetentionDatesFilter.php:104
+#, php-format
+msgid "Cart Recovery keeps abandoned carts and their emails for %1$d day, so this report shows %2$s onward instead of the selected dates."
+msgid_plural "Cart Recovery keeps abandoned carts and their emails for %1$d days, so this report shows %2$s onward instead of the selected dates."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: Number of days abandoned carts are kept, 2: First date the report shows
+#: src/Pro/CartRecovery/Admin/Screens/RetentionDatesFilter.php:111
+#, php-format
+msgid "Cart Recovery keeps abandoned carts and their emails for %1$d day, so this report starts on %2$s."
+msgid_plural "Cart Recovery keeps abandoned carts and their emails for %1$d days, so this report starts on %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Pro/CartRecovery/Admin/Screens/Settings.php:75
 msgid "Track Free Carts"
@@ -29192,10 +29449,6 @@ msgstr ""
 msgid "Invalid cart data"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Tables/Carts.php:295
-msgid "Item"
-msgstr ""
-
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:302
 msgid "more"
 msgid_plural "more"
@@ -29243,7 +29496,7 @@ msgid "Status is unknown."
 msgstr ""
 
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:531
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:402
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:404
 msgid "Clear Filters"
 msgstr ""
 
@@ -29268,7 +29521,7 @@ msgid "No limit"
 msgstr ""
 
 #: src/Pro/CartRecovery/Admin/Tables/Carts.php:798
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:609
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:611
 msgid "Clear Filter"
 msgstr ""
 
@@ -29312,7 +29565,7 @@ msgid "View Cart"
 msgstr ""
 
 #. translators: %d: number of opens
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:340
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:342
 #, php-format
 msgid "%d open"
 msgid_plural "%d opens"
@@ -29320,22 +29573,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of clicks
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:348
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:350
 #, php-format
 msgid "%d click"
 msgid_plural "%d clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:413
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:415
 msgid "Configure Recovery Settings"
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:423
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:425
 msgid "No recovery emails found."
 msgstr ""
 
-#: src/Pro/CartRecovery/Admin/Tables/Logs.php:666
+#: src/Pro/CartRecovery/Admin/Tables/Logs.php:668
 msgid "Search emails..."
 msgstr ""
 
@@ -29403,7 +29656,7 @@ msgstr ""
 msgid "Abandoned Cart"
 msgstr ""
 
-#: src/Pro/CartRecovery/Emails/Service.php:526
+#: src/Pro/CartRecovery/Emails/Service.php:539
 msgid "Email could not be sent."
 msgstr ""
 
@@ -29997,44 +30250,57 @@ msgstr ""
 msgid "Effortlessly generate unique discount codes by activating your license key."
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:60
-#: src/Pro/Invoices/Admin/Bulk.php:77
-msgid "Download Invoices"
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:50
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:97
+msgid "You do not have permission to export invoices."
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:61
-msgid "Generating Invoices"
+#: src/Pro/Invoices/Admin/Exports/Exporters/Archive.php:180
+msgid "Invoices cannot be exported because the PHP Zip extension is not installed on this server."
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:82
-msgid "Select orders to generate invoices for export. This will open a new window with the included invoices. Using the Print dialog, you can save the invoices as a PDF."
+#: src/Pro/Invoices/Admin/Exports/Loader.php:49
+msgid "PDF Invoices"
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:155
-msgid "Export Invoices Date"
+#: src/Pro/Invoices/Admin/Exports/Loader.php:50
+msgid "Download a .zip file of PDF invoices for the orders in a date range."
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:195
+#: src/Pro/Invoices/Admin/Exports/Loader.php:52
+msgid "Download PDF Invoices"
+msgstr ""
+
+#: src/Pro/Invoices/Admin/Exports/Loader.php:58
 msgid "Electronic Invoices"
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:196
-#: src/Pro/Invoices/Admin/Bulk.php:213
+#: src/Pro/Invoices/Admin/Exports/Loader.php:59
 msgid "Download a .zip file of electronic invoices for a specific month/year."
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:198
-#: src/Pro/Invoices/Admin/Bulk.php:220
+#: src/Pro/Invoices/Admin/Exports/Loader.php:61
 msgid "Download eInvoices"
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Bulk.php:211
-msgid "Export Electronic Invoices"
+#: src/Pro/Invoices/Admin/Exports/Loader.php:90
+msgid "Export Invoice Dates"
 msgstr ""
 
-#: src/Pro/Invoices/Admin/Export.php:74
-#: src/Pro/Invoices/Admin/Export.php:102
-msgid "You do not have permission to export invoices."
+#: src/Pro/Invoices/Admin/Exports/Loader.php:108
+msgid "Export Invoices Date"
+msgstr ""
+
+#: src/Pro/Invoices/Admin/Settings.php:42
+msgid "PDF Invoice"
+msgstr ""
+
+#: src/Pro/Invoices/Admin/Settings.php:53
+msgid "Attach a PDF invoice to the order confirmation email."
+msgstr ""
+
+#: src/Pro/Invoices/Admin/Settings.php:71
+msgid "Renewal payment receipts will include the invoice as well."
 msgstr ""
 
 #: src/Pro/Invoices/Generator.php:83
@@ -30042,76 +30308,102 @@ msgid "Invalid payment ID specified."
 msgstr ""
 
 #. translators: %1$s Opening anchor tag, do not translate. %2$s Closing anchor tag, do not translate.
-#: src/Pro/Invoices/Generator.php:212
+#: src/Pro/Invoices/Generator.php:231
 #, php-format
 msgid "You must %1$slog in%2$s to view this invoice."
 msgstr ""
 
-#: src/Pro/Invoices/Generator.php:231
+#: src/Pro/Invoices/Generator.php:250
 msgid "Missing payment ID."
 msgstr ""
 
-#: src/Pro/Invoices/Generator.php:235
+#: src/Pro/Invoices/Generator.php:254
 msgid "Missing billing information."
+msgstr ""
+
+#: src/Pro/Invoices/LegacyScripts.php:91
+msgid "the Download PDF button, which generates the PDF on the server"
+msgstr ""
+
+#: src/Pro/Invoices/PDF/Download.php:51
+msgid "This order does not have an invoice."
+msgstr ""
+
+#: src/Pro/Invoices/PDF/Download.php:71
+msgid "Invoice PDFs cannot be generated because another plugin has loaded its own PDF library."
+msgstr ""
+
+#: src/Pro/Invoices/PDF/Download.php:74
+msgid "The invoice PDF could not be generated."
 msgstr ""
 
 #: src/Pro/Invoices/XML/Document.php:108
 msgid "No XML document found."
 msgstr ""
 
-#: src/Pro/Recommendations/API.php:39
+#: src/Pro/Recommendations/API.php:67
 msgid "No products to ingest."
 msgstr ""
 
-#: src/Pro/Recommendations/API.php:76
+#: src/Pro/Recommendations/API.php:104
 msgid "Product IDs are required to get recommendations."
 msgstr ""
 
-#: src/Pro/Recommendations/API.php:114
+#: src/Pro/Recommendations/API.php:142
 msgid "You do not have permission to clear recommendations."
 msgstr ""
 
-#: src/Pro/Recommendations/API.php:181
+#: src/Pro/Recommendations/API.php:271
 msgid "Recommendations service is not available. Please check your license."
 msgstr ""
 
-#: src/Pro/Recommendations/API.php:216
+#: src/Pro/Recommendations/API.php:306
 msgid "An error occurred while making the request."
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:121
+#. translators: %s: the date the store was disconnected
+#: src/Pro/Recommendations/Manager.php:125
+#, php-format
+msgid "This store was disconnected from the recommendations service on %s. Turning recommendations on reconnects it."
+msgstr ""
+
+#: src/Pro/Recommendations/Manager.php:133
+msgid "An extension or custom code has enabled syncing for your products. Enabling this setting also shows recommendations in the Cart Preview."
+msgstr ""
+
+#: src/Pro/Recommendations/Manager.php:139
 msgid "AI powered recommendations analyze your product catalog to suggest complementary items to customers. Once enabled, your products will sync automatically."
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:127
+#: src/Pro/Recommendations/Manager.php:145
 msgid "Once you've enabled recommendations, it will take just a few minutes to sync your products."
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:129
+#: src/Pro/Recommendations/Manager.php:147
 msgid "AI powered recommendations are active. Product data syncs automatically when you make changes, and recommendations refresh weekly."
 msgstr ""
 
 #. translators: 1: date, 2: time
-#: src/Pro/Recommendations/Manager.php:136
+#: src/Pro/Recommendations/Manager.php:154
 #, php-format
 msgid "Next refresh: %1$s at %2$s."
 msgstr ""
 
 #. translators: 1: refresh now link, 2: closing anchor tag
-#: src/Pro/Recommendations/Manager.php:144
+#: src/Pro/Recommendations/Manager.php:162
 #, php-format
 msgid "%1$sRefresh now%2$s."
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:172
+#: src/Pro/Recommendations/Manager.php:190
 msgid "Disconnect Remote Recommendations"
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:174
+#: src/Pro/Recommendations/Manager.php:192
 msgid "Remove all product data from the recommendations service."
 msgstr ""
 
-#: src/Pro/Recommendations/Manager.php:176
+#: src/Pro/Recommendations/Manager.php:194
 msgid "If you want to stop using recommendations, you can delete all product data from the service. This will not delete your products from your store. Do not choose this if you are just temporarily disabling recommendations."
 msgstr ""
 
@@ -30125,20 +30417,20 @@ msgstr ""
 msgid "You might also like:"
 msgstr ""
 
-#: src/Pro/Recommendations/Sync.php:150
+#: src/Pro/Recommendations/Sync.php:170
 msgid "Recommendations sync already scheduled."
 msgstr ""
 
-#: src/Pro/Recommendations/Sync.php:163
+#: src/Pro/Recommendations/Sync.php:183
 msgid "Recommendations sync scheduled."
 msgstr ""
 
-#: src/Pro/Recommendations/Sync.php:261
+#: src/Pro/Recommendations/Sync.php:281
 msgid "Failed to remove product data from the remote service."
 msgstr ""
 
 #. translators: %d: number of products deleted
-#: src/Pro/Recommendations/Sync.php:290
+#: src/Pro/Recommendations/Sync.php:317
 #, php-format
 msgid "Product data removed from the recommendations service for %d products."
 msgstr ""
@@ -30621,19 +30913,19 @@ msgstr ""
 msgid "Global Rate"
 msgstr ""
 
-#: src/Reports/Dates/Range.php:51
+#: src/Reports/Dates/Range.php:50
 msgid "Last 30 Days"
 msgstr ""
 
-#: src/Reports/Dates/Range.php:52
+#: src/Reports/Dates/Range.php:51
 msgid "Month to Date"
 msgstr ""
 
-#: src/Reports/Dates/Range.php:54
+#: src/Reports/Dates/Range.php:53
 msgid "Quarter to Date"
 msgstr ""
 
-#: src/Reports/Dates/Range.php:56
+#: src/Reports/Dates/Range.php:55
 msgid "Year to Date"
 msgstr ""
 
@@ -30945,39 +31237,39 @@ msgstr ""
 msgid "All Templates"
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:87
+#: src/REST/Controllers/Fastlane.php:88
 msgid "Payment token is required."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:106
-#: src/REST/Controllers/UnbrandedCard.php:96
+#: src/REST/Controllers/Fastlane.php:107
+#: src/REST/Controllers/UnbrandedCard.php:98
 msgid "A valid email address is required."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:117
-#: src/REST/Controllers/UnbrandedCard.php:103
+#: src/REST/Controllers/Fastlane.php:118
+#: src/REST/Controllers/UnbrandedCard.php:105
 msgid "First name is required."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:126
-#: src/REST/Controllers/UnbrandedCard.php:107
+#: src/REST/Controllers/Fastlane.php:127
+#: src/REST/Controllers/UnbrandedCard.php:109
 msgid "Payment gateway is not available. Please try again."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:349
-#: src/REST/Controllers/UnbrandedCard.php:434
+#: src/REST/Controllers/Fastlane.php:353
+#: src/REST/Controllers/UnbrandedCard.php:458
 msgid "Your payment was declined. Please try a different payment method."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:385
-#: src/REST/Controllers/Fastlane.php:416
-#: src/REST/Controllers/UnbrandedCard.php:450
-#: src/REST/Controllers/UnbrandedCard.php:464
+#: src/REST/Controllers/Fastlane.php:389
+#: src/REST/Controllers/Fastlane.php:420
+#: src/REST/Controllers/UnbrandedCard.php:474
+#: src/REST/Controllers/UnbrandedCard.php:488
 msgid "Your payment is being reviewed by PayPal. You will receive an email once it has been processed."
 msgstr ""
 
-#: src/REST/Controllers/Fastlane.php:397
-#: src/REST/Controllers/UnbrandedCard.php:457
+#: src/REST/Controllers/Fastlane.php:401
+#: src/REST/Controllers/UnbrandedCard.php:481
 msgid "An unexpected error occurred while processing your payment. Please try again or use a different payment method."
 msgstr ""
 
@@ -31010,19 +31302,19 @@ msgstr ""
 msgid "Failed to dismiss notification."
 msgstr ""
 
-#: src/REST/Controllers/UnbrandedCard.php:252
+#: src/REST/Controllers/UnbrandedCard.php:258
 msgid "Missing order reference."
 msgstr ""
 
-#: src/REST/Controllers/UnbrandedCard.php:263
+#: src/REST/Controllers/UnbrandedCard.php:269
 msgid "Order reference mismatch."
 msgstr ""
 
-#: src/REST/Controllers/UnbrandedCard.php:304
+#: src/REST/Controllers/UnbrandedCard.php:311
 msgid "An error occurred while verifying your payment. Please try again."
 msgstr ""
 
-#: src/REST/Controllers/UnbrandedCard.php:320
+#: src/REST/Controllers/UnbrandedCard.php:327
 msgid "We could not verify your card with your bank. Please try a different card or payment method."
 msgstr ""
 
@@ -31090,6 +31382,10 @@ msgstr ""
 
 #: src/REST/Routes/Notifications.php:151
 msgid "ID of the notification."
+msgstr ""
+
+#: src/REST/Routes/Traits/PayPal/PaymentMethod.php:40
+msgid "This payment method is no longer available. Please choose another payment method."
 msgstr ""
 
 #: src/REST/Security.php:53

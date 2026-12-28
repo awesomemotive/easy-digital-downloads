@@ -13,6 +13,7 @@ namespace EDD\Database\Schemas;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Database\Column;
 use EDD\Database\Schema;
 
 /**
@@ -69,6 +70,7 @@ class Customers extends Schema {
 			'length'     => '255',
 			'searchable' => true,
 			'sortable'   => true,
+			'validate'   => array( Column::class, 'validate_text' ),
 		),
 
 		// status

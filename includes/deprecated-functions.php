@@ -2551,3 +2551,15 @@ function edd_email_tag_billing_address( $payment_id ) {
 
 	return ( new EDD\Emails\Tags\Definitions\BillingAddress() )->render( $payment_id );
 }
+
+/**
+ * Blocks access to download attachments.
+ *
+ * @since 1.2.2
+ * @deprecated 3.7.4 Replaced with EDD\API\WP\Attachments::block_attachment_page().
+ */
+function edd_block_attachments() {
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', 'EDD\API\WP\Attachments::block_attachment_page' );
+
+	( new EDD\API\WP\Attachments() )->block_attachment_page();
+}

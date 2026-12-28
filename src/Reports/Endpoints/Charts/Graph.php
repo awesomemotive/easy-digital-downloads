@@ -106,6 +106,7 @@ abstract class Graph extends Endpoint {
 	 * Registers this chart with the reports system.
 	 *
 	 * @since 3.5.1
+	 * @since 3.7.4 Registers the charted period, so the chart axis matches the data.
 	 */
 	protected function register(): void {
 		$this->reports->register_endpoint(
@@ -119,6 +120,8 @@ abstract class Graph extends Endpoint {
 						'options'       => array(
 							'datasets'       => $this->get_datasets(),
 							'formattingType' => 'earnings' !== $this->key ? 'integer' : 'format',
+							'day_by_day'     => $this->day_by_day,
+							'hour_by_hour'   => $this->hour_by_hour,
 						),
 					),
 				),

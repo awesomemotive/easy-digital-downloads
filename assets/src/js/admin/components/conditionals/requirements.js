@@ -47,12 +47,14 @@ export function updateSelectRequirements( requires, value ) {
 	// Find all elements that depend on this requirement
 	const dependentElements = document.querySelectorAll( '[class*="edd-requires__' + requires + '-"]' );
 
+	const valuePrefix = `edd-requires__${ requires }-`;
 	dependentElements.forEach( function ( element ) {
-		// Extract the expected value from the class name
-		const classMatch = element.className.match( new RegExp( 'edd-requires__' + requires + '-([\\w-]+)' ) );
-		if ( classMatch ) {
-			const expectedValue = classMatch[1];
-			const shouldShow = value === expectedValue;
+		// An element can carry one value class per select value it shows for.
+		const expectedValues = Array.from( element.classList )
+			.filter( ( className ) => className.startsWith( valuePrefix ) )
+			.map( ( className ) => className.slice( valuePrefix.length ) );
+		if ( expectedValues.length ) {
+			const shouldShow = expectedValues.includes( value );
 
 			element.classList.remove( 'edd-hidden--required' );
 			element.classList.toggle( 'edd-hidden', ! shouldShow );

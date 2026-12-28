@@ -11,6 +11,11 @@
 	max-height: calc(100vh - 60px);
 	overflow: hidden;
 
+	// Some themes set `dialog { display: block; }` in wp-admin.
+	&:not([open]) {
+		display: none;
+	}
+
 	&::backdrop {
 		background: rgba(0, 0, 0, 0.7);
 	}

@@ -72,15 +72,15 @@ class TimelineTooltip extends EDD_UnitTestCase {
 	public function test_title_generation_kses_not_allowed() {
 		$tooltip = new \EDD\HTML\TimelineTooltip(
 			array(
-				'title' => '<script>alert("Test Title");</script>',
+				'title' => '<strong>Test Title</strong><script>alert("Test Title");</script>',
 				'items' => $this->generate_test_item_array( 1 ),
 			)
 		);
 
 		$tooltip_content = $tooltip->get();
 
-		$this->assertStringNotContainsString( '<script>alert("Test Title");</script>', $tooltip_content );
-		$this->assertStringContainsString( 'Test Title', $tooltip_content );
+		$this->assertStringContainsString( '<strong>Test Title</strong>', $tooltip_content );
+		$this->assertStringNotContainsString( '<script', $tooltip_content );
 	}
 
 	public function test_items_less_than_max_items_timestamp() {

@@ -23,6 +23,7 @@ class Styles {
 	 * Register the EDD stylesheet.
 	 *
 	 * @since 3.3.0
+	 * @since 3.7.4 Depends on the shared components stylesheet.
 	 * @return void
 	 */
 	public static function register() {
@@ -35,7 +36,7 @@ class Styles {
 			return;
 		}
 
-		wp_register_style( 'edd-styles', $url, array(), edd_admin_get_script_version(), 'all' );
+		wp_register_style( 'edd-styles', $url, self::get_dependencies(), edd_admin_get_script_version(), 'all' );
 	}
 
 	/**
@@ -195,5 +196,19 @@ class Styles {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Gets the stylesheet's dependencies.
+	 *
+	 * A theme's own edd.css depends on the components too, so it loads after them and wins where it
+	 * styles the same thing. WordPress drops a stylesheet whose dependency is missing, so the handle
+	 * must be registered.
+	 *
+	 * @since 3.7.4
+	 * @return string[]
+	 */
+	private static function get_dependencies(): array {
+		return wp_style_is( 'edd-components', 'registered' ) ? array( 'edd-components' ) : array();
 	}
 }

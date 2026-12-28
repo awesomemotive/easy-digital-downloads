@@ -2,6 +2,7 @@
 namespace EDD\Tests\Cart\Preview;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
+use EDD\Tests\Helpers\ReadsPluginFiles;
 use EDD\Cart\Preview\Assets;
 
 /**
@@ -12,6 +13,8 @@ use EDD\Cart\Preview\Assets;
  * @group edd_cart_preview_assets
  */
 class PreviewAssets extends EDD_UnitTestCase {
+
+	use ReadsPluginFiles;
 
 	/**
 	 * Assets instance.
@@ -438,5 +441,15 @@ class PreviewAssets extends EDD_UnitTestCase {
 		$this->go_to( get_permalink( $post_id ) );
 
 		$this->assertFalse( $this->assets->should_load() );
+	}
+
+	/**
+	 * The footer buttons, including Continue Shopping, must use the Cart Preview font rather than the browser's default button font.
+	 */
+	public function test_footer_button_inherits_cart_preview_font() {
+		$build = $this->get_file_contents( 'assets/build/js/frontend/cart-preview.js' );
+
+		$this->assertSame( 1, preg_match( '/\.cart-preview__button\{([^}]*)\}/', $build, $compiled ), 'The Cart Preview bundle should contain the compiled footer button rule.' );
+		$this->assertStringContainsString( 'font-family:inherit', $compiled[1], 'The Cart Preview bundle should be rebuilt with the font declaration.' );
 	}
 }
