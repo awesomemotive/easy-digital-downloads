@@ -14,6 +14,11 @@ module.exports = function ( grunt ) {
 		'!vendor/**', // Exclude all vendor to start.
 		'vendor/autoload.php',
 		'vendor/composer/**',
+		'vendor/dompdf/**',
+		'!vendor/dompdf/dompdf/phpunit.xml',
+		'vendor/masterminds/**',
+		'!vendor/masterminds/html5/bin/**',
+		'vendor/sabberworm/**',
 		'vendor/symfony/deprecation-contracts/**',
 		'vendor/symfony/polyfill-php80/**',
 		'*.php',

@@ -1,0 +1,104 @@
+@use "mixins";
+
+/**
+ * Dialogs, for a native `<dialog>` opened with `showModal()`.
+ *
+ * `Canvas` and `CanvasText` follow the page's color scheme, so the surface
+ * goes dark with a dark theme.
+ */
+.edd-dialog {
+	box-sizing: border-box;
+	width: calc(100% - 2rem);
+	max-width: 590px;
+	max-height: calc(100vh - 2rem);
+	padding: 0;
+	overflow: auto;
+	background: Canvas;
+	color: CanvasText;
+	border: 0;
+	border-radius: var(--edd-radius-dialog);
+	box-shadow: 0 8px 36px rgba(29, 36, 40, 0.15);
+
+	&::backdrop {
+		background: rgba(0, 0, 0, 0.5);
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+// Room for a table.
+.edd-dialog--wide {
+	max-width: 840px;
+}
+
+.edd-dialog__inner {
+	position: relative;
+	padding: 1.5rem;
+	border-top: 3px solid mixins.$accent;
+}
+
+.edd-dialog--danger .edd-dialog__inner {
+	border-top-color: var(--edd-error);
+}
+
+.edd-dialog__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1rem;
+	padding-inline-end: 2rem;
+}
+
+.edd-dialog__title {
+	margin: 0;
+	font-size: 1.125em;
+	font-weight: 500;
+
+	// Focused only by script when the dialog opens; it is not in the tab order.
+	&:focus {
+		outline: none;
+	}
+}
+
+.edd-dialog__close {
+	position: absolute;
+	inset-block-start: 0.5rem;
+	inset-inline-end: 0.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+	background: none;
+	color: var(--edd-text-muted);
+	border: 0;
+	border-radius: var(--edd-button-border-radius, 4px);
+
+	&:hover {
+		color: inherit;
+	}
+
+	&:focus-visible {
+
+		@include mixins.focus-ring(0);
+	}
+}
+
+.edd-dialog__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 1rem;
+	margin: 1.5rem -1.5rem -1.5rem;
+	padding: 1rem 1.5rem;
+	border-top: 1px solid var(--edd-border-subtle);
+}

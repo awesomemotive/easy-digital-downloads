@@ -108,6 +108,11 @@ $edd_options = array(
 	'edd_onboarding_latest_step',
 	'edd_discount_claims_started',
 
+	'edd_recommendations_disconnected',
+	'edd_recommendations_ingested',
+	'edd_recommendations_ingest_step',
+	'edd_recommendations_sync_step',
+
 	// Widgets
 	'widget_edd_product_details',
 	'widget_edd_cart_widget',

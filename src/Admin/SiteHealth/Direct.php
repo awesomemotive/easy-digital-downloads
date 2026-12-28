@@ -28,6 +28,8 @@ class Direct extends Test {
 				'label' => __( 'Enabled Gateways', 'easy-digital-downloads' ),
 				'test'  => array( $this, 'get_test_gateways_enabled' ),
 			);
+
+			$tests['edd_ip_address_detection'] = ( new IPAddressDetection() )->get();
 		}
 
 		$tests['edd_cron_enabled'] = array(

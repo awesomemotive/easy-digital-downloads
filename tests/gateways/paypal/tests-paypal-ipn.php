@@ -824,6 +824,141 @@ class IPN extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * Test: A reversal IPN holds an order the store completed after a discount hold.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::maybe_handle_refunds
+	 */
+	public function test_reversal_holds_order_completed_after_discount_hold() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'complete' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request(
+			$this->get_refund_ipn_data(
+				array(
+					'payment_status' => 'reversed',
+					'reason_code'    => 'buyer_complaint',
+				)
+			)
+		);
+		$this->process_ipn();
+
+		$this->assertSame( 'on_hold', edd_get_order( $this->order->id )->status );
+		$this->assertSame( 'buyer_complaint', edd_get_order_hold_reason( $this->order->id ) );
+	}
+
+	/**
+	 * Test: A reversal IPN without a reason code no longer names the discount as the hold reason.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::maybe_handle_refunds
+	 */
+	public function test_reversal_without_reason_clears_discount_hold_reason() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'complete' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request(
+			$this->get_refund_ipn_data(
+				array(
+					'payment_status' => 'reversed',
+					'reason_code'    => '',
+				)
+			)
+		);
+		$this->process_ipn();
+
+		$this->assertSame( 'on_hold', edd_get_order( $this->order->id )->status );
+		$this->assertEmpty( edd_get_order_hold_reason( $this->order->id ) );
+	}
+
+	/**
+	 * Test: A reversal IPN on an order held for a discount records the reversal reason.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::maybe_handle_refunds
+	 */
+	public function test_reversal_replaces_discount_hold_reason_on_held_order() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'on_hold' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request(
+			$this->get_refund_ipn_data(
+				array(
+					'payment_status' => 'reversed',
+					'reason_code'    => 'buyer_complaint',
+				)
+			)
+		);
+		$this->process_ipn();
+
+		$this->assertSame( 'buyer_complaint', edd_get_order_hold_reason( $this->order->id ) );
+	}
+
+	/**
+	 * Test: A dispute IPN on an order held for a discount records the dispute.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::log_dispute
+	 */
+	public function test_dispute_replaces_discount_hold_reason_on_held_order() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'on_hold' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request( $this->get_dispute_ipn_data() );
+		$this->process_ipn();
+
+		$this->assertSame( 'non_receipt', edd_get_order_hold_reason( $this->order->id ) );
+	}
+
+	/**
+	 * Test: A dispute IPN on an order held for a discount leaves the order on hold.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::log_dispute
+	 */
+	public function test_dispute_keeps_discount_held_order_on_hold() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'on_hold' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request( $this->get_dispute_ipn_data() );
+		$this->process_ipn();
+
+		$this->assertSame( 'on_hold', edd_get_order( $this->order->id )->status );
+	}
+
+	/**
+	 * Test: A dispute IPN on an order held for a discount stores the case ID as the dispute ID.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::log_dispute
+	 */
+	public function test_dispute_stores_case_id_on_discount_held_order() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'on_hold' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', \EDD\Discounts\CompletionHold::HOLD_REASON );
+
+		$this->simulate_ipn_request( $this->get_dispute_ipn_data() );
+		$this->process_ipn();
+
+		$this->assertSame( 'PP-R-123456', edd_get_order_dispute_id( $this->order->id ) );
+	}
+
+	/**
+	 * Test: A dispute IPN on an order already on hold for a dispute leaves its reason alone.
+	 *
+	 * @covers \EDD\Gateways\PayPal\IPN::log_dispute
+	 */
+	public function test_dispute_keeps_existing_dispute_reason_on_held_order() {
+		add_filter( 'pre_http_request', array( $this, 'mock_paypal_verified' ), 10, 3 );
+		edd_update_order_status( $this->order->id, 'on_hold' );
+		edd_update_order_meta( $this->order->id, 'hold_reason', 'unauthorized_claim' );
+
+		$this->simulate_ipn_request( $this->get_dispute_ipn_data() );
+		$this->process_ipn();
+
+		$this->assertSame( 'unauthorized_claim', edd_get_order_hold_reason( $this->order->id ) );
+	}
+
+	/**
 	 * Test: A reversal IPN on a refunded order leaves it refunded, since the money is already back with the customer.
 	 *
 	 * @covers \EDD\Gateways\PayPal\IPN::maybe_handle_refunds

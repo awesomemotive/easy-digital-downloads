@@ -75,6 +75,20 @@ class Cookies extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * Deleting a cookie removes it from the request even when the header can no longer be sent.
+	 *
+	 * @since 3.7.4
+	 */
+	public function test_deleting_cookie_removes_it_from_request_after_headers_are_sent() {
+		$_COOKIE['test_cookie'] = 'test_value';
+		$this->assertTrue( headers_sent() );
+
+		Utility::set( 'test_cookie' );
+
+		$this->assertFalse( Utility::get( 'test_cookie' ) );
+	}
+
+	/**
 	 * Test that edd_cookie_options filter is applied with default values.
 	 *
 	 * @since 3.6.5

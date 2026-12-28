@@ -34,10 +34,8 @@
  }
 
  .edd-card-selector-radio .edd-stripe-card-radio-item.selected {
-	 border: 1px solid #f0f0f0;
-	 background-color: #fcfcfc;
-	 -webkit-border-radius: 3px;
-	 -moz-border-radius: 3px;
+	 border: 1px solid var(--edd-border-subtle, #f0f0f0);
+	 background-color: var(--edd-surface-subtle, #fcfcfc);
 	 border-radius: 3px;
  }
 
@@ -51,7 +49,7 @@
  }
 
  .edd-card-selector-radio span.card-expired {
-	 color: #ff3333;
+	 color: var(--edd-error, #d93636);
  }
 
  .edd-stripe-card-selector + .edd-stripe-new-card {
@@ -66,12 +64,10 @@
 	 list-style: none;
 	 width: 100%;
 	 display: inline-grid;
-	 border: 1px solid #f0f0f0;
+	 border: 1px solid var(--edd-border-subtle, #f0f0f0);
 	 padding: 5px 10px;
 	 min-height: 100px;
 	 margin-bottom: 10px;
-	 -webkit-border-radius: 3px;
-	 -moz-border-radius: 3px;
 	 border-radius: 3px;
 	 margin-left: 0px;
  }
@@ -81,7 +77,7 @@
  }
 
  .edd-stripe-card-item .card-meta > span {
-	 color: #999;
+	 color: var(--edd-text-muted, #666);
 	 display: block;
  }
 
@@ -90,7 +86,7 @@
  }
 
  .edd-stripe-card-item .card-actions a.delete {
-	 color: #ff3333;
+	 color: var(--edd-error, #d93636);
  }
 
  .card-actions .edd-loading-ajax {
@@ -111,8 +107,9 @@
  }
 
  .edd-stripe-card-item .card-update-form select {
-	 background: #fff;
-	 border: 1px solid #e4e4e4;
+	 background: var(--edd-input-bg, transparent);
+	 color: var(--edd-input-text, inherit);
+	 border: 1px solid var(--edd-input-border-color, #8c8c8c);
 	 height: 40px;
 	 margin-right: 3px;
  }
@@ -136,17 +133,7 @@
 	 font-size: 95%;
 	 margin: 0 0 5px;
  }
- .edd-stripe-add-new-card label:after {
-	 display: block;
-	 visibility: hidden;
-	 float: none;
-	 clear: both;
-	 height: 0;
-	 text-indent: -9999px;
-	 content: ".";
- }
  .edd-stripe-add-new-card span.edd-description {
-	 color: #666;
 	 font-size: 80%;
 	 display: block;
 	 margin: 0 0 5px;
@@ -154,11 +141,9 @@
  .edd-stripe-add-new-card input.edd-input,
  .edd-stripe-add-new-card textarea.edd-input {
 	 display: inline-block;
-	 width: 70%;
  }
  .edd-stripe-add-new-card select.edd-select {
 	 display: block;
-	 width: 60%;
  }
  .edd-stripe-add-new-card select.edd-select.edd-select-small {
 	 display: inline;
@@ -166,21 +151,14 @@
  }
  .edd-stripe-add-new-card input.edd-input.error,
  .edd-stripe-add-new-card textarea.edd-input.error {
-	 border-color: #c4554e;
+	 border-color: var(--edd-error, #d93636);
  }
  .edd-stripe-add-new-card > p {
 	 margin: 0 0 21px;
  }
  .edd-stripe-add-new-card span.edd-required-indicator {
-	 color: #b94a48;
+	 color: var(--edd-error, #d93636);
 	 display: inline;
- }
- .edd-stripe-add-new-card textarea,
- .edd-stripe-add-new-card input[type="text"],
- .edd-stripe-add-new-card input[type="email"],
- .edd-stripe-add-new-card input[type="password"],
- .edd-stripe-add-new-card input[type="tel"] {
-	 padding: 4px 6px;
  }
  .edd-stripe-add-new-card input[type="radio"] {
 	 border: none;
@@ -203,12 +181,10 @@
 	 max-height: 32px;
 	 width: auto;
 	 margin: 0 3px 0 0;
-	 float: left;
+	 display: inline-block;
 	 background: none;
 	 padding: 0;
 	 border: none;
-	 -webkit-box-shadow: none;
-	 -moz-box-shadow: none;
 	 box-shadow: none;
  }
  .edd-stripe-add-new-card #edd-payment-mode-wrap label {
@@ -222,7 +198,7 @@
 	 margin-bottom: 5px;
  }
  .edd-stripe-add-new-card fieldset {
-	 border: 1px solid #eee;
+	 border: 1px solid var(--edd-border-subtle, #eee);
 	 padding: 1.387em;
 	 margin: 0 0 21px;
  }
@@ -242,14 +218,14 @@
  .edd-stripe-add-new-card #edd_show_discount,
  .edd-stripe-add-new-card .edd-cart-adjustment,
  .edd-stripe-add-new-card #edd_final_total_wrap {
-	 background: #fafafa;
-	 color: #666;
+	 background: var(--edd-surface-subtle, #fafafa);
+	 color: var(--edd-text-muted, #666);
 	 padding: 0.5em 1.387em;
  }
  .edd-stripe-add-new-card #edd-discount-code-wrap,
  .edd-stripe-add-new-card #edd_final_total_wrap,
  .edd-stripe-add-new-card #edd_show_discount {
-	 border: 1px solid #eee;
+	 border: 1px solid var(--edd-border-subtle, #eee);
  }
  .edd-stripe-add-new-card .edd-cart-adjustment {
 	 padding: 1.387em;
@@ -288,8 +264,8 @@
 	 margin: 0;
  }
  .edd-stripe-add-new-card fieldset#edd_cc_fields {
-	 border: 1px solid #f0f0f0;
-	 background: #f9f9f9;
+	 border: 1px solid var(--edd-border-subtle, #f0f0f0);
+	 background: var(--edd-surface-subtle, #f9f9f9);
 	 position: relative;
  }
  .edd-stripe-add-new-card fieldset#edd_cc_fields legend {
@@ -315,12 +291,13 @@
  .edd-stripe-card-cvc-element.StripeElement {
 	 box-sizing: border-box;
 	 padding: 10px 12px;
-	 border: 1px solid #ccc;
-	 background-color: white;
+	 border: var(--edd-input-border-width, 1px) var(--edd-input-border-style, solid) var(--edd-input-border-color, #8c8c8c);
+	 border-radius: var(--edd-input-border-radius, 4px);
+	 background: var(--edd-input-bg, transparent);
  }
 
  .edd-stripe-card-element.StripeElement--invalid {
-	 border-color: #c4554e !important;
+	 border-color: var(--edd-error, #d93636) !important;
  }
 
  #edd-card-wrap {
@@ -366,12 +343,6 @@
 	 }
 
 	 #edd_checkout_form_wrap {
-
-		 input.edd-input,
-		 textarea.edd-input {
-			 width: 100%;
-		 }
-
 		 #edd_purchase_submit {
 			 margin-top: 1.5rem;
 			 margin-bottom: 0;

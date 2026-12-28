@@ -388,6 +388,7 @@ function edd_order_details_email( $order ) {
 					);
 					?>
 					href="<?php echo esc_url( $url ); ?>"
+					data-dialog-id="edd-resend-receipt-dialog"
 				<?php else : ?>
 					disabled
 				<?php endif; ?>
@@ -397,6 +398,27 @@ function edd_order_details_email( $order ) {
 				<?php esc_html_e( 'Resend Receipt', 'easy-digital-downloads' ); ?>
 			</a>
 		</p>
+
+		<?php if ( $order_receipt && $order_receipt->status ) : ?>
+		<dialog id="edd-resend-receipt-dialog" class="edd-modal" aria-labelledby="edd-resend-receipt-dialog__title">
+			<div class="edd-modal__header">
+				<h2 id="edd-resend-receipt-dialog__title"><?php esc_html_e( 'Resend Purchase Receipt', 'easy-digital-downloads' ); ?></h2>
+				<button type="button" class="edd-modal__close" aria-label="<?php esc_attr_e( 'Close', 'easy-digital-downloads' ); ?>">
+					<span class="dashicons dashicons-no-alt"></span>
+					<span class="screen-reader-text"><?php esc_html_e( 'Close', 'easy-digital-downloads' ); ?></span>
+				</button>
+			</div>
+			<div class="edd-modal__content">
+				<p>
+					<?php esc_html_e( 'Are you sure you want to resend the purchase receipt?', 'easy-digital-downloads' ); ?>
+					<?php esc_html_e( 'If download URLs were included in the original receipt, new ones will be included.', 'easy-digital-downloads' ); ?>
+				</p>
+			</div>
+			<div class="edd-modal__footer">
+				<a id="edd-resend-receipt-confirm" href="<?php echo esc_url( $url ); ?>" class="button button-primary"><?php esc_html_e( 'Send Receipt', 'easy-digital-downloads' ); ?></a>
+			</div>
+		</dialog>
+		<?php endif; ?>
 
 		<?php do_action( 'edd_view_order_details_resend_receipt_after', $order->id ); ?>
 	</div>
@@ -1173,17 +1195,11 @@ function edd_order_details_attributes( $order ) {
 
 					<?php
 					if ( ! edd_is_add_order_page() ) :
-						$hold_reason = edd_get_order_hold_reason( $order->id );
+						$hold_reason = \EDD\Orders\HoldReason::get_label( $order->id );
 						if ( $hold_reason ) {
 							$label = 'on_hold' === $order->status ?
 								__( 'On Hold Due To:', 'easy-digital-downloads' ) :
 								__( 'Original Hold Reason:', 'easy-digital-downloads' );
-							if ( is_array( $hold_reason ) ) {
-								$hold_reason = array_map( 'edd_get_order_hold_reason_label', $hold_reason );
-								$hold_reason = implode( ', ', $hold_reason );
-							} else {
-								$hold_reason = edd_get_order_hold_reason_label( $hold_reason );
-							}
 							?>
 							<div style="margin-top: 8px;">
 								<strong><?php echo esc_html( $label ); ?></strong>

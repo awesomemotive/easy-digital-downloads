@@ -33,7 +33,8 @@ trait Query {
 			return false;
 		}
 
-		$data['session_value'] = maybe_serialize( $data['session_value'] );
+		// Slash the serialized value so it is stored intact.
+		$data['session_value'] = wp_slash( maybe_serialize( $data['session_value'] ) );
 
 		if ( $exists ) {
 			return $this->update( $exists->session_id, $data );

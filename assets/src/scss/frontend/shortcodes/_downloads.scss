@@ -1,0 +1,31 @@
+@use "~@wordpress/base-styles/breakpoints" as wp-breakpoints;
+
+/* =Downloads Shortcode
+-------------------------------------------------------------- */
+.edd_downloads_list {
+	display: grid;
+	grid-column-gap: 20px;
+	grid-row-gap: 40px;
+}
+.edd_download_inner {
+	padding: 0;
+	margin: 0;
+}
+.edd_download_image {
+	max-width: 100%;
+}
+.edd_download .edd_price {
+	margin-bottom: 10px;
+}
+@media (min-width: wp-breakpoints.$break-medium) {
+	.edd_downloads_list:not(.edd_download_columns_1) {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (min-width: wp-breakpoints.$break-xlarge) {
+	.edd_downloads_list.edd_download_columns_2 { grid-template-columns: repeat(2, 1fr); }
+	.edd_downloads_list.edd_download_columns_3 { grid-template-columns: repeat(3, 1fr); }
+	.edd_downloads_list.edd_download_columns_4 { grid-template-columns: repeat(4, 1fr); }
+	.edd_downloads_list.edd_download_columns_5 { grid-template-columns: repeat(5, 1fr); }
+	.edd_downloads_list.edd_download_columns_6 { grid-template-columns: repeat(6, 1fr); }
+}

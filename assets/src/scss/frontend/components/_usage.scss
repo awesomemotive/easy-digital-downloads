@@ -1,0 +1,35 @@
+@use "mixins";
+
+/**
+ * Usage display, for any "used of allowed" figure.
+ *
+ * The text carries the figure; the meter is optional, decorative, and marked
+ * `aria-hidden="true"`. The caller sets the fill's width.
+ */
+.edd-usage {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.edd-usage__meter {
+	display: block;
+	width: 100%;
+	max-width: 16rem;
+	height: 0.4rem;
+	overflow: hidden;
+	background: var(--edd-border-subtle);
+	border-radius: 999px;
+}
+
+.edd-usage__fill {
+	display: block;
+	height: 100%;
+	background: mixins.$accent;
+	border-radius: inherit;
+}
+
+// Full is a normal state, not an error.
+.edd-usage__fill--full {
+	background: #f0b849;
+}

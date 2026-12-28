@@ -13,110 +13,51 @@ namespace EDD\Blocks\Recaptcha;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
-add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\register_script' );
 /**
  * Registers the CAPTCHA script.
  *
  * @since 2.0
+ * @deprecated 3.7.4 Use \EDD\Captcha\Handler::register() instead.
  * @return void
  */
 function register_script() {
-	$provider = \EDD\Captcha\Providers\Provider::get_active_provider();
-	if ( ! $provider ) {
-		return;
-	}
-
-	$site_key = $provider->get_key();
-	if ( ! $site_key ) {
-		return;
-	}
-
-	// 1. Register the provider's API script (e.g., Google, Cloudflare).
-	$provider_handle = $provider->get_script_handle();
-	wp_register_script(
-		$provider_handle,
-		esc_url_raw( $provider->get_script_url() ),
-		array(),
-		$provider->get_script_version(),
-		true
-	);
-
-	// 2. Register the provider's handler script (depends on API script).
-	$handler_handle = 'edd-captcha-' . $provider->get_id();
-	wp_register_script(
-		$handler_handle,
-		esc_url_raw( $provider->get_handler_script_url() ),
-		array( $provider_handle ),
-		edd_admin_get_script_version(),
-		true
-	);
-
-	// 3. Register the core CAPTCHA script (depends on handler).
-	wp_register_script(
-		'edd-captcha',
-		EDD_PLUGIN_URL . 'assets/js/captcha/captcha.js',
-		array( $handler_handle ),
-		EDD_VERSION,
-		true
-	);
-
-	// Localize the script with provider info.
-	wp_localize_script(
-		'edd-captcha',
-		'EDDreCAPTCHA',
-		get_localize_args( $provider )
-	);
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', \EDD\Captcha\Handler::class . '::register' );
+	( new \EDD\Captcha\Handler() )->register();
 }
 
 /**
  * Initialize reCAPTCHA scripts and fields.
  *
  * @since 2.0
+ * @deprecated 3.7.4 Use \EDD\Captcha\Handler::render() instead.
  * @return void
  */
 function initialize() {
-	if ( ! get_site_key() ) {
-		return;
-	}
-	enqueue();
-	do_inputs();
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', \EDD\Captcha\Handler::class . '::render' );
+	( new \EDD\Captcha\Handler() )->render();
 }
-add_action( 'edd_register_form_fields_after', __NAMESPACE__ . '\initialize' );
-add_action( 'edd_lost_password_fields_after', __NAMESPACE__ . '\initialize' );
-
-/**
- * Removes the reCAPTCHA initialization from the [edd_register] shortcode.
- * This hook is not used in the block.
- *
- * @since 3.2.4
- * @return void
- */
-add_action(
-	'edd_register_form_fields_top',
-	function () {
-		remove_action( 'edd_register_form_fields_after', __NAMESPACE__ . '\initialize' );
-	}
-);
 
 /**
  * Renders the hidden inputs needed for reCAPTCHA validation.
  *
  * @since 2.0
+ * @deprecated 3.7.4 Use \EDD\Captcha\Handler::render_input() instead.
  * @return void
  */
 function do_inputs() {
-	?>
-	<input style="position: fixed; bottom: 0px; left: -10000px; width: 1px; height: 1px; overflow: hidden;" type="text" name="edd-blocks-recaptcha" id="edd-blocks-recaptcha" required value=""/>
-	<?php
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', \EDD\Captcha\Handler::class . '::render_input' );
+	( new \EDD\Captcha\Handler() )->render_input();
 }
 
 /**
  * Enqueues the script.
  *
  * @since 2.0
+ * @deprecated 3.7.4 Use wp_enqueue_script( 'edd-captcha' ) instead.
  * @return void
  */
 function enqueue() {
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', "wp_enqueue_script( 'edd-captcha' )" );
 	wp_enqueue_script( 'edd-captcha' );
 }
 
@@ -161,38 +102,25 @@ function validate_recaptcha( $response ) {
  * Gets the array of localized parameters for the CAPTCHA.
  *
  * @since 2.0
+ * @deprecated 3.7.4 Use \EDD\Captcha\Handler::get_localize_args() instead.
  * @param \EDD\Captcha\Providers\Provider|null $provider The active provider.
  * @return array
  */
 function get_localize_args( $provider = null ) {
-	if ( ! $provider ) {
-		$provider = \EDD\Captcha\Providers\Provider::get_active_provider();
-	}
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', \EDD\Captcha\Handler::class . '::get_localize_args' );
 
-	$args = array(
-		'ajaxurl'         => edd_get_ajax_url(),
-		'sitekey'         => $provider ? $provider->get_key() : '',
-		'provider'        => $provider ? $provider->get_id() : '',
-		'context'         => edd_is_checkout() ? 'checkout' : 'form',
-		'action'          => 'edd_form_submit',
-		'error'           => __( 'Error', 'easy-digital-downloads' ),
-		'error_message'   => __( 'There was an error validating the form. Please contact support.', 'easy-digital-downloads' ),
-		'checkoutFailure' => __( 'Unable to verify purchase session. Please try again.', 'easy-digital-downloads' ),
-	);
-
-	return $args;
+	return ( new \EDD\Captcha\Handler() )->get_localize_args( $provider );
 }
 
 /**
  * Gets the CAPTCHA site key if a provider is configured.
  *
- * Backwards compatible function that returns the active provider's site key.
- *
  * @since 2.0
+ * @deprecated 3.7.4 Use \EDD\Captcha\Handler::get_site_key() instead.
  * @return false|string
  */
 function get_site_key() {
-	$provider = \EDD\Captcha\Providers\Provider::get_active_provider();
+	_edd_deprecated_function( __FUNCTION__, '3.7.4', \EDD\Captcha\Handler::class . '::get_site_key' );
 
-	return $provider ? $provider->get_key() : false;
+	return ( new \EDD\Captcha\Handler() )->get_site_key();
 }

@@ -1334,16 +1334,11 @@ function edd_get_cart_discounts_html( $discounts = false ) {
 
 	$html = _n( 'Discount', 'Discounts', count( $discounts ), 'easy-digital-downloads' ) . ':&nbsp;';
 
+	$discount_amounts = EDD\Discounts\ItemAmount::get_amounts_by_code( EDD()->cart->get_contents_details(), $discounts );
+
 	foreach ( $discounts as $discount ) {
 		$discount_id     = edd_get_discount_id_by_code( $discount );
-		$discount_amount = 0;
-		$items           = EDD()->cart->get_contents_details();
-
-		if ( is_array( $items ) && ! empty( $items ) ) {
-			foreach ( $items as $key => $item ) {
-				$discount_amount += edd_get_item_discount_amount( $item, $items, array( $discount ), $item['item_price'] );
-			}
-		}
+		$discount_amount = $discount_amounts[ edd_get_discount_code( $discount_id ) ] ?? 0;
 
 		$type = edd_get_discount_type( $discount_id );
 		$rate = edd_format_discount_rate( $type, edd_get_discount_amount( $discount_id ) );

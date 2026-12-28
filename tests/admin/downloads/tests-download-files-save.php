@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 use EDD\Admin\Downloads\Meta;
 use EDD\Downloads\Files;
 use EDD\Downloads\Process;
+use EDD\Tests\Helpers\CountsQueries;
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
 
 /**
@@ -23,6 +24,8 @@ use EDD\Tests\PHPUnit\EDD_UnitTestCase;
  * @since 3.7.1
  */
 class DownloadFilesSave extends EDD_UnitTestCase {
+
+	use CountsQueries;
 
 	/**
 	 * The absolute path of the file created for the no-attachment fixture.
@@ -746,6 +749,20 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 		$this->assertSame( $url, reset( $files )['file'] );
 	}
 
+	public function test_resolving_a_listed_url_that_names_no_attachment_runs_one_lookup() {
+		$upload_dir     = wp_upload_dir();
+		$loose_file_url = trailingslashit( $upload_dir['baseurl'] ) . 'edd/loose-lookup.zip';
+		$this->make_loose_file( trailingslashit( $upload_dir['basedir'] ) . 'edd/loose-lookup.zip' );
+
+		$this->assertSame( 1, $this->count_attachment_lookups( $loose_file_url ) );
+	}
+
+	public function test_resolving_a_listed_path_that_names_no_attachment_runs_one_lookup() {
+		$loose_path = $this->make_loose_file( trailingslashit( wp_upload_dir()['basedir'] ) . 'edd/loose-lookup.zip' );
+
+		$this->assertSame( 1, $this->count_attachment_lookups( $loose_path ) );
+	}
+
 	/**
 	 * A local file with no matching attachment is held to the broader capability.
 	 */
@@ -1161,31 +1178,34 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 	 * A vendor cannot reach another author's upload by spelling its path differently.
 	 *
 	 * @dataProvider variant_spellings
-	 * @param string $prefix The characters the submitted value leads with.
-	 * @param string $octet  A percent-encoded octet placed at the end of the value's first segment.
+	 * @param string $prefix             The characters the submitted value leads with.
+	 * @param bool   $encode_a_character Whether the last character of the value's first segment is percent-encoded.
+	 * @param bool   $stored_as_entered  Whether the meta sanitizer keeps the submitted spelling.
 	 */
-	public function test_a_vendor_cannot_add_a_variant_spelling_of_another_authors_upload( $prefix, $octet ) {
+	public function test_a_vendor_cannot_add_a_variant_spelling_of_another_authors_upload( $prefix, $encode_a_character, $stored_as_entered ) {
 		$owner         = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$attachment_id = $this->create_uploaded_attachment( $owner );
 		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
 		$relative      = $this->relative_to_wordpress_root( get_attached_file( $attachment_id ) );
-		$variant       = $prefix . substr_replace( $relative, $octet, strpos( $relative, '/' ), 0 );
+		$variant       = $prefix . ( $encode_a_character ? $this->encode_character_at( $relative, strpos( $relative, '/' ) - 1 ) : $relative );
+		$stored        = $stored_as_entered ? $variant : $relative;
 
 		$this->assertTrue( file_exists( ABSPATH . $relative ), "The other author's file is on disk." );
 		$this->assertSame( $owner, (int) get_post( $attachment_id )->post_author, 'The upload belongs to the other author.' );
 		$this->assertSame( $attachment_id, attachment_url_to_postid( wp_get_attachment_url( $attachment_id ) ), 'The file is indexed for its attachment.' );
-		$this->assertNotSame( $relative, $variant, 'The submitted spelling differs from the stored one.' );
+		$this->assertNotSame( $relative, $variant, "The submitted spelling differs from the other author's path." );
 
-		// What the meta sanitizer keeps is the path the other author's file is served from.
+		// What the meta sanitizer keeps is either the other author's path or a spelling the web server decodes to it.
 		$probe_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
 		update_post_meta( $probe_id, 'edd_download_files', wp_slash( array( array( 'file' => $variant ) ) ) );
 		$probe = get_post_meta( $probe_id, 'edd_download_files', true );
 
-		$this->assertSame( $relative, reset( $probe )['file'], "The submitted spelling is stored as the other author's path." );
+		$this->assertSame( $stored, reset( $probe )['file'], 'The meta sanitizer stores the expected spelling.' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
 
-		$this->assertFalse( Files::can_reference_file( $relative ), 'The stored path belongs to another author.' );
+		$this->assertFalse( Files::can_reference_file( $relative ), "The other author's path is refused." );
+		$this->assertFalse( Files::can_reference_file( $stored ), 'The spelling the meta sanitizer stores is refused, whether canonicalized or kept as entered.' );
 
 		// The metabox hands the filter the raw request, which is slashed.
 		$files = $this->save(
@@ -1194,6 +1214,37 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 					'index' => 0,
 					'name'  => 'Product',
 					'file'  => wp_slash( $variant ),
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming a refused file is removed.' );
+	}
+
+	/**
+	 * A vendor cannot reach another author's upload through a percent-encoded absolute path.
+	 */
+	public function test_a_vendor_cannot_add_an_encoded_absolute_path_to_another_authors_upload() {
+		$owner         = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$attachment_id = $this->create_uploaded_attachment( $owner );
+		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$relative      = $this->relative_to_wordpress_root( get_attached_file( $attachment_id ) );
+		$encoded_path  = trailingslashit( wp_normalize_path( ABSPATH ) ) . $this->encode_character_at( $relative, strpos( $relative, '/' ) - 1 );
+
+		$this->assertTrue( path_is_absolute( $encoded_path ), 'The fixture is an absolute path.' );
+		$this->assertSame( wp_normalize_path( get_attached_file( $attachment_id ) ), rawurldecode( $encoded_path ), "The encoded path decodes to the other author's file." );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( current_user_can( 'edit_others_products' ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => wp_slash( $encoded_path ),
 				),
 			),
 			$download_id
@@ -1235,6 +1286,196 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 
 		$this->assertNotEmpty( $files, 'The row is kept.' );
 		$this->assertSame( $relative, reset( $files )['file'], 'The row is stored with the spelling the sanitizer keeps.' );
+	}
+
+	/**
+	 * A vendor keeps a percent-encoded URL to their own upload, stored as entered.
+	 */
+	public function test_a_vendor_keeps_an_encoded_url_to_their_own_upload() {
+		$vendor        = self::factory()->user->create( array( 'role' => 'shop_vendor' ) );
+		$attachment_id = $this->create_uploaded_attachment( $vendor );
+		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$url           = wp_get_attachment_url( $attachment_id );
+		$encoded_url   = $this->encode_character_at( $url, -1 );
+
+		$this->assertSame( $url, rawurldecode( $encoded_url ), 'The encoded spelling decodes to the upload URL.' );
+		$this->assertSame( 0, attachment_url_to_postid( $encoded_url ), 'The encoded spelling is not indexed for the attachment.' );
+
+		wp_set_current_user( $vendor );
+
+		$this->assertFalse( current_user_can( 'edit_others_products' ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $encoded_url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertNotEmpty( $files, 'The row is kept.' );
+		$this->assertSame( $encoded_url, reset( $files )['file'] );
+	}
+
+	/**
+	 * A vendor cannot reference a file that exists only under its literal percent-encoded name.
+	 */
+	public function test_a_vendor_cannot_add_an_encoded_url_whose_literal_file_is_not_theirs() {
+		$vendor      = self::factory()->user->create( array( 'role' => 'shop_vendor' ) );
+		$upload_dir  = wp_upload_dir();
+		$own_file    = 'xA.zip';
+		$encoded_url = trailingslashit( $upload_dir['baseurl'] ) . 'x%41.zip';
+		$download_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
+
+		$this->create_attachment( $vendor, $own_file );
+		$this->make_loose_file( trailingslashit( $upload_dir['basedir'] ) . 'x%41.zip' );
+
+		wp_set_current_user( $vendor );
+
+		$this->assertFalse( current_user_can( 'edit_others_products' ) );
+		$this->assertSame( rawurldecode( $encoded_url ), trailingslashit( $upload_dir['baseurl'] ) . $own_file, 'The encoded spelling decodes to the vendor\'s own file.' );
+		$this->assertTrue( Files::can_reference_file( trailingslashit( $upload_dir['baseurl'] ) . $own_file ), 'The vendor owns the decoded file.' );
+		$this->assertTrue( file_exists( trailingslashit( $upload_dir['basedir'] ) . 'x%41.zip' ), 'The literal file is on disk.' );
+
+		$this->assertFalse( Files::can_reference_file( $encoded_url ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $encoded_url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming a refused file is removed.' );
+	}
+
+	/**
+	 * A trailing encoded space is judged as part of the file name.
+	 */
+	public function test_a_vendor_cannot_add_a_url_to_their_own_file_with_a_trailing_encoded_space() {
+		$vendor      = self::factory()->user->create( array( 'role' => 'shop_vendor' ) );
+		$upload_dir  = wp_upload_dir();
+		$url         = trailingslashit( $upload_dir['baseurl'] ) . 'xA.zip';
+		$download_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
+
+		$attachment_id = $this->create_attachment( $vendor, 'xA.zip' );
+
+		$this->assertSame( $attachment_id, attachment_url_to_postid( $url ), 'The vendor\'s file is indexed for its attachment.' );
+
+		wp_set_current_user( $vendor );
+
+		$this->assertFalse( current_user_can( 'edit_others_products' ) );
+		$this->assertTrue( Files::can_reference_file( $url ), 'The vendor owns the file without the trailing space.' );
+
+		$this->assertFalse( Files::can_reference_file( $url . '%20' ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $url . '%20',
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming a refused file is removed.' );
+	}
+
+	/**
+	 * A percent-encoded URL is stored as entered.
+	 */
+	public function test_an_encoded_url_is_stored_as_entered() {
+		$download_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$url         = 'https://files.example.com/Solution%20Manual%20for%20Turbulence.zip';
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertNotEmpty( $files, 'The row is kept.' );
+		$this->assertSame( $url, reset( $files )['file'] );
+	}
+
+	/**
+	 * A percent-encoded file value the product already carries survives a vendor's re-save.
+	 */
+	public function test_a_stored_encoded_url_survives_a_resave() {
+		$owner         = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$attachment_id = $this->create_uploaded_attachment( $owner );
+		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$url           = wp_get_attachment_url( $attachment_id );
+		$encoded_url   = $this->encode_character_at( $url, -1 );
+		$row           = array(
+			'index' => 0,
+			'name'  => 'Product',
+			'file'  => $encoded_url,
+		);
+
+		$this->assertSame( $url, rawurldecode( $encoded_url ), 'The encoded spelling decodes to the upload URL.' );
+
+		wp_set_current_user( 0 );
+		update_post_meta( $download_id, 'edd_download_files', array( $row ) );
+
+		$stored = get_post_meta( $download_id, 'edd_download_files', true );
+
+		$this->assertSame( $encoded_url, reset( $stored )['file'], 'The product carries the encoded spelling.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( Files::can_reference_file( $encoded_url ), 'A fresh reference to the upload is refused, so only the stored-reference check can keep it.' );
+
+		$files = $this->save( array( $row ), $download_id );
+
+		$this->assertNotEmpty( $files, 'The row is kept.' );
+		$this->assertSame( $encoded_url, reset( $files )['file'] );
+	}
+
+	/**
+	 * A file value whose percent-encoding decodes to a null byte names nothing to deliver.
+	 */
+	public function test_a_file_value_encoding_a_null_byte_removes_the_row() {
+		$download_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$url         = trailingslashit( wp_upload_dir()['baseurl'] ) . 'edd/pro%00duct.zip';
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming nothing to deliver is removed.' );
+	}
+
+	/**
+	 * The ownership check refuses a value that decodes to a null byte.
+	 */
+	public function test_can_reference_file_refuses_a_value_decoding_to_a_null_byte() {
+		$this->assertFalse( Files::can_reference_file( content_url( 'uploads/edd/a%00b.zip' ) ) );
 	}
 
 	/**
@@ -1287,7 +1528,7 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 	public function test_a_row_whose_file_sanitizes_to_nothing_is_removed() {
 		$download_id = self::factory()->post->create( array( 'post_type' => 'download' ) );
 
-		$this->assertSame( '', sanitize_text_field( '%20' ), 'The meta sanitizer keeps nothing of the submitted value.' );
+		$this->assertSame( '', Files::sanitize_reference( "\t" ), 'The meta sanitizer keeps nothing of the submitted value.' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 
@@ -1298,7 +1539,7 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 				array(
 					'index' => 0,
 					'name'  => 'Product',
-					'file'  => '%20',
+					'file'  => "\t",
 				),
 			),
 			$download_id
@@ -1308,17 +1549,217 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 	}
 
 	/**
-	 * Spellings which differ from a stored file value only in what the meta sanitizer removes.
+	 * A vendor cannot reach another author's upload by a URL the browser and web server read as its URL.
+	 *
+	 * @dataProvider served_spellings
+	 * @param callable $respell Turns the upload's URL into the spelling submitted.
+	 */
+	public function test_a_vendor_cannot_add_a_served_spelling_of_another_authors_upload( $respell ) {
+		$owner         = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$attachment_id = $this->create_uploaded_attachment( $owner );
+		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$url           = wp_get_attachment_url( $attachment_id );
+		$served_url    = $respell( $url );
+
+		$this->assertNotSame( $url, $served_url );
+		$this->assertSame( $url, Process::served_spelling( $served_url ), 'The submitted spelling is read as the upload.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( Files::can_reference_file( $served_url ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => wp_slash( $served_url ),
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming a refused file is removed.' );
+	}
+
+	/**
+	 * A vendor cannot reach a file with no attachment by a URL the browser and web server read as its URL.
+	 *
+	 * @dataProvider served_spellings
+	 * @param callable $respell Turns the file's URL into the spelling submitted.
+	 */
+	public function test_a_vendor_cannot_add_a_served_spelling_of_a_file_with_no_attachment( $respell ) {
+		$this->make_loose_file( trailingslashit( wp_upload_dir()['basedir'] ) . 'edd/loose-served.zip' );
+		$url        = trailingslashit( wp_upload_dir()['baseurl'] ) . 'edd/loose-served.zip';
+		$served_url = $respell( $url );
+
+		$this->assertSame( $url, Process::served_spelling( $served_url ), 'The submitted spelling is read as the file.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( Files::can_reference_file( $url ), 'The file is refused by its own URL.' );
+		$this->assertFalse( Files::can_reference_file( $served_url ) );
+	}
+
+	/**
+	 * A vendor cannot reach a file outside the uploads directory with no attachment by an uppercase host.
+	 */
+	public function test_a_vendor_cannot_add_a_file_outside_uploads_by_an_uppercase_host() {
+		$this->make_loose_file( trailingslashit( WP_CONTENT_DIR ) . 'edd-loose-served.zip' );
+		$url            = content_url( 'edd-loose-served.zip' );
+		$host           = wp_parse_url( $url, PHP_URL_HOST );
+		$uppercase_host = str_replace( '://' . $host . '/', '://' . strtoupper( $host ) . '/', $url );
+
+		$this->assertNotSame( $url, $uppercase_host );
+		$this->assertSame( $url, Process::served_spelling( $uppercase_host ), 'The submitted spelling is read as the file.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( Files::can_reference_file( $url ), 'The file is refused by its own URL.' );
+		$this->assertFalse( Files::can_reference_file( $uppercase_host ) );
+	}
+
+	/**
+	 * A vendor keeps their own upload listed by a URL the browser and web server read as its URL.
+	 */
+	public function test_a_vendor_keeps_a_served_spelling_of_their_own_upload() {
+		$vendor        = self::factory()->user->create( array( 'role' => 'shop_vendor' ) );
+		$attachment_id = $this->create_uploaded_attachment( $vendor );
+		$download_id   = self::factory()->post->create( array( 'post_type' => 'download' ) );
+		$host          = wp_parse_url( wp_get_attachment_url( $attachment_id ), PHP_URL_HOST );
+		$served_url    = str_replace( '://' . $host . '/', '://' . $host . '//', wp_get_attachment_url( $attachment_id ) );
+
+		wp_set_current_user( $vendor );
+
+		$this->assertTrue( Files::can_reference_file( $served_url ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $served_url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertSame( $served_url, reset( $files )['file'] );
+	}
+
+	/**
+	 * A vendor cannot reach another author's upload by the URL its GUID kept from before a move.
+	 */
+	public function test_a_vendor_cannot_add_another_authors_upload_by_its_previous_guid() {
+		$owner        = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$previous_url = $this->create_attachment_with_previous_domain_guid( $owner );
+		$download_id  = self::factory()->post->create( array( 'post_type' => 'download' ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_vendor' ) ) );
+
+		$this->assertFalse( Process::local_reference( $previous_url ), 'This server does not read the previous URL.' );
+		$this->assertFalse( Files::can_reference_file( $previous_url ) );
+
+		$files = $this->save(
+			array(
+				array(
+					'index' => 0,
+					'name'  => 'Product',
+					'file'  => $previous_url,
+				),
+			),
+			$download_id
+		);
+
+		$this->assertEmpty( $files, 'The row naming a refused file is removed.' );
+	}
+
+	public function test_checking_an_external_url_for_a_store_manager_runs_no_attachment_lookup() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+
+		$attachment_lookups = $this->count_queries_matching(
+			array( "meta_key = '_wp_attached_file'", 'WHERE guid =' ),
+			function () {
+				$this->assertTrue( Files::can_reference_file( 'https://cdn.example.com/files/product.zip' ) );
+			}
+		);
+
+		$this->assertSame( 0, $attachment_lookups );
+	}
+
+	/**
+	 * A vendor keeps their own upload listed by the URL its GUID kept from before a move.
+	 */
+	public function test_a_vendor_keeps_their_own_upload_by_its_previous_guid() {
+		$vendor       = self::factory()->user->create( array( 'role' => 'shop_vendor' ) );
+		$previous_url = $this->create_attachment_with_previous_domain_guid( $vendor );
+
+		wp_set_current_user( $vendor );
+
+		$this->assertTrue( Files::can_reference_file( $previous_url ) );
+	}
+
+	/**
+	 * Spellings of a stored file value which the meta sanitizer or the web server reduces to it.
 	 *
 	 * @return array
 	 */
 	public function variant_spellings() {
 		return array(
-			'leading_space'         => array( ' ', '' ),
-			'leading_tab'           => array( "\t", '' ),
-			'leading_encoded_space' => array( '%20', '' ),
-			'encoded_letter_inside' => array( '', '%41' ),
-			'leading_tag'           => array( '<b>', '' ),
+			'leading_space'         => array( ' ', false, false ),
+			'leading_tab'           => array( "\t", false, false ),
+			'leading_encoded_space' => array( '%20', false, true ),
+			'encoded_letter_inside' => array( '', true, true ),
+			'leading_tag'           => array( '<b>', false, false ),
+		);
+	}
+
+	/**
+	 * URLs a browser and web server read as the URL they are made from.
+	 *
+	 * @return array
+	 */
+	public function served_spellings() {
+		return array(
+			'default_port'          => array(
+				function ( $url ) {
+					$host = wp_parse_url( $url, PHP_URL_HOST );
+					$port = 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? '443' : '80';
+
+					return str_replace( '://' . $host . '/', '://' . $host . ':' . $port . '/', $url );
+				},
+			),
+			'uppercase_host'        => array(
+				function ( $url ) {
+					$host = wp_parse_url( $url, PHP_URL_HOST );
+
+					return str_replace( '://' . $host . '/', '://' . strtoupper( $host ) . '/', $url );
+				},
+			),
+			'trailing_dot_on_host'  => array(
+				function ( $url ) {
+					$host = wp_parse_url( $url, PHP_URL_HOST );
+
+					return str_replace( '://' . $host . '/', '://' . $host . './', $url );
+				},
+			),
+			'backslashes'           => array(
+				function ( $url ) {
+					$path = wp_parse_url( $url, PHP_URL_PATH );
+
+					return str_replace( $path, str_replace( '/', '\\', $path ), $url );
+				},
+			),
+			'uppercase_uploads_url' => array( fn( $url ) => str_replace( '/wp-content/uploads/', '/WP-CONTENT/UPLOADS/', $url ) ),
+			'doubled_slash'         => array(
+				function ( $url ) {
+					$host = wp_parse_url( $url, PHP_URL_HOST );
+
+					return str_replace( '://' . $host . '/', '://' . $host . '//', $url );
+				},
+			),
+			'dot_segment'           => array( fn( $url ) => str_replace( '/wp-content/', '/./wp-content/', $url ) ),
+			'encoded_dot_segment'   => array( fn( $url ) => str_replace( '/wp-content/', '/%2e/wp-content/', $url ) ),
 		);
 	}
 
@@ -1390,6 +1831,32 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * A value with the character at the given position percent-encoded.
+	 *
+	 * @param string $value    The path or URL.
+	 * @param int    $position The character's offset; negative counts from the end.
+	 * @return string
+	 */
+	private function encode_character_at( $value, $position ) {
+		return substr_replace( $value, '%' . strtoupper( bin2hex( $value[ $position ] ) ), $position, 1 );
+	}
+
+	/**
+	 * Resolves a file that names no attachment and counts the attachment lookups it ran.
+	 *
+	 * @param string $file The path or URL.
+	 * @return int
+	 */
+	private function count_attachment_lookups( $file ) {
+		return $this->count_queries_matching(
+			array( "meta_key = '_wp_attached_file'" ),
+			function () use ( $file ) {
+				$this->assertSame( 0, Files::resolve_listed_attachment_id( $file ) );
+			}
+		);
+	}
+
+	/**
 	 * Creates a file with no attachment behind it, removed when the test ends.
 	 *
 	 * @param string $path The absolute path to create.
@@ -1407,13 +1874,14 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 	/**
 	 * Creates an attachment owned by the given user.
 	 *
-	 * @param int $author The owner.
+	 * @param int    $author The owner.
+	 * @param string $file   The file name, relative to the uploads directory.
 	 * @return int
 	 */
-	private function create_attachment( $author ) {
+	private function create_attachment( $author, $file = 'download-files-save-product.zip' ) {
 		return self::factory()->attachment->create_object(
 			array(
-				'file'           => 'download-files-save-product.zip',
+				'file'           => $file,
 				'post_parent'    => 0,
 				'post_author'    => $author,
 				'post_status'    => 'inherit',
@@ -1468,5 +1936,27 @@ class DownloadFilesSave extends EDD_UnitTestCase {
 		wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		return wp_get_attachment_image_url( $attachment_id, 'thumbnail' );
+	}
+
+	/**
+	 * Creates an attachment owned by the given user whose GUID kept a store's previous domain.
+	 *
+	 * @param int $author The owner.
+	 * @return string The previous URL.
+	 */
+	private function create_attachment_with_previous_domain_guid( $author ) {
+		$previous_url = 'http://old-store.test/wp-content/uploads/2026/12/previous-domain.jpg';
+
+		self::factory()->attachment->create_object(
+			'2026/12/previous-domain.jpg',
+			0,
+			array(
+				'post_author'    => $author,
+				'post_mime_type' => 'image/jpeg',
+				'guid'           => $previous_url,
+			)
+		);
+
+		return $previous_url;
 	}
 }

@@ -7,10 +7,15 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Symfony\\Polyfill\\Php80\\' => array($vendorDir . '/symfony/polyfill-php80'),
+    'Svg\\' => array($vendorDir . '/dompdf/php-svg-lib/src/Svg'),
+    'Sabberworm\\CSS\\' => array($vendorDir . '/sabberworm/php-css-parser/src'),
+    'Masterminds\\' => array($vendorDir . '/masterminds/html5/src'),
+    'FontLib\\' => array($vendorDir . '/dompdf/php-font-lib/src/FontLib'),
     'EDD\\Vendor\\Symfony\\Polyfill\\Mbstring\\' => array($baseDir . '/libraries/Symfony/Polyfill/Mbstring'),
     'EDD\\Vendor\\Stripe\\' => array($baseDir . '/libraries/Stripe/lib'),
     'EDD\\Vendor\\Square\\' => array($baseDir . '/libraries/Square'),
     'EDD\\Vendor\\Carbon\\' => array($baseDir . '/libraries/Carbon/src/Carbon'),
     'EDD\\Vendor\\' => array($baseDir . '/libraries'),
     'EDD\\' => array($baseDir . '/src'),
+    'Dompdf\\' => array($vendorDir . '/dompdf/dompdf/src'),
 );

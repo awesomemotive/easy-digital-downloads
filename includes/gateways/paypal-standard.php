@@ -169,7 +169,7 @@ add_filter( 'edd_settings_gateways', 'edd_register_paypal_gateway_settings', 1, 
  * @return void
  */
 function edd_process_paypal_purchase( $purchase_data ) {
-	if ( ! wp_verify_nonce( $purchase_data['gateway_nonce'], 'edd-gateway' ) ) {
+	if ( ! \EDD\Gateways\Nonce::verify( $purchase_data ) ) {
 		wp_die( __( 'Nonce verification has failed', 'easy-digital-downloads' ), __( 'Error', 'easy-digital-downloads' ), array( 'response' => 403 ) );
 	}
 
@@ -601,7 +601,7 @@ function edd_process_paypal_web_accept_and_cart( $data, $payment_id ) {
 	if ( ! $purchase_key && ! empty( $data['item_number'] ) ) {
 		$purchase_key = $data['item_number'];
 	}
-	$paypal_amount  = $data['mc_gross'];
+	$paypal_amount  = (float) $data['mc_gross'];
 	$payment_status = strtolower( $data['payment_status'] );
 	$currency_code  = strtolower( $data['mc_currency'] );
 	$business_email = isset( $data['business'] ) && is_email( $data['business'] ) ? trim( $data['business'] ) : trim( $data['receiver_email'] );
@@ -702,10 +702,7 @@ function edd_process_paypal_web_accept_and_cart( $data, $payment_id ) {
 			return; // Only complete payments once.
 		}
 
-		// Retrieve the total purchase amount (before PayPal).
-		$payment_amount = edd_get_payment_amount( $payment_id );
-
-		if ( number_format( (float) $paypal_amount, 2 ) < number_format( (float) $payment_amount, 2 ) ) {
+		if ( ! \EDD\Gateways\Amount::covers_order_total( edd_get_order( $payment_id ), $paypal_amount ) ) {
 			// The prices don't match.
 			edd_record_gateway_error(
 				__( 'IPN Error', 'easy-digital-downloads' ),
@@ -713,14 +710,14 @@ function edd_process_paypal_web_accept_and_cart( $data, $payment_id ) {
 				sprintf( __( 'Invalid payment amount in IPN response. IPN data: %s', 'easy-digital-downloads' ), json_encode( $data ) ),
 				$payment_id
 			);
-			edd_debug_log( 'Invalid payment amount in IPN response. IPN data: ' . var_export( $data ) );
+			edd_debug_log( 'Invalid payment amount in IPN response. IPN data: ' . var_export( $data, true ) );
 			edd_update_payment_status( $payment_id, 'failed' );
 			edd_insert_payment_note( $payment_id, __( 'Payment failed due to invalid amount in PayPal IPN.', 'easy-digital-downloads' ) );
 			return;
 		}
 		if ( $purchase_key != edd_get_payment_key( $payment_id ) ) {
 			// Purchase keys don't match.
-			edd_debug_log( 'Invalid purchase key in IPN response. IPN data: ' . var_export( $data ) );
+			edd_debug_log( 'Invalid purchase key in IPN response. IPN data: ' . var_export( $data, true ) );
 			edd_record_gateway_error(
 				__( 'IPN Error', 'easy-digital-downloads' ),
 				/* translators: %s: IPN Verification response */
@@ -735,7 +732,7 @@ function edd_process_paypal_web_accept_and_cart( $data, $payment_id ) {
 		if ( 'completed' == $payment_status || edd_is_test_mode() ) {
 			/* translators: %s: PayPal Transaction ID */
 			edd_insert_payment_note( $payment_id, sprintf( __( 'PayPal Transaction ID: %s', 'easy-digital-downloads' ), $data['txn_id'] ) );
-			edd_set_payment_transaction_id( $payment_id, $data['txn_id'], number_format( (float) $paypal_amount, 2 ) );
+			edd_set_payment_transaction_id( $payment_id, $data['txn_id'], round( $paypal_amount, edd_currency_decimal_filter( 2, $payment->currency ) ) );
 			edd_update_payment_status( $payment_id, 'complete' );
 
 		} elseif ( 'pending' == $payment_status && isset( $data['pending_reason'] ) ) {
@@ -836,10 +833,14 @@ function edd_process_paypal_refund( $data, $payment_id = 0 ) {
 		return; // Only refund payments once.
 	}
 
-	$payment_amount = edd_get_payment_amount( $payment_id );
-	$refund_amount  = $data['mc_gross'] * -1;
+	$order = edd_get_order( $payment_id );
+	if ( ! $order ) {
+		return;
+	}
 
-	if ( number_format( (float) $refund_amount, 2 ) < number_format( (float) $payment_amount, 2 ) ) {
+	$refund_amount = $data['mc_gross'] * -1;
+
+	if ( ! \EDD\Gateways\Amount::covers_order_total( $order, $refund_amount ) ) {
 		/* translators: %s: PayPal transaction ID */
 		edd_insert_payment_note( $payment_id, sprintf( __( 'Partial PayPal refund processed: %s', 'easy-digital-downloads' ), $data['parent_txn_id'] ) );
 		return; // This is a partial refund.

@@ -9,12 +9,38 @@ namespace EDD\Tests\Stripe;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
 use EDD\Gateways\Stripe\Checkout\Validation;
+use EDD\Tests\Helpers\EDD_Helper_Download as Download;
 
 /**
  * @group edd_stripe
  * @group edd_stripe_validation
  */
 class CheckoutValidation extends EDD_UnitTestCase {
+
+	use FreeTrialDownloads;
+	use IntentOrders;
+	use SettledStatuses;
+
+	/**
+	 * The user logged in before the test.
+	 *
+	 * @var int
+	 */
+	private $original_user_id;
+
+	public function set_up() {
+		parent::set_up();
+
+		$this->original_user_id = get_current_user_id();
+	}
+
+	public function tear_down() {
+		edd_empty_cart();
+		edd_delete_option( 'recurring_one_time_trials' );
+		wp_set_current_user( $this->original_user_id );
+
+		parent::tear_down();
+	}
 
 	/**
 	 * @covers ::intent_status
@@ -188,6 +214,223 @@ class CheckoutValidation extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::setup_intent_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_purchase_charged_at_checkout() {
+		$this->assertFalse( edds_is_preapprove_enabled() );
+
+		$paid_purchase_data = $this->get_purchase_data_for( Download::create_simple_download() );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $paid_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_charged_purchase_while_the_cart_holds_a_trial() {
+		$paid_purchase_data = $this->get_purchase_data_for( Download::create_simple_download() );
+		$this->get_purchase_data_for( $this->create_free_trial_download() );
+		$this->assertTrue( edd_recurring()->cart_has_free_trial() );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $paid_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_one_time_trial_already_taken() {
+		$trial_download      = $this->create_free_trial_download();
+		$trial_purchase_data = $this->get_purchase_data_for( $trial_download );
+		$this->add_trialed_customer( $trial_purchase_data['user_email'], $trial_download->ID );
+		edd_update_option( 'recurring_one_time_trials', true );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $trial_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_logged_in_buyer_who_trialed_under_another_email() {
+		$trial_download = $this->create_free_trial_download();
+		$user_id        = self::factory()->user->create( array( 'user_email' => 'trialed-user@example.com' ) );
+		$this->add_trialed_customer( 'trialed-user@example.com', $trial_download->ID, $user_id );
+		edd_update_option( 'recurring_one_time_trials', true );
+
+		$trial_purchase_data                    = $this->get_purchase_data_for( $trial_download );
+		$trial_purchase_data['user_info']['id'] = $user_id;
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $trial_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_passes_for_a_logged_in_buyer_whose_email_belongs_to_a_trialed_customer() {
+		$trial_download      = $this->create_free_trial_download();
+		$trial_purchase_data = $this->get_purchase_data_for( $trial_download );
+		$this->add_trialed_customer( $trial_purchase_data['user_email'], $trial_download->ID );
+		$user_id = self::factory()->user->create( array( 'user_email' => 'new-trial-user@example.com' ) );
+		edd_add_customer(
+			array(
+				'email'   => 'new-trial-user@example.com',
+				'user_id' => $user_id,
+			)
+		);
+		edd_update_option( 'recurring_one_time_trials', true );
+
+		$trial_purchase_data['user_info']['id'] = $user_id;
+
+		$intent         = new \stdClass();
+		$intent->object = 'setup_intent';
+		$intent->id     = 'seti_test_trial';
+
+		Validation::setup_intent_purchase( $intent, $trial_purchase_data );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 */
+	public function test_setup_intent_purchase_passes_for_a_payment_intent() {
+		$this->assertFalse( edds_is_preapprove_enabled() );
+
+		$intent         = new \stdClass();
+		$intent->object = 'payment_intent';
+		$intent->id     = 'pi_test_charged_now';
+
+		Validation::setup_intent_purchase( $intent, $this->get_purchase_data_for( Download::create_simple_download() ) );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 */
+	public function test_setup_intent_purchase_passes_for_a_free_trial_purchase() {
+		$trial_purchase_data = $this->get_purchase_data_for( $this->create_free_trial_download() );
+
+		$intent         = new \stdClass();
+		$intent->object = 'setup_intent';
+		$intent->id     = 'seti_test_trial';
+
+		Validation::setup_intent_purchase( $intent, $trial_purchase_data );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_throws_when_a_taken_trial_comes_before_an_eligible_one() {
+		$taken_trial_download = $this->create_free_trial_download();
+		$mixed_purchase_data  = $this->get_logged_in_purchase_data_for_trialed( $taken_trial_download, $taken_trial_download, $this->create_free_trial_download() );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $mixed_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_throws_when_a_taken_trial_comes_after_an_eligible_one() {
+		$taken_trial_download = $this->create_free_trial_download();
+		$mixed_purchase_data  = $this->get_logged_in_purchase_data_for_trialed( $taken_trial_download, $this->create_free_trial_download(), $taken_trial_download );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $mixed_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_trial_between_two_charged_downloads() {
+		$mixed_purchase_data = $this->get_purchase_data_for(
+			Download::create_simple_download(),
+			$this->create_free_trial_download(),
+			Download::create_simple_download()
+		);
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $mixed_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_passes_for_two_eligible_trials() {
+		$trial_purchase_data = $this->get_purchase_data_for( $this->create_free_trial_download(), $this->create_free_trial_download() );
+
+		$intent         = new \stdClass();
+		$intent->object = 'setup_intent';
+		$intent->id     = 'seti_test_trial';
+
+		Validation::setup_intent_purchase( $intent, $trial_purchase_data );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_passes_for_a_trial_beside_a_free_download() {
+		$free_download = Download::create_simple_download();
+		update_post_meta( $free_download->ID, 'edd_price', '0.00' );
+		$trial_purchase_data = $this->get_purchase_data_for( $this->create_free_trial_download(), $free_download );
+		$this->assertEquals( 0, $trial_purchase_data['cart_details'][1]['price'] );
+
+		$intent         = new \stdClass();
+		$intent->object = 'setup_intent';
+		$intent->id     = 'seti_test_trial';
+
+		Validation::setup_intent_purchase( $intent, $trial_purchase_data );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::setup_intent_purchase
+	 * @covers \EDD\Gateways\Stripe\Checkout\Recurring::is_free_trial_purchase
+	 */
+	public function test_setup_intent_purchase_throws_for_a_guest_purchase_completed_by_a_user_who_trialed() {
+		$trial_download = $this->create_free_trial_download();
+		$user_id        = self::factory()->user->create( array( 'user_email' => 'trialed-user@example.com' ) );
+		$this->add_trialed_customer( 'trialed-user@example.com', $trial_download->ID, $user_id );
+		edd_update_option( 'recurring_one_time_trials', true );
+
+		$guest_purchase_data = $this->get_purchase_data_for( $trial_download );
+		wp_set_current_user( $user_id );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_purchase( $intent, $guest_purchase_data ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_preapproval
+	 */
+	public function test_setup_intent_preapproval_throws_for_a_setup_intent_without_preapproval() {
+		$this->assertFalse( edds_is_preapprove_enabled() );
+
+		$this->assert_setup_intent_refused( fn( $intent ) => Validation::setup_intent_preapproval( $intent ) );
+	}
+
+	/**
+	 * @covers ::setup_intent_preapproval
+	 */
+	public function test_setup_intent_preapproval_passes_for_a_payment_intent() {
+		$intent         = new \stdClass();
+		$intent->object = 'payment_intent';
+		$intent->id     = 'pi_test_charged_now';
+
+		Validation::setup_intent_preapproval( $intent );
+		// Intentional pointless assertion to satisfy PHPUnit.
+		$this->assertTrue( true );
+	}
+
+	/**
 	 * @covers ::intent_amount
 	 */
 	public function test_intent_amount_allows_one_unit_rounding_tolerance() {
@@ -234,6 +477,30 @@ class CheckoutValidation extends EDD_UnitTestCase {
 		$this->assertTrue( true );
 
 		edd_update_option( 'currency', $original_currency );
+	}
+
+	/**
+	 * The order the completion request already resolved decides the price, whatever the intent's metadata says.
+	 *
+	 * @covers ::get_expected_price
+	 */
+	public function test_get_expected_price_prefers_the_passed_order_total_over_metadata() {
+		$order_id = edd_add_order(
+			array(
+				'status'   => 'pending',
+				'currency' => 'USD',
+				'gateway'  => 'stripe',
+				'subtotal' => 99.99,
+				'total'    => 99.99,
+			)
+		);
+
+		$intent           = new \stdClass();
+		$intent->metadata = (object) array(
+			'edd_payment_total' => '40.68',
+		);
+
+		$this->assertEquals( 99.99, Validation::get_expected_price( $intent, edd_get_order( $order_id ) ) );
 	}
 
 	/**
@@ -381,6 +648,80 @@ class CheckoutValidation extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::intent_unsettled
+	 * @dataProvider settled_status_provider
+	 *
+	 * @param string $status The status of the order that settled the intent.
+	 */
+	public function test_intent_unsettled_throws_for_an_intent_another_order_settled( $status ) {
+		$this->add_order_for_intent( 'pi_test_settled', $status );
+
+		$this->expectException( \EDD_Stripe_Gateway_Exception::class );
+		Validation::intent_unsettled( $this->get_intent_for_orders() );
+	}
+
+	/**
+	 * A preapproved order is charged later with a new intent that names it in its metadata.
+	 *
+	 * @covers ::intent_unsettled
+	 * @dataProvider settled_status_provider
+	 *
+	 * @param string $status The status of the order that settled the intent.
+	 */
+	public function test_intent_unsettled_throws_for_an_order_created_before_the_intent_that_names_it( $status ) {
+		$preapproved_order_id = $this->add_order_for_intent( 'pi_test_settled', $status, gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) );
+
+		$this->expectException( \EDD_Stripe_Gateway_Exception::class );
+		Validation::intent_unsettled( $this->get_intent_naming_order( $preapproved_order_id ) );
+	}
+
+	/**
+	 * @covers ::intent_unsettled
+	 */
+	public function test_intent_unsettled_passes_for_the_order_created_before_the_intent_that_names_it() {
+		$preapproved_order_id = $this->add_order_for_intent( 'pi_test_settled', 'complete', gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) );
+
+		Validation::intent_unsettled( $this->get_intent_naming_order( $preapproved_order_id ), $preapproved_order_id );
+
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * @covers ::intent_unsettled
+	 */
+	public function test_intent_unsettled_throws_when_the_settled_order_is_not_the_given_order() {
+		$this->add_order_for_intent( 'pi_test_settled', 'complete' );
+		$pending_order_id = $this->add_order_for_intent( 'pi_test_settled', 'pending' );
+
+		$this->expectException( \EDD_Stripe_Gateway_Exception::class );
+		Validation::intent_unsettled( $this->get_intent_for_orders(), $pending_order_id );
+	}
+
+	/**
+	 * @covers ::intent_unsettled
+	 */
+	public function test_intent_unsettled_passes_for_the_order_that_settled_the_intent() {
+		$completed_order_id = $this->add_order_for_intent( 'pi_test_settled', 'complete' );
+
+		Validation::intent_unsettled( $this->get_intent_for_orders(), $completed_order_id );
+
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * A checkout abandoned before completion leaves a pending order on the intent, which settles nothing.
+	 *
+	 * @covers ::intent_unsettled
+	 */
+	public function test_intent_unsettled_passes_for_an_intent_carried_only_by_a_pending_order() {
+		$pending_order_id = $this->add_order_for_intent( 'pi_test_settled', 'pending' );
+
+		Validation::intent_unsettled( $this->get_intent_for_orders() );
+
+		$this->assertTrue( true );
+	}
+
+	/**
 	 * A paid intent replayed against an inflated cart must be caught by comparing against
 	 * the live order total, not the creation-time metadata total. If the metadata total
 	 * ever wins again while the order total is positive, this reopens
@@ -468,5 +809,111 @@ class CheckoutValidation extends EDD_UnitTestCase {
 		);
 
 		$this->assertEquals( 25.00, Validation::get_expected_price( $intent ) );
+	}
+
+	/**
+	 * Gets the test intent, created before any order that carries it.
+	 *
+	 * @return \stdClass
+	 */
+	private function get_intent_for_orders() {
+		$intent          = new \stdClass();
+		$intent->id      = 'pi_test_settled';
+		$intent->object  = 'payment_intent';
+		$intent->created = time() - HOUR_IN_SECONDS;
+
+		return $intent;
+	}
+
+	/**
+	 * Gets the test intent, created now and naming an order in its metadata.
+	 *
+	 * @param int $order_id The order the intent's metadata names.
+	 * @return \stdClass
+	 */
+	private function get_intent_naming_order( $order_id ) {
+		$intent           = $this->get_intent_for_orders();
+		$intent->created  = time();
+		$intent->metadata = (object) array(
+			'edd_payment_id' => $order_id,
+		);
+
+		return $intent;
+	}
+
+	/**
+	 * Puts only the downloads in the cart, in order, and gets the purchase data checkout builds from it.
+	 *
+	 * @param \WP_Post ...$downloads The downloads.
+	 * @return array
+	 */
+	private function get_purchase_data_for( ...$downloads ) {
+		edd_empty_cart();
+		foreach ( $downloads as $download ) {
+			edd_add_to_cart( $download->ID );
+		}
+
+		return array(
+			'user_email'   => 'setup-intent@example.com',
+			'user_info'    => array(
+				'id'    => 0,
+				'email' => 'setup-intent@example.com',
+			),
+			'cart_details' => edd_get_cart_content_details(),
+		);
+	}
+
+	/**
+	 * Logs in a buyer who has taken one trial and gets the purchase data for the cart.
+	 *
+	 * @param \WP_Post $taken_trial_download The download whose trial the buyer has taken.
+	 * @param \WP_Post ...$downloads         The downloads to put in the cart, in order.
+	 * @return array
+	 */
+	private function get_logged_in_purchase_data_for_trialed( $taken_trial_download, ...$downloads ) {
+		$user_id = self::factory()->user->create( array( 'user_email' => 'setup-intent@example.com' ) );
+		$this->add_trialed_customer( 'setup-intent@example.com', $taken_trial_download->ID, $user_id );
+		edd_update_option( 'recurring_one_time_trials', true );
+		wp_set_current_user( $user_id );
+
+		$purchase_data                    = $this->get_purchase_data_for( ...$downloads );
+		$purchase_data['user_info']['id'] = $user_id;
+
+		return $purchase_data;
+	}
+
+	/**
+	 * Adds a customer who has already taken the download's free trial.
+	 *
+	 * @param string $email       The customer email.
+	 * @param int    $download_id The download ID.
+	 * @param int    $user_id     The customer's user ID.
+	 */
+	private function add_trialed_customer( $email, $download_id, $user_id = 0 ) {
+		$customer_id = edd_add_customer(
+			array(
+				'email'   => $email,
+				'user_id' => $user_id,
+			)
+		);
+		edd_add_customer_meta( $customer_id, 'edd_recurring_trials', $download_id );
+	}
+
+	/**
+	 * Asserts a validator refuses a SetupIntent with the SetupIntent refusal.
+	 *
+	 * @param callable $validate Receives the SetupIntent and runs the validator.
+	 */
+	private function assert_setup_intent_refused( callable $validate ) {
+		$intent         = new \stdClass();
+		$intent->object = 'setup_intent';
+		$intent->id     = 'seti_test_charged_now';
+
+		try {
+			$validate( $intent );
+			$this->fail( 'The validator accepted a SetupIntent it should refuse.' );
+		} catch ( \EDD_Stripe_Gateway_Exception $e ) {
+			$this->assertSame( 'SetupIntent seti_test_charged_now cannot build an order for a purchase charged at checkout.', $e->getLogMessage() );
+		}
 	}
 }

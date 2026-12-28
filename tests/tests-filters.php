@@ -23,7 +23,7 @@ class Tests_Filters extends EDD_UnitTestCase {
 	public function test_template_redirect() {
 		global $wp_filter;
 		$this->assertArrayHasKey( 'edd_disable_jetpack_og_on_checkout', $wp_filter['template_redirect'][10] );
-		$this->assertArrayHasKey( 'edd_block_attachments', $wp_filter['template_redirect'][10] );
+		$this->assertFalse( has_action( 'template_redirect', 'edd_block_attachments' ) );
 		$this->assertArrayHasKey( 'edd_process_cart_endpoints', $wp_filter['template_redirect'][100] );
 	}
 

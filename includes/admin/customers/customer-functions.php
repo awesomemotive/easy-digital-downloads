@@ -98,7 +98,7 @@ function edd_render_customer_column( $value, $column_name, $user_id ) {
 
 		if ( $customer->id > 0 ) {
 			$name     = '#' . $customer->id . ' ';
-			$name    .= ! empty( $customer->name ) ? $customer->name : '<em>' . __( 'Unnamed Customer', 'easy-digital-downloads' ) . '</em>';
+			$name    .= ! empty( $customer->name ) ? esc_html( $customer->name ) : '<em>' . esc_html__( 'Unnamed Customer', 'easy-digital-downloads' ) . '</em>';
 			$view_url = edd_get_admin_url(
 				array(
 					'page' => 'edd-customers',

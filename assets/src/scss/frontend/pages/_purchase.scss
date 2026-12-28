@@ -1,0 +1,65 @@
+#edd_secure_site_wrapper {
+	padding: 4px 4px 4px 0;
+	font-weight: bold;
+}
+#edd_secure_site_wrapper span {
+	vertical-align: middle;
+}
+
+/* =Purchase Buttons
+-------------------------------------------------------------- */
+input.edd_submit_plain {
+	background: none !important;
+	border: none !important;
+	padding: 0 !important;
+	display: inline;
+	cursor: pointer;
+}
+.single-download .edd_download_purchase_form {
+	margin-bottom: 1.387em;
+}
+.edd_download_purchase_form .edd_download_quantity_wrapper {
+	margin: 0 0 0.5em;
+}
+.edd_download_purchase_form .edd_price_options {
+	margin: 0 0 15px;
+}
+.edd_download_purchase_form .edd_price_options ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.edd_download_purchase_form .edd_price_options li {
+	display: block;
+	padding: 0;
+	margin: 0;
+}
+.edd_download_purchase_form .edd_price_options span {
+	display: inline;
+	padding: 0;
+	margin: 0;
+}
+.edd_download_purchase_form .edd_price_options .edd_download_quantity_wrapper {
+	padding-left: 18px
+}
+.edd_download_purchase_form .edd_price_options .edd_download_quantity_wrapper * {
+	font-size: 80%
+}
+.edd_download_purchase_form .edd_price_options input.edd-item-quantity {
+	display: inline;
+	width: 50px;
+	max-width: 90%;
+}
+
+/* =Required Fields Notice (Accessibility)
+-------------------------------------------------------------- */
+.edd-required-fields-notice {
+	font-size: 0.75rem;
+	color: var(--edd-text-muted);
+	margin: 0 0 1em;
+
+	.edd-required-indicator {
+		color: var(--edd-error);
+		font-weight: bold;
+	}
+}

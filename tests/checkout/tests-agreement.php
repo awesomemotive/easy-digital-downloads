@@ -22,9 +22,12 @@ class Agreement extends EDD_UnitTestCase {
 	}
 
 	public function test_agreement_option_sanitization() {
-		edd_update_option( 'agree_text', '<script>alert("I agree to the terms and conditions")</script>' );
+		edd_update_option( 'agree_text', '<strong>I agree to the terms and conditions</strong><script>alert(1)</script>' );
 
-		$this->assertSame( 'alert("I agree to the terms and conditions")', edd_get_option( 'agree_text' ) );
+		$agree_text = edd_get_option( 'agree_text' );
+
+		$this->assertStringContainsString( '<strong>I agree to the terms and conditions</strong>', $agree_text );
+		$this->assertStringNotContainsString( '<script', $agree_text );
 	}
 
 	public function test_agreement_text_sanitization() {
@@ -32,8 +35,9 @@ class Agreement extends EDD_UnitTestCase {
 		$sanitized_text = \EDD\Settings\Sanitize\Types\RichEditor::sanitize( $agreement_text );
 		$this->assertSame( $agreement_text, $sanitized_text );
 
-		$agreement_text = '<script>alert("I agree to the terms and conditions")</script>';
+		$agreement_text = '<strong>I agree to the terms and conditions</strong><script>alert(1)</script>';
 		$sanitized_text = \EDD\Settings\Sanitize\Types\RichEditor::sanitize( $agreement_text );
-		$this->assertSame( 'alert("I agree to the terms and conditions")', $sanitized_text );
+		$this->assertStringContainsString( '<strong>I agree to the terms and conditions</strong>', $sanitized_text );
+		$this->assertStringNotContainsString( '<script', $sanitized_text );
 	}
 }

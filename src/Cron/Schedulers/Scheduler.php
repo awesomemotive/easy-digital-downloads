@@ -131,6 +131,22 @@ interface Scheduler {
 	public function has_pending( string $hook, array $args = array(), string $group = '' ): bool;
 
 	/**
+	 * Schedule the next run of a chain from inside its running step.
+	 *
+	 * Skips only when a matching action is already pending, so the running step,
+	 * which schedule_single() counts as scheduled, never blocks its own continuation.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $hook      The hook name to execute.
+	 * @param int    $timestamp When the continuation should run.
+	 * @param array  $args      Optional arguments to pass to the hook.
+	 * @param string $group     Optional group identifier.
+	 * @return bool True if the continuation is scheduled, false otherwise.
+	 */
+	public function schedule_continuation( string $hook, int $timestamp, array $args = array(), string $group = '' ): bool;
+
+	/**
 	 * Search for scheduled actions.
 	 *
 	 * @since 3.6.5

@@ -29,13 +29,21 @@ class SettingsTest extends EDD_UnitTestCase {
 	protected $settings;
 
 	/**
+	 * The screen that was current before the test.
+	 *
+	 * @var \WP_Screen|null
+	 */
+	protected $previous_screen;
+
+	/**
 	 * Set up each test.
 	 *
 	 * @return void
 	 */
 	public function set_up() {
 		parent::set_up();
-		$this->settings = new Settings();
+		$this->previous_screen = isset( $GLOBALS['current_screen'] ) ? $GLOBALS['current_screen'] : null;
+		$this->settings        = new Settings();
 	}
 
 	/**
@@ -49,6 +57,7 @@ class SettingsTest extends EDD_UnitTestCase {
 		$pagenow = null;
 		$typenow = null;
 		\EDD\Admin\Utils\Page::clear_cache();
+		$GLOBALS['current_screen'] = $this->previous_screen;
 		parent::tear_down();
 	}
 
@@ -131,7 +140,7 @@ class SettingsTest extends EDD_UnitTestCase {
 		\EDD\Admin\Utils\Page::clear_cache();
 
 		$html   = '<select name="edd_settings[purchase_page]"></select>';
-		$args   = array( 'id' => 'edd_settings[purchase_page]' );
+		$args   = array( 'id' => 'purchase_page' );
 		$result = $this->settings->add_templates_button( $html, $args );
 
 		// Should contain the mount point.
@@ -151,7 +160,7 @@ class SettingsTest extends EDD_UnitTestCase {
 		\EDD\Admin\Utils\Page::clear_cache();
 
 		$html   = '<select name="edd_settings[purchase_page]"></select>';
-		$args   = array( 'id' => 'edd_settings[purchase_page]' );
+		$args   = array( 'id' => 'purchase_page' );
 		$result = $this->settings->add_templates_button( $html, $args );
 
 		// Should return original HTML since we're not on settings page.
@@ -172,7 +181,7 @@ class SettingsTest extends EDD_UnitTestCase {
 		\EDD\Admin\Utils\Page::clear_cache();
 
 		$html   = '<select name="edd_settings[purchase_page]"></select>';
-		$args   = array( 'id' => 'edd_settings[purchase_page]' );
+		$args   = array( 'id' => 'purchase_page' );
 		$result = $this->settings->add_templates_button( $html, $args );
 
 		// Check for proper div structure.
@@ -194,10 +203,40 @@ class SettingsTest extends EDD_UnitTestCase {
 		\EDD\Admin\Utils\Page::clear_cache();
 
 		$html   = '<select name="edd_settings[purchase_page]"><option value="1">Page 1</option></select>';
-		$args   = array( 'id' => 'edd_settings[purchase_page]' );
+		$args   = array( 'id' => 'purchase_page' );
 		$result = $this->settings->add_templates_button( $html, $args );
 
 		// Original HTML should still be present.
 		$this->assertStringContainsString( $html, $result );
+	}
+
+	/**
+	 * Test the mount point is added when the purchase_page select is rendered through its callback.
+	 */
+	public function test_mount_point_added_when_purchase_page_rendered_through_select_callback() {
+		$admin_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin_id );
+		set_current_screen( 'download_page_edd-settings' );
+		$GLOBALS['pagenow'] = 'edit.php';
+		$GLOBALS['typenow'] = 'download';
+		$_GET['page']       = 'edd-settings';
+		\EDD\Admin\Utils\Page::clear_cache();
+
+		add_filter( 'edd_after_setting_output', array( $this->settings, 'add_templates_button' ), 10, 2 );
+
+		ob_start();
+		edd_select_callback(
+			wp_parse_args(
+				array(
+					'id'      => 'purchase_page',
+					'name'    => 'Primary Checkout Page',
+					'options' => array( '1' => 'Page 1' ),
+				),
+				\EDD\Admin\Settings\Register::get_default_setting_args()
+			)
+		);
+		$output = ob_get_clean();
+
+		$this->assertStringContainsString( 'edd-checkout-templates-root', $output );
 	}
 }

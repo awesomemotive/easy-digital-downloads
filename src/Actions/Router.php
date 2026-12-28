@@ -100,12 +100,16 @@ class Router {
 	 * Whether a hook is blocked from being dispatched by the router.
 	 *
 	 * @since 3.7.1
+	 * @since 3.7.4 The settings sanitize filters are blocked by name pattern.
+	 * @since 3.7.4 The gateway processing hooks are blocked by name pattern.
 	 *
 	 * @param string $hook The full hook name, including the `edd_` prefix.
 	 * @return bool
 	 */
 	public static function is_blocked( $hook ): bool {
-		return isset( self::get_blocked_hooks()[ $hook ] );
+		return isset( self::get_blocked_hooks()[ $hook ] )
+			|| self::is_settings_sanitize_hook( $hook )
+			|| self::is_gateway_processing_hook( $hook );
 	}
 
 	/**
@@ -205,6 +209,9 @@ class Router {
 			'edd_pro_weekly_scheduled_events',
 			'edd_cleanup_sessions',
 			'edd_send_new_user_email',
+			'edd_cart_contents',
+			'edd_pre_add_to_cart_contents',
+			'edd_add_to_cart_item',
 		);
 		$blocked = array_merge( $core, self::get_database_hooks(), self::get_additional_blocked_hooks() );
 
@@ -266,5 +273,39 @@ class Router {
 		}
 
 		return $hooks;
+	}
+
+	/**
+	 * Whether a hook is one of the settings sanitize filters.
+	 *
+	 * Their names are built from the settings tab, section and setting type, so no fixed list covers them.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $hook The full hook name.
+	 * @return bool
+	 */
+	private static function is_settings_sanitize_hook( $hook ): bool {
+		if ( ! str_starts_with( $hook, 'edd_settings_' ) ) {
+			return false;
+		}
+
+		return str_starts_with( $hook, 'edd_settings_sanitize' ) || str_ends_with( $hook, '_sanitize' );
+	}
+
+	/**
+	 * Whether a hook is a gateway's purchase processing hook.
+	 *
+	 * Their names are built from each registered gateway's ID, so no fixed list covers them.
+	 * A gateway is handed its purchase data by checkout; `edd_gateway_select` is the checkout
+	 * gateway picker's own request action.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $hook The full hook name.
+	 * @return bool
+	 */
+	private static function is_gateway_processing_hook( $hook ): bool {
+		return str_starts_with( $hook, 'edd_gateway_' ) && 'edd_gateway_select' !== $hook;
 	}
 }

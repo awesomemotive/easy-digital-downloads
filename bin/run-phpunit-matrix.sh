@@ -34,7 +34,7 @@ show_help() {
   echo "";
   echo "Matrix Options:";
   printf -- '    --matrix[=LIST]\tRun all cells in a matrix list from tests/phpunit-matrix.json.\n';
-  printf -- '\t\t\tLIST: pr (default), full, coverage.\n';
+  printf -- '\t\t\tLIST: pr (default), full, nightly, coverage.\n';
   printf -- '\t\t\tThis is also what a bare invocation (no options) runs.\n';
   printf -- '\t\t\tRequires: jq, Docker.\n';
   printf -- '    --retry\t\tRetry failed matrix cells once after the initial pass.\n';
@@ -54,7 +54,9 @@ show_help() {
   echo "            $(describe_matrix_list pr)";
   echo "  full      Broad check — runs on push to main/release.";
   echo "            $(describe_matrix_list full)";
-  echo "  coverage  The cell the CI coverage job runs, with Xdebug.";
+  echo "  nightly   WordPress trunk — runs daily on main.";
+  echo "            $(describe_matrix_list nightly)";
+  echo "  coverage  The cell the CI coverage job runs, with PCOV.";
   echo "            $(describe_matrix_list coverage)";
   echo "";
   echo "Examples:";

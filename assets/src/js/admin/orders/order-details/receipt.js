@@ -1,26 +1,45 @@
-/* global edd_vars */
+/**
+ * Internal dependencies
+ */
+import { setupEddModal } from '@easy-digital-downloads/modal';
 
-const sendEmailButton = document.getElementById( 'edd-resend-receipt' );
+/**
+ * Initializes the resend receipt modal and email selector.
+ */
+document.addEventListener( 'DOMContentLoaded', function () {
+	const sendEmailButton = document.getElementById( 'edd-resend-receipt' );
+	if ( ! sendEmailButton?.getAttribute( 'href' ) ) {
+		return;
+	}
 
-// Nothing to do if there's no button or the button has no href (disabled state).
-if ( sendEmailButton?.getAttribute( 'href' ) ) {
-	const emailSelectSelector = '.edd-order-resend-receipt-email';
-	const url = new URLSearchParams( sendEmailButton.getAttribute( 'href' ) );
+	const confirmLink = document.getElementById( 'edd-resend-receipt-confirm' );
+	const emailSelect = document.querySelector( '.edd-order-resend-receipt-email' );
 
-	document.body.addEventListener( 'change', ( e ) => {
-		if ( ! e.target.matches( emailSelectSelector ) ) {
-			return;
-		}
-		url.set( 'email', e.target.value );
-		sendEmailButton.setAttribute( 'href', decodeURIComponent( url.toString() ) );
+	// Move dialog to body so it isn't constrained by a hidden tab panel.
+	const dialog = document.getElementById( 'edd-resend-receipt-dialog' );
+	if ( dialog ) {
+		document.body.appendChild( dialog );
+	}
+
+	// Keep the resend URL in sync with the email selector.
+	if ( emailSelect ) {
+		const updateUrl = function () {
+			const url = new URL( sendEmailButton.href );
+			url.searchParams.set( 'email', emailSelect.value );
+			const decoded = decodeURIComponent( url.toString() );
+			sendEmailButton.href = decoded;
+			if ( confirmLink ) {
+				confirmLink.href = decoded;
+			}
+		};
+
+		emailSelect.addEventListener( 'change', updateUrl );
+		updateUrl();
+	}
+
+	// Set up the modal.
+	setupEddModal( {
+		trigger: '#edd-resend-receipt',
+		dialogId: 'edd-resend-receipt-dialog',
 	} );
-
-	// Trigger initial value to be set.
-	document.querySelector( emailSelectSelector )?.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-
-	sendEmailButton.addEventListener( 'click', ( e ) => {
-		if ( ! confirm( edd_vars.resend_receipt ) ) { // eslint-disable-line no-alert
-			e.preventDefault();
-		}
-	} );
-}
+} );

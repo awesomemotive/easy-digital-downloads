@@ -251,9 +251,13 @@ function edd_validate_password_reset( $data ) {
 		wp_die( __( 'Invalid password reset request.', 'easy-digital-downloads' ), __( 'Error', 'easy-digital-downloads' ), array( 'response' => 400 ) );
 	}
 
+	// Any failed check below stops the reset.
+	$is_valid = true;
+
 	// Verify the nonce.
 	if ( ! isset( $data['edd_resetpassword_nonce'] ) || ! wp_verify_nonce( $data['edd_resetpassword_nonce'], 'edd-reset-password-nonce' ) ) {
 		edd_set_error( 'password_reset_failed', __( 'Invalid password reset request.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	}
 
 	$user = false;
@@ -265,6 +269,7 @@ function edd_validate_password_reset( $data ) {
 
 	if ( ! $user || is_wp_error( $user ) ) {
 		edd_set_error( 'password_reset_failed', __( 'Invalid password reset request.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	}
 
 	// Check if password is one or all empty spaces.
@@ -274,21 +279,24 @@ function edd_validate_password_reset( $data ) {
 
 	if ( empty( $data['pass1'] ) ) {
 		edd_set_error( 'empty_password', __( 'The password cannot be a space or all spaces.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	}
 
 	// Check if password fields do not match.
 	if ( ! empty( $data['pass1'] ) && trim( $data['pass2'] ) !== $data['pass1'] ) {
 		edd_set_error( 'password_reset_mismatch', __( 'The passwords do not match.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	}
 
-	$user = ! empty( $data['user_login'] ) ? get_user_by( 'login', $data['user_login'] ) : false;
-	if ( false === $user ) {
+	if ( empty( $data['user_login'] ) || ! get_user_by( 'login', $data['user_login'] ) ) {
 		edd_set_error( 'password_reset_unsuccessful', __( 'Your password could not be reset.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	}
 
 	if ( empty( $data['edd_redirect'] ) ) {
 		$redirect = edd_get_login_page_uri() ?: home_url(); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found
 		edd_set_error( 'password_reset_unsuccessful', __( 'Your password could not be reset.', 'easy-digital-downloads' ) );
+		$is_valid = false;
 	} else {
 		$redirect = wp_validate_redirect(
 			remove_query_arg( 'action', $data['edd_redirect'] ),
@@ -296,9 +304,9 @@ function edd_validate_password_reset( $data ) {
 		);
 	}
 
-	// If no errors were registered then reset the password.
+	// Reset the account the key was issued to, and only when no check failed here or elsewhere.
 	$errors = edd_get_errors();
-	if ( empty( $errors ) ) {
+	if ( $is_valid && empty( $errors ) ) {
 		reset_password( $user, $data['pass1'] );
 		edd_set_success( 'password_reset_successful', __( 'Your password was successfully reset.', 'easy-digital-downloads' ) );
 		setcookie( 'wp-resetpass-' . COOKIEHASH, ' ', time() - YEAR_IN_SECONDS, wp_make_link_relative( wp_get_referer() ), COOKIE_DOMAIN, is_ssl(), true );

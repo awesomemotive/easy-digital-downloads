@@ -48,6 +48,18 @@ class Intents {
 	}
 
 	/**
+	 * Whether an intent ID belongs to a SetupIntent.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $intent_id The Stripe Intent ID.
+	 * @return bool
+	 */
+	public static function is_setup_intent( string $intent_id ): bool {
+		return 0 === strpos( $intent_id, 'seti_' );
+	}
+
+	/**
 	 * Parse the arguments for the API request.
 	 *
 	 * @since 3.3.5

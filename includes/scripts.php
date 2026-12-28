@@ -32,6 +32,7 @@ add_action( 'init', 'edd_register_scripts' );
  * @since 1.0
  */
 function edd_register_styles() {
+	EDD\Assets\Components::register();
 	EDD\Assets\Styles::register();
 }
 add_action( 'init', 'edd_register_styles' );

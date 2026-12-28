@@ -16,6 +16,8 @@ use EDD\Tests\Helpers\EDD_Helper_Email;
  */
 class Definitions extends EDD_UnitTestCase {
 
+	use \EDD\Tests\Helpers\HeldOrders;
+
 	/**
 	 * Order fixture.
 	 *
@@ -51,6 +53,13 @@ class Definitions extends EDD_UnitTestCase {
 	 */
 	protected static $user;
 
+	/**
+	 * Option values captured before each test, restored after it.
+	 *
+	 * @var array
+	 */
+	private $original_options = array();
+
 	public static function wpSetUpBeforeClass() {
 		self::$order_id = EDD_Helper_Payment::create_simple_payment();
 		edd_update_order_status( self::$order_id, 'complete' );
@@ -77,9 +86,30 @@ class Definitions extends EDD_UnitTestCase {
 		self::$user = get_userdata( 1 );
 	}
 
-	public function tearDown(): void {
+	public function set_up() {
+		parent::set_up();
+
+		foreach ( array( 'timezone_string', 'gmt_offset', 'date_format' ) as $option ) {
+			$this->original_options[ $option ] = get_option( $option, null );
+		}
+	}
+
+	public function tear_down() {
 		TagsRegistry::reset();
-		parent::tearDown();
+
+		foreach ( $this->original_options as $option => $value ) {
+			if ( is_null( $value ) ) {
+				delete_option( $option );
+			} else {
+				update_option( $option, $value );
+			}
+		}
+
+		// EDD caches the date format and time zone per request, so refresh both from the restored options.
+		EDD()->utils->get_date_format( true );
+		EDD()->utils->get_time_zone( true );
+
+		parent::tear_down();
 	}
 
 	// ---- Abstract Tag contract ----
@@ -506,6 +536,106 @@ class Definitions extends EDD_UnitTestCase {
 		$this->assertSame( '', ( new Tags\DiscountCodes() )->render( self::$order_id, self::$order, 'order' ) );
 	}
 
+	public function test_hold_reason_tag_renders_recorded_reason() {
+		$order = $this->create_held_order( 'fraudulent' );
+
+		$this->assertSame(
+			'This order is on hold because of: Fraudulent.',
+			( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderOnHold( $order ) )
+		);
+	}
+
+	public function test_hold_reason_tag_joins_array_reasons() {
+		$order = $this->create_held_order( array( 'a', 'b' ) );
+
+		$this->assertSame(
+			'This order is on hold because of: a, b.',
+			( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderOnHold( $order ) )
+		);
+	}
+
+	public function test_hold_reason_tag_without_reason_renders_generic_sentence() {
+		$order = $this->create_held_order();
+
+		$this->assertSame(
+			'No reason was recorded for this hold.',
+			( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderOnHold( $order ) )
+		);
+	}
+
+	public function test_order_without_reason_stores_no_hold_reason() {
+		$order = $this->create_held_order();
+		( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderOnHold( $order ) );
+
+		$this->assertEmpty( edd_get_order_hold_reason( $order->id ) );
+	}
+
+	public function test_hold_reason_tag_escapes_recorded_reason() {
+		$unsanitized_html = '<b>reason</b>';
+		$order            = $this->create_held_order( $unsanitized_html );
+
+		$this->assertSame(
+			'This order is on hold because of: &lt;b&gt;reason&lt;/b&gt;.',
+			( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderOnHold( $order ) )
+		);
+	}
+
+	public function test_hold_reason_tag_renders_nothing_in_customer_emails() {
+		$order = $this->create_held_order( 'fraudulent' );
+
+		$this->assertSame( '', ( new Tags\HoldReason() )->render( $order->id, $order, new \EDD\Emails\Types\OrderReceipt( $order ) ) );
+	}
+
+	public function test_hold_reason_tag_renders_nothing_in_a_string_context() {
+		$order = $this->create_held_order( 'fraudulent' );
+
+		$this->assertSame( '', ( new Tags\HoldReason() )->render( $order->id, $order, 'order' ) );
+	}
+
+	public function test_hold_reason_tag_renders_nothing_for_completed_order_with_leftover_reason() {
+		$completed_order = $this->create_held_order( 'fraudulent' );
+		edd_update_order( $completed_order->id, array( 'status' => 'complete' ) );
+
+		$completed_order = edd_get_order( $completed_order->id );
+
+		$this->assertSame( '', ( new Tags\HoldReason() )->render( $completed_order->id, $completed_order, new \EDD\Emails\Types\AdminOrderNotice( $completed_order ) ) );
+	}
+
+	public function test_hold_reason_tag_renders_nothing_for_completed_order_without_reason() {
+		$completed_order = static::edd()->order->create_and_get( array( 'status' => 'complete' ) );
+
+		$this->assertSame( '', ( new Tags\HoldReason() )->render( $completed_order->id, $completed_order, new \EDD\Emails\Types\AdminOrderNotice( $completed_order ) ) );
+	}
+
+	public function test_hold_reason_tag_renders_sentence_in_preview_of_completed_order() {
+		$completed_order     = static::edd()->order->create_and_get( array( 'status' => 'complete' ) );
+		$preview             = new \EDD\Emails\Types\OrderOnHold( $completed_order );
+		$preview->is_preview = true;
+
+		$this->assertSame(
+			'No reason was recorded for this hold.',
+			( new Tags\HoldReason() )->render( $completed_order->id, $completed_order, $preview )
+		);
+	}
+
+	public function test_hold_reason_tag_renders_sentence_in_test_send_of_completed_order() {
+		$completed_order    = static::edd()->order->create_and_get( array( 'status' => 'complete' ) );
+		$test_send          = new \EDD\Emails\Types\OrderOnHold( $completed_order );
+		$test_send->is_test = true;
+
+		$this->assertSame(
+			'No reason was recorded for this hold.',
+			( new Tags\HoldReason() )->render( $completed_order->id, $completed_order, $test_send )
+		);
+	}
+
+	public function test_hold_reason_tag_is_for_admin_order_emails() {
+		$tag = new Tags\HoldReason();
+
+		$this->assertSame( array( 'order' ), $tag->get_contexts() );
+		$this->assertSame( array( 'admin' ), $tag->get_recipients() );
+	}
+
 	public function test_ip_address_renders_the_order_ip() {
 		$this->assertSame(
 			(string) self::$order->ip,
@@ -672,6 +802,64 @@ class Definitions extends EDD_UnitTestCase {
 			'{refund_id}',
 			( new Tags\RefundId() )->render( self::$order_id, null, 'refund' )
 		);
+	}
+
+	/**
+	 * CurrentDate renders the current time in the store's timezone and date format.
+	 *
+	 * @dataProvider provider_current_date_timezone_settings
+	 *
+	 * @param string    $timezone_string The timezone_string option value.
+	 * @param int|float $offset          The gmt_offset option value.
+	 */
+	public function test_current_date_renders_the_current_date_in_the_store_timezone( $timezone_string, $offset ) {
+		update_option( 'timezone_string', $timezone_string );
+		update_option( 'gmt_offset', $offset );
+		update_option( 'date_format', 'Y-m-d H:i' );
+		EDD()->utils->get_date_format( true );
+		EDD()->utils->get_time_zone( true );
+
+		$this->assertNotSame( gmdate( 'Y-m-d H:i' ), wp_date( 'Y-m-d H:i' ), 'The store timezone must differ from UTC, or this case proves nothing.' );
+
+		$before = wp_date( 'Y-m-d H:i' );
+		$actual = ( new Tags\CurrentDate() )->render( 0, null, 'order' );
+		$after  = wp_date( 'Y-m-d H:i' );
+
+		$this->assertContains( $actual, array( $before, $after ) );
+	}
+
+	/**
+	 * Ways the store timezone can be configured: a named zone, or a numeric UTC offset.
+	 *
+	 * @return array
+	 */
+	public function provider_current_date_timezone_settings() {
+		return array(
+			'named zone' => array( 'Pacific/Kiritimati', 0 ),
+			'whole hour' => array( '', 14 ),
+			'half hour'  => array( '', 5.5 ),
+		);
+	}
+
+	/**
+	 * The current_date tag is replaced in a subscription email, which has no order.
+	 */
+	public function test_current_date_is_replaced_in_a_subscription_email() {
+		$before = edd_date_i18n( time() );
+		$actual = edd_do_email_tags( 'Sent {current_date}', 0, null, 'subscription' );
+		$after  = edd_date_i18n( time() );
+
+		$this->assertContains( $actual, array( 'Sent ' . $before, 'Sent ' . $after ) );
+	}
+
+	/**
+	 * The current_date tag has no context or recipient restriction.
+	 */
+	public function test_current_date_has_no_context_or_recipient_restriction() {
+		$tag = new Tags\CurrentDate();
+
+		$this->assertSame( array(), $tag->get_contexts() );
+		$this->assertNull( $tag->get_recipients() );
 	}
 
 	/**

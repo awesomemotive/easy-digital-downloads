@@ -17,54 +17,14 @@ function edds_stripe_connect_can_manage_keys() {
 /**
  * Get the current elements mode.
  *
- * If the user is gated into the legacy mode, set the default to card-elements.
- *
  * @since 2.9.0
  * @since 2.9.5.1 We're now listening for an elements_mode flag in POST requests.
+ * @since 3.7.4 Resolved by `\EDD\Gateways\Stripe\ElementsMode::get()`.
  *
  * @return string The elements mode string.
  */
 function edds_get_elements_mode() {
-
-	/**
-	 * Because we use the deferred payment intents beta, only connected accounts can use Payment Elements
-	 * for now, so we'll force them to be in `card-elements`.
-	 */
-	if ( edds_stripe_connect_can_manage_keys() ) {
-		return 'card-elements';
-	}
-
-	/**
-	 * Card elements does a lot with AJAX requests, which will lose the context of being on the Subscription update form, so
-	 * we are sending in a flag for using card elements with the elements_mode equal to 'card-elements' in those POST requests.
-	 *
-	 * @since 2.9.5.1
-	 */
-	if ( isset( $_POST['elements_mode'] ) && 'card-elements' === $_POST['elements_mode'] ) {
-		return 'card-elements';
-	}
-
-	$default                = _edds_legacy_elements_enabled() ? 'card-elements' : 'payment-elements';
-	$stripe_elements_option = edd_get_option( 'stripe_elements_mode', $default );
-
-	if ( ! function_exists( 'edd_recurring' ) || 'card-elements' === $stripe_elements_option ) {
-		return $stripe_elements_option;
-	}
-
-	// As of 2.13.0, Recurring can use Payment Elements, so we need to check for that.
-	if ( class_exists( '\\EDD\\Recurring\\Gateways\\Stripe\\Update\\Form' ) ) {
-		return $stripe_elements_option;
-	}
-
-	if (
-		( isset( $_GET['action'] ) && 'update' === $_GET['action'] ) &&
-		( isset( $_GET['subscription_id'] ) && is_numeric( $_GET['subscription_id'] ) )
-	) {
-		add_filter( 'edd_get_option_stripe_split_payment_fields', '__return_false' );
-		return 'card-elements';
-	}
-
-	return $stripe_elements_option;
+	return \EDD\Gateways\Stripe\ElementsMode::get();
 }
 
 /**

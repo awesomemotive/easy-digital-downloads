@@ -1,0 +1,20 @@
+.edd-icon {
+	display: inline-block;
+	fill: currentColor;
+	position: relative; /* Align more nicely with capital letters */
+	vertical-align: middle;
+}
+
+.edd-icon-spin {
+	display: inline-block;
+	animation: edd-icon-spin 2s infinite linear;
+}
+
+@keyframes edd-icon-spin {
+	0% {
+		transform: rotate(0deg)
+	}
+	100% {
+		transform: rotate(359deg)
+	}
+}

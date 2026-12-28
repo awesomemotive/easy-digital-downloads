@@ -109,16 +109,37 @@
 	.edd_discount_remove {
 		height: 1em;
 		width: 1em;
-		background: url('/assets/images/remove.svg') center no-repeat;
-		background-size: 1em;
 		opacity: .6;
 		top: 0;
 		display: block;
 		box-shadow: none !important;
 
-		&:hover {
+		// Masked: a background SVG can't see the text color. On the pseudo-element, so the mask doesn't clip the focus ring.
+		&::before {
+			content: "";
+			display: block;
+			width: 100%;
+			height: 100%;
+			background: currentcolor;
+			mask: url('/assets/images/remove.svg') center / 1em no-repeat;
+		}
+
+		&:hover,
+		&:focus-visible {
 			opacity: 1;
-			background-position: center;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: 2px;
+		}
+
+		// Forced colors replace the background the mask cuts.
+		@media (forced-colors: active) {
+			&::before {
+				forced-color-adjust: none;
+				background: LinkText;
+			}
 		}
 	}
 

@@ -34,7 +34,7 @@ trait Helpers {
 	 * @since 3.6.1
 	 * @param string $requirement The requirement setting ID to check.
 	 * @param array  $classes     Additional CSS classes to include. Pass 'inverse' to use inverse logic.
-	 * @param mixed  $value       The value to check against (for select fields, etc.).
+	 * @param mixed  $value       The value to check against (for select fields, etc.). An array shows the field for any of its values.
 	 * @return string Space-separated CSS class string.
 	 */
 	protected function get_requires_css_class( string $requirement, array $classes = array(), $value = false ) {
@@ -60,6 +60,9 @@ trait Helpers {
 		if ( $value ) {
 			if ( is_array( $value ) ) {
 				$should_hide = ! in_array( edd_get_option( $requirement, false ), $value, true );
+				foreach ( $value as $shown_for ) {
+					$classes[] = "edd-requires__{$requirement}-{$shown_for}";
+				}
 			} else {
 				$should_hide = edd_get_option( $requirement, false ) !== $value;
 				$classes[]   = "edd-requires__{$requirement}-{$value}";

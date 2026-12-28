@@ -534,4 +534,63 @@ class ActionScheduler extends EDD_UnitTestCase {
 		// Clean up the running action, which the pending-only tearDown does not remove.
 		\ActionScheduler_Store::instance()->delete_action( $action_id );
 	}
+
+	/**
+	 * Test a running step schedules its continuation with the same args.
+	 *
+	 * Action Scheduler counts the running action as scheduled, so schedule_single() refuses
+	 * the continuation and a constant-args chain would stop after its first step.
+	 */
+	public function test_schedule_continuation_schedules_past_the_running_step() {
+		$hook      = 'edd_test_schedule_continuation';
+		$action_id = as_enqueue_async_action( $hook, array(), 'edd' );
+		\ActionScheduler_Store::instance()->log_execution( $action_id );
+
+		$this->assertTrue(
+			$this->scheduler->schedule_continuation( $hook, time() + MINUTE_IN_SECONDS ),
+			'schedule_continuation should report the continuation as scheduled'
+		);
+		$this->assertTrue(
+			$this->scheduler->has_pending( $hook ),
+			'The continuation should be pending behind the running step'
+		);
+
+		\ActionScheduler_Store::instance()->delete_action( $action_id );
+	}
+
+	/**
+	 * Test schedule_single refuses a continuation while the step with the same args is running.
+	 *
+	 * Pins the behavior schedule_continuation() exists to get around.
+	 */
+	public function test_schedule_single_is_blocked_by_the_running_step() {
+		$hook      = 'edd_test_schedule_continuation';
+		$action_id = as_enqueue_async_action( $hook, array(), 'edd' );
+		\ActionScheduler_Store::instance()->log_execution( $action_id );
+
+		$this->scheduler->schedule_single( $hook, time() + MINUTE_IN_SECONDS );
+
+		$this->assertFalse( $this->scheduler->has_pending( $hook ) );
+
+		\ActionScheduler_Store::instance()->delete_action( $action_id );
+	}
+
+	/**
+	 * Test schedule_continuation adds nothing when a continuation is already pending.
+	 */
+	public function test_schedule_continuation_does_not_duplicate_a_pending_continuation() {
+		$hook = 'edd_test_schedule_continuation';
+
+		$this->scheduler->schedule_continuation( $hook, time() + MINUTE_IN_SECONDS );
+		$this->scheduler->schedule_continuation( $hook, time() + ( 2 * MINUTE_IN_SECONDS ) );
+
+		$pending = $this->scheduler->search(
+			array(
+				'hook'   => $hook,
+				'status' => \ActionScheduler_Store::STATUS_PENDING,
+			),
+			'ids'
+		);
+		$this->assertCount( 1, $pending );
+	}
 }

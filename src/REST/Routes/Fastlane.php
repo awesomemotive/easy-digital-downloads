@@ -17,6 +17,7 @@ defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use EDD\REST\Security;
 use EDD\REST\Controllers\Fastlane as Controller;
+use EDD\REST\Routes\Traits\PayPal\PaymentMethod;
 
 /**
  * Fastlane class.
@@ -26,6 +27,8 @@ use EDD\REST\Controllers\Fastlane as Controller;
  * @since 3.6.9
  */
 class Fastlane extends Route {
+
+	use PaymentMethod;
 
 	/**
 	 * REST API base.
@@ -59,8 +62,20 @@ class Fastlane extends Route {
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this->controller, 'process_payment' ),
-				'permission_callback' => array( $this->security, 'validate_cart_token' ),
+				'permission_callback' => array( $this, 'check_permission' ),
 			)
 		);
+	}
+
+	/**
+	 * Allows a request only while Fastlane is enabled, and with a valid cart token.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return bool|\WP_Error True if allowed, WP_Error otherwise.
+	 */
+	public function check_permission( $request ) {
+		return $this->check_payment_method_permission( 'fastlane', $request );
 	}
 }

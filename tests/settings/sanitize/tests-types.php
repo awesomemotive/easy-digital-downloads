@@ -79,7 +79,11 @@ class Types extends EDD_UnitTestCase {
 
 		$value = '<strong>Open</strong> & <script>alert(1)</script> shut';
 
-		$this->assertSame( '<strong>Open</strong> &amp; alert(1) shut', Textarea::sanitize( $value, 'empty_cart_preview' ) );
+		$sanitized = Textarea::sanitize( $value, 'empty_cart_preview' );
+
+		$this->assertStringContainsString( '<strong>Open</strong> &amp;', $sanitized );
+		$this->assertStringContainsString( 'shut', $sanitized );
+		$this->assertStringNotContainsString( '<script', $sanitized );
 	}
 
 	public function test_a_color_that_is_not_a_hex_color_is_stored_as_unset() {

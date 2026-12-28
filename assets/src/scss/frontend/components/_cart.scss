@@ -1,0 +1,97 @@
+.edd_discount_remove {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	position: relative;
+	opacity: .6;
+
+	// Masked: a background SVG can't see the text color. On the pseudo-element, so the mask doesn't clip the focus ring.
+	&::before {
+		content: "";
+		display: block;
+		width: 100%;
+		height: 100%;
+		background: currentcolor;
+		mask: url(data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke-width%3D%221.5%22%20stroke%3D%22currentColor%22%3E%0A%20%20%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.75%209.75l4.5%204.5m0-4.5l-4.5%204.5M21%2012a9%209%200%2011-18%200%209%209%200%200118%200z%22%20%2F%3E%0A%3C%2Fsvg%3E%0A) 0 0 no-repeat;
+	}
+
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	// Forced colors replace the background the mask cuts.
+	@media (forced-colors: active) {
+		&::before {
+			forced-color-adjust: none;
+			background: LinkText;
+		}
+	}
+}
+
+.edd-cart-added-alert {
+	color: #567622;
+	display: block;
+	position: absolute;
+}
+
+/* =Alerts
+-------------------------------------------------------------- */
+.edd_added_to_cart_alert {
+	padding: 5px;
+	font-size: 14px;
+	border: 1px solid #046a9e;
+	background: #9ecce2;
+	color: #333;
+	margin: 8px 0;
+}
+.edd_added_to_cart_alert a.edd_alert_checkout_link {
+	color: #000;
+}
+
+/* =Cart Widget
+-------------------------------------------------------------- */
+.edd-hide-on-empty.cart-empty {
+	display: none;
+}
+.edd-cart-ajax {
+	margin: 0 8px 0 4px;
+	position: relative;
+	top: 2px;
+	background: none;
+	border: none;
+	padding: 0;
+}
+.edd-cart-number-of-items {
+	font-style: italic;
+	color: var(--edd-text-muted);
+}
+.edd-cart-meta.edd_subtotal {
+	font-weight: bold;
+	font-style: italic;
+}
+.edd-cart-meta.edd_cart_tax {
+	font-size: 1em;
+	font-style: italic;
+}
+
+/** Since this is a LI, make sure to not italicize any list item images */
+.edd-cart-meta.edd_cart_tax::before {
+	font-style: normal;
+}
+
+.edd-cart-meta.edd_total {
+	font-weight: bold;
+}
+.edd-cart-meta {
+	padding: 2px 5px;
+}
+.edd-cart-meta.edd_subtotal,
+.edd-cart-meta.edd_total {
+	background-color: var(--edd-surface-subtle);
+}

@@ -255,6 +255,51 @@ class RegistrationGuardTest extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * A caller rotating X-Forwarded-For stays in one window, so the header cannot buy more attempts.
+	 */
+	public function test_rotating_forwarded_for_does_not_escape_the_window() {
+		for ( $i = 0; $i < RegistrationGuard::MAX_ATTEMPTS; $i++ ) {
+			$_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.' . ( $i + 1 );
+			$this->submit( 'rotating_' . $i );
+			edd_clear_errors();
+
+			$this->assertNotFalse(
+				get_user_by( 'login', 'rotating_' . $i ),
+				'Fixture: every submission up to the limit must be allowed, or the window is not what is refusing the next one.'
+			);
+		}
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.200';
+		$this->submit( 'rotated_past_limit' );
+
+		$this->assertFalse(
+			get_user_by( 'login', 'rotated_past_limit' ),
+			'A new forwarded address from the same connection must not open a fresh window.'
+		);
+	}
+
+	/**
+	 * A caller naming someone else in X-Forwarded-For spends their own window, not the named caller's.
+	 */
+	public function test_forwarded_for_naming_another_caller_does_not_lock_them_out() {
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = self::OTHER_CALLER;
+		for ( $i = 0; $i < RegistrationGuard::MAX_ATTEMPTS + 1; $i++ ) {
+			$this->submit( 'naming_other_' . $i );
+			edd_clear_errors();
+		}
+
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+		$_SERVER['REMOTE_ADDR'] = self::OTHER_CALLER;
+
+		$this->submit( 'named_caller' );
+
+		$this->assertNotFalse(
+			get_user_by( 'login', 'named_caller' ),
+			'The caller named in the header must keep their own registration window.'
+		);
+	}
+
+	/**
 	 * Checkout creates accounts through its own path, and it is held to the same window.
 	 */
 	public function test_checkout_registration_is_refused_past_the_rate_limit() {

@@ -194,21 +194,23 @@ class Updater {
 	private function get_limited_data() {
 		$version_info = $this->get_repo_api_data();
 
-		if ( ! $version_info ) {
+		// An error response from the store carries no version data.
+		if ( ! $version_info || empty( $version_info->new_version ) ) {
 			return false;
 		}
 
+		// The store can leave out optional fields, so each one falls back to an empty value.
 		$limited_data               = new \stdClass();
 		$limited_data->slug         = $this->slug;
 		$limited_data->plugin       = $this->name;
-		$limited_data->url          = $version_info->url;
-		$limited_data->package      = $version_info->package;
-		$limited_data->icons        = $this->convert_object_to_array( $version_info->icons );
-		$limited_data->banners      = $this->convert_object_to_array( $version_info->banners );
+		$limited_data->url          = isset( $version_info->url ) ? $version_info->url : '';
+		$limited_data->package      = isset( $version_info->package ) ? $version_info->package : '';
+		$limited_data->icons        = isset( $version_info->icons ) ? $this->convert_object_to_array( $version_info->icons ) : array();
+		$limited_data->banners      = isset( $version_info->banners ) ? $this->convert_object_to_array( $version_info->banners ) : array();
 		$limited_data->new_version  = $version_info->new_version;
-		$limited_data->tested       = $version_info->tested;
-		$limited_data->requires     = $version_info->requires;
-		$limited_data->requires_php = $version_info->requires_php;
+		$limited_data->tested       = isset( $version_info->tested ) ? $version_info->tested : null;
+		$limited_data->requires     = isset( $version_info->requires ) ? $version_info->requires : '';
+		$limited_data->requires_php = isset( $version_info->requires_php ) ? $version_info->requires_php : '';
 
 		return $limited_data;
 	}
@@ -277,8 +279,8 @@ class Updater {
 			$update_cache->response[ $this->name ] = $this->get_repo_api_data();
 		}
 
-		// Return early if this plugin isn't in the transient->response or if the site is running the current or newer version of the plugin.
-		if ( empty( $update_cache->response[ $this->name ] ) || version_compare( $this->version, $update_cache->response[ $this->name ]->new_version, '>=' ) ) {
+		// Return early if this plugin isn't in the transient->response, if the response has no new version, or if the site is running the current or newer version of the plugin.
+		if ( empty( $update_cache->response[ $this->name ] ) || empty( $update_cache->response[ $this->name ]->new_version ) || version_compare( $this->version, $update_cache->response[ $this->name ]->new_version, '>=' ) ) {
 			return;
 		}
 

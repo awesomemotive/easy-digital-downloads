@@ -25,6 +25,7 @@ namespace EDD\Gateways\Square\Checkout;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Gateways\Nonce;
 use EDD\Gateways\Square\Checkout\Transactions\Single;
 use EDD\Gateways\Square\Exceptions\PaymentDeclined;
 use EDD\Gateways\Square\Helpers\Compat;
@@ -61,7 +62,7 @@ class Process {
 	 * @return void
 	 */
 	public static function process( $purchase_data ) {
-		if ( ! wp_verify_nonce( $purchase_data['gateway_nonce'] ?? '', 'edd-gateway' ) ) {
+		if ( ! Nonce::verify( $purchase_data ) ) {
 			edd_debug_log( 'EDD Square: Gateway nonce verification failed.' );
 			wp_send_json_error(
 				array(

@@ -1,0 +1,46 @@
+/* =Registration / Login Form
+-------------------------------------------------------------- */
+#edd_register_form legend,
+#edd_login_form legend {
+	font-size: 120%;
+	margin-bottom: 1em;
+}
+
+#edd_register_form fieldset,
+#edd_login_form fieldset {
+	border: none;
+}
+
+#edd_register_form .edd-input,
+#edd_login_form .edd-input {
+	box-sizing: border-box;
+}
+
+#edd_register_form label,
+#edd_login_form label {
+	cursor: pointer;
+}
+
+/* =Profile Form
+-------------------------------------------------------------- */
+#edd_profile_editor_form p {
+	margin-bottom: 8px;
+}
+#edd_profile_editor_form label {
+	display: inline-block;
+}
+#edd_profile_editor_form .edd-profile-emails {
+	list-style-type: none;
+	display: inline-table;
+	margin-left: 0;
+	margin-bottom: 0;
+}
+#edd_profile_editor_form .edd-profile-email {
+	width: auto;
+}
+#edd_profile_editor_form .edd-profile-email .actions {
+	display: none;
+}
+#edd_profile_editor_form .edd-profile-email:hover > span {
+	display: inline-block;
+}

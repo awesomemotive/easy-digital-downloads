@@ -252,6 +252,128 @@ class RequestRouter extends EDD_UnitTestCase {
 		$this->assertFalse( Router::is_blocked( 'edd_add_to_cart' ) );
 	}
 
+	public function test_cart_contents_request_does_not_reach_filter_callbacks() {
+		$this->listen_for( 'edd_cart_contents' );
+
+		Router::frontend( array( Router::FRONTEND_PARAM => 'cart_contents' ) );
+
+		$this->assertSame( array(), $this->fired, 'A filter callback must never receive the request array as the cart.' );
+	}
+
+	public function test_cart_contents_filter_still_applies_to_the_cart() {
+		$filtered = false;
+		add_filter(
+			'edd_cart_contents',
+			function ( $contents ) use ( &$filtered ) {
+				$filtered = true;
+
+				return $contents;
+			}
+		);
+
+		EDD()->cart->get_contents();
+
+		$this->assertTrue( $filtered, 'Blocking the router must not stop the cart applying its filter.' );
+	}
+
+	/**
+	 * @dataProvider cart_filter_hooks
+	 */
+	public function test_cart_filters_are_blocked_by_default( $hook ) {
+		$this->assertTrue(
+			Router::is_blocked( $hook ),
+			sprintf( '%s filters cart contents, so it must not be request dispatchable.', $hook )
+		);
+	}
+
+	public function test_settings_sanitize_request_does_not_reach_filter_callbacks() {
+		$this->listen_for( 'edd_settings_extensions_sanitize' );
+
+		Router::frontend( array( Router::FRONTEND_PARAM => 'settings_extensions_sanitize' ) );
+
+		$this->assertSame( array(), $this->fired, 'Settings sanitize callbacks may write options, so a request must not reach them.' );
+	}
+
+	/**
+	 * @dataProvider settings_sanitize_hooks
+	 */
+	public function test_settings_sanitize_hooks_are_blocked_by_default( $hook ) {
+		$this->assertTrue(
+			Router::is_blocked( $hook ),
+			sprintf( '%s runs during a settings save, so it must not be request dispatchable.', $hook )
+		);
+	}
+
+	/**
+	 * @dataProvider near_miss_settings_sanitize_hooks
+	 */
+	public function test_settings_sanitize_pattern_blocks_nothing_else( $hook ) {
+		$this->assertFalse(
+			Router::is_blocked( $hook ),
+			sprintf( '%s is not a settings sanitize filter, so the pattern must not block it.', $hook )
+		);
+	}
+
+	public function test_gateway_request_does_not_reach_the_gateway() {
+		$received = null;
+		add_action(
+			'edd_gateway_stripe',
+			function ( $request ) use ( &$received ) {
+				$received = $request;
+
+				// Stops the request before the gateway's own handler, which ends it.
+				throw new \RuntimeException( 'Gateway reached.' );
+			},
+			PHP_INT_MIN
+		);
+
+		try {
+			Router::frontend(
+				array(
+					Router::FRONTEND_PARAM => 'gateway_stripe',
+					'user_email'           => 'router-gateway@edd.test',
+					'price'                => '250.00',
+					'payment_method'       => array(
+						'id'   => 'pm_router_gateway',
+						'type' => 'card',
+					),
+				)
+			);
+		} catch ( \RuntimeException $e ) {
+			// Asserted below.
+		}
+
+		$this->assertNull( $received, 'A gateway is handed purchase data by checkout, never the request array.' );
+	}
+
+	/**
+	 * @dataProvider gateway_processing_hooks
+	 */
+	public function test_gateway_processing_hooks_are_blocked_by_default( $hook ) {
+		$this->assertTrue(
+			Router::is_blocked( $hook ),
+			sprintf( '%s processes a purchase, so it must not be request dispatchable.', $hook )
+		);
+	}
+
+	public function test_gateway_select_is_not_blocked() {
+		$this->listen_for( 'edd_gateway_select' );
+
+		Router::frontend( array( Router::FRONTEND_PARAM => 'gateway_select' ) );
+
+		$this->assertSame( array( 'edd_gateway_select' ), $this->fired, 'The checkout gateway picker submits gateway_select as a request action.' );
+	}
+
+	/**
+	 * @dataProvider near_miss_gateway_processing_hooks
+	 */
+	public function test_gateway_processing_pattern_blocks_nothing_else( $hook ) {
+		$this->assertFalse(
+			Router::is_blocked( $hook ),
+			sprintf( '%s is not a gateway processing hook, so the pattern must not block it.', $hook )
+		);
+	}
+
 	public function test_deferred_action_waits_for_the_deferred_pass() {
 		$this->listen_for( 'edd_add_to_cart' );
 
@@ -352,6 +474,72 @@ class RequestRouter extends EDD_UnitTestCase {
 			'customer updated'         => array( 'edd_customer_updated' ),
 			'order status transition'  => array( 'edd_transition_order_status' ),
 			'order item status change' => array( 'edd_transition_order_item_status' ),
+		);
+	}
+
+	/**
+	 * The cart filters whose callbacks change what is in the cart.
+	 *
+	 * @return array
+	 */
+	public function cart_filter_hooks() {
+		return array(
+			'cart contents'    => array( 'edd_cart_contents' ),
+			'before adding'    => array( 'edd_pre_add_to_cart_contents' ),
+			'item being added' => array( 'edd_add_to_cart_item' ),
+		);
+	}
+
+	/**
+	 * One of each settings sanitize filter name shape.
+	 *
+	 * @return array
+	 */
+	public function settings_sanitize_hooks() {
+		return array(
+			'any setting'  => array( 'edd_settings_sanitize' ),
+			'setting type' => array( 'edd_settings_sanitize_text' ),
+			'tab'          => array( 'edd_settings_extensions_sanitize' ),
+			'section'      => array( 'edd_settings_gateways-main_sanitize' ),
+		);
+	}
+
+	/**
+	 * Hooks matching only half of the settings sanitize pattern.
+	 *
+	 * @return array
+	 */
+	public function near_miss_settings_sanitize_hooks() {
+		return array(
+			'settings hook without sanitize' => array( 'edd_settings_tab_top_taxes_rates' ),
+			'sanitize hook outside settings' => array( 'edd_router_sample_sanitize' ),
+		);
+	}
+
+	/**
+	 * Gateway processing hooks for core's gateways and one registered by an extension.
+	 *
+	 * @return array
+	 */
+	public function gateway_processing_hooks() {
+		return array(
+			'stripe'    => array( 'edd_gateway_stripe' ),
+			'amazon'    => array( 'edd_gateway_amazon' ),
+			'manual'    => array( 'edd_gateway_manual' ),
+			'extension' => array( 'edd_gateway_router_sample' ),
+		);
+	}
+
+	/**
+	 * Hooks that resemble a gateway processing hook without being one.
+	 *
+	 * @return array
+	 */
+	public function near_miss_gateway_processing_hooks() {
+		return array(
+			'plural prefix'           => array( 'edd_gateways_list' ),
+			'no gateway ID'           => array( 'edd_gateway' ),
+			'gateway inside the name' => array( 'edd_payment_gateway_stripe' ),
 		);
 	}
 

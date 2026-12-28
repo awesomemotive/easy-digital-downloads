@@ -89,6 +89,28 @@ class CompletionHoldTest extends EDD_UnitTestCase {
 		);
 	}
 
+	public function test_hold_records_discount_hold_reason() {
+		$order_id = $this->unclaimed_order( $this->create_used_up_discount() );
+
+		edd_update_order_status( $order_id, 'complete' );
+
+		$this->assertSame( CompletionHold::HOLD_REASON, edd_get_order_hold_reason( $order_id ) );
+	}
+
+	public function test_hold_reason_label_names_discount_limit() {
+		$this->assertSame( 'A discount had no uses left', edd_get_order_hold_reason_label( CompletionHold::HOLD_REASON ) );
+	}
+
+	public function test_later_dispute_without_reason_clears_discount_hold_reason() {
+		$order_id = $this->unclaimed_order( $this->create_used_up_discount() );
+		edd_update_order_status( $order_id, 'complete' );
+		$this->complete_as_store_admin( $order_id );
+
+		edd_record_order_dispute( $order_id, 'dp_1' );
+
+		$this->assertEmpty( edd_get_order_hold_reason( $order_id ) );
+	}
+
 	public function test_held_order_announces_the_codes_without_a_use_left() {
 		$discount = $this->create_used_up_discount();
 		$order_id = $this->unclaimed_order( $discount );

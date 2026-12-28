@@ -44,7 +44,7 @@ class Cart extends Base {
 			wp_enqueue_style(
 				'edd-checkout-style',
 				EDD_BLOCKS_URL . 'build/checkout/style-index.css',
-				array(),
+				array( 'edd-components' ),
 				EDD_VERSION
 			);
 		}

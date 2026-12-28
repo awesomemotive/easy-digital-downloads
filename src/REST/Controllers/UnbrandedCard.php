@@ -29,6 +29,7 @@ defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use EDD\REST\Security;
 use EDD\Gateways\PayPal\Gateway;
+use EDD\Gateways\PayPal\V3\CaptureAmount;
 use EDD\Gateways\PayPal\V3\CaptureStatus;
 use EDD\Gateways\PayPal\V3\ConnectAPI;
 use EDD\Gateways\PayPal\V3\PurchaseUser;
@@ -70,6 +71,7 @@ class UnbrandedCard {
 	 *
 	 * @since 3.6.9
 	 * @since 3.7.2 Fails the order before contacting PayPal when its discount uses could not be claimed.
+	 * @since 3.7.4 Unlinks a resumed order from its earlier PayPal order before creating a new one.
 	 *
 	 * @param \WP_REST_Request $request Request object.
 	 * @return \WP_REST_Response|\WP_Error
@@ -141,6 +143,10 @@ class UnbrandedCard {
 			edd_debug_log( 'Unbranded card: edd_build_order() failed. Data: ' . wp_json_encode( $purchase_data ), true );
 			return new \WP_Error( 'order_creation_failed', __( 'An unexpected error occurred. Please try again.', 'easy-digital-downloads' ), array( 'status' => 500 ) );
 		}
+
+		// A resumed order keeps its meta, so it is linked again only once PayPal accepts an order for this cart.
+		edd_delete_order_meta( $order_id, 'paypal_order_id' );
+
 		$refusal = \EDD\Discounts\OrderValidation::refuse_unclaimed( $order_id );
 		if ( $refusal ) {
 			return \EDD\Discounts\OrderValidation::get_refusal_error( $refusal );
@@ -283,9 +289,10 @@ class UnbrandedCard {
 	}
 
 	/**
-	 * Checks 3-D Secure and captures an order already moved to processing.
+	 * Checks 3-D Secure and the PayPal order's amount, then captures an order already moved to processing.
 	 *
 	 * @since 3.7.2
+	 * @since 3.7.4 Refuses a PayPal order that does not cover the order's total before capturing it.
 	 *
 	 * @param int    $order_id        The EDD order ID.
 	 * @param string $paypal_order_id The PayPal order ID.
@@ -320,6 +327,14 @@ class UnbrandedCard {
 				__( 'We could not verify your card with your bank. Please try a different card or payment method.', 'easy-digital-downloads' ),
 				array( 'status' => 422 )
 			);
+		}
+
+		$order = edd_get_order( $order_id );
+		if ( ! CaptureAmount::covers( $order, $order_status['purchase_units'][0]['amount'] ?? null ) ) {
+			edd_debug_log( sprintf( 'Unbranded card: PayPal order %s does not cover order %d. Not capturing.', $paypal_order_id, $order_id ) );
+			edd_update_order_status( $order_id, 'failed' );
+
+			return new \WP_Error( 'payment_unconfirmed', CaptureAmount::get_unconfirmed_message(), array( 'status' => 409 ) );
 		}
 
 		// Capture unless a required 3DS challenge failed.
@@ -389,10 +404,12 @@ class UnbrandedCard {
 	 *
 	 * Mirrors the Fastlane controller's capture handling: maps the PayPal
 	 * capture status to an EDD status, records the transaction, stamps and
-	 * persists any vault token, and returns the redirect.
+	 * persists any vault token, and returns the redirect. A capture that does
+	 * not cover the order's total leaves the order processing instead.
 	 *
 	 * @since 3.6.9
 	 * @since 3.7.2 Fails a declined order before recording it, and leaves an unknown status with a capture pending.
+	 * @since 3.7.4 Leaves the order processing when the capture does not cover its total.
 	 *
 	 * @param int   $order_id EDD order ID.
 	 * @param array $response PayPal capture response.
@@ -411,6 +428,13 @@ class UnbrandedCard {
 
 		$final_status = CaptureStatus::to_edd_status( $capture_status );
 		$is_declined  = 'failed' === $final_status;
+
+		$order = edd_get_order( $order_id );
+		if ( '' !== $transaction_id && ! $is_declined && ! CaptureAmount::covers( $order, $capture['amount'] ?? null ) ) {
+			CaptureAmount::note_shortfall( $order, $transaction_id, $capture['amount'] ?? null );
+
+			return new \WP_Error( 'payment_unconfirmed', CaptureAmount::get_unconfirmed_message(), array( 'status' => 409 ) );
+		}
 
 		// A declined capture gives its uses back before anything else can throw.
 		if ( $is_declined ) {

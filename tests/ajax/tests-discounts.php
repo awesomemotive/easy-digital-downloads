@@ -87,6 +87,38 @@ class Discounts extends Ajax_UnitTestCase {
 	}
 
 	/**
+	 * A guest request that posts no form is validated without a user and raises no warning.
+	 *
+	 * @return void
+	 */
+	public function test_apply_discount_as_guest_without_form_raises_no_warning() {
+		wp_set_current_user( 0 );
+
+		$_POST['code'] = '20OFF';
+
+		$response = json_decode( $this->_handleAjax( 'edd_apply_discount' ), true );
+
+		$this->assertSame( 'valid', $response['msg'] );
+		$this->assertSame( '20OFF', $response['code'] );
+	}
+
+	/**
+	 * A guest request that posts the form as an array is validated without a user and raises no error.
+	 *
+	 * @return void
+	 */
+	public function test_apply_discount_as_guest_with_array_form_raises_no_error() {
+		wp_set_current_user( 0 );
+
+		$_POST['code'] = '20OFF';
+		$_POST['form'] = array( 'edd_email=guest%40example.org' );
+
+		$response = json_decode( $this->_handleAjax( 'edd_apply_discount' ), true );
+
+		$this->assertSame( 'valid', $response['msg'] );
+	}
+
+	/**
 	 * An unknown code is reported invalid rather than applied.
 	 *
 	 * @return void

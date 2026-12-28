@@ -447,6 +447,18 @@ abstract class Email {
 	 */
 	protected function set_attachments() {
 		$this->attachments = array();
+
+		/**
+		 * Filters email attachments for any EDD email.
+		 *
+		 * @since 3.7.4
+		 *
+		 * @param array     $attachments The email attachments.
+		 * @param string    $email_id    The email ID.
+		 * @param string    $context     The email context (e.g. 'order', 'subscription', 'user').
+		 * @param int|false $object_id   The email object ID (e.g. order ID) or false.
+		 */
+		$this->attachments = apply_filters( 'edd/emails/attachments', $this->attachments, $this->id, $this->context, $this->get_email_object_id() );
 	}
 
 	/**
@@ -654,11 +666,13 @@ abstract class Email {
 			return $email;
 		}
 
-		$email_template = edd_get_email_registry()->get_email_by_id( $this->id, $this );
+		$email_template = edd_get_email_registry()->get_email_by_id( $this->id );
 		if ( $email_template ) {
-			$id = $email_template->install();
-
-			return edd_get_email_by( 'id', $id );
+			// The template installs its own row when it has none.
+			$email = $email_template->get_email();
+			if ( ! empty( $email->id ) ) {
+				return $email;
+			}
 		}
 
 		$email           = new \EDD\Emails\Email();

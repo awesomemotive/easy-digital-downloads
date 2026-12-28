@@ -1,0 +1,33 @@
+@use 'components/tokens';
+@use 'components/controls';
+@use 'components/buttons';
+@use 'components/loading';
+@use 'components/messages';
+@use 'components/badge';
+@use 'components/card';
+@use 'components/dialog';
+@use 'components/tabs';
+@use 'components/menu';
+@use 'components/usage';
+
+/**
+ * Shared components.
+ *
+ * Tokens, controls and components that load without the base EDD styles:
+ * blocks and extensions declare this stylesheet as a dependency.
+ * The form scope sits in `:where()` so any class a theme puts on a label wins.
+ */
+:where(.edd_form) {
+	* {
+		box-sizing: border-box;
+	}
+
+	label {
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+
+	:where(input[type="checkbox"], input[type="radio"]) + label {
+		display: inline;
+	}
+}

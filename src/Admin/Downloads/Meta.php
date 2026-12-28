@@ -119,8 +119,8 @@ class Meta implements SubscriberInterface {
 		// Judge the value update_post_meta() and the meta sanitizer will store, not the one that was posted.
 		$file_to_store = $this->file_value_to_store( $posted_file );
 
-		// A list cannot be a path, and realpath() refuses a null byte outright, so neither has a stored form.
-		$unstorable = ( isset( $row['file'] ) && ! is_string( $row['file'] ) ) || false !== strpos( $file_to_store, "\0" );
+		// A list cannot be a path, and realpath() refuses the null byte a value carries or decodes to, so neither has a stored form.
+		$unstorable = ( isset( $row['file'] ) && ! is_string( $row['file'] ) ) || false !== strpos( rawurldecode( $file_to_store ), "\0" );
 		if ( $unstorable ) {
 			unset( $row['file'] );
 			$file_to_store = '';
@@ -142,16 +142,17 @@ class Meta implements SubscriberInterface {
 	/**
 	 * The file value the metabox save will store for a submitted row.
 	 *
-	 * Mirrors the unslash in update_metadata() and the trim and strip in
+	 * Mirrors the unslash in update_metadata() and the Files::sanitize_reference() call in
 	 * EDD_Register_Meta::sanitize_files().
 	 *
 	 * @since 3.7.1
+	 * @since 3.7.4 Sanitizes through Files::sanitize_reference(), which keeps percent-encoded sequences.
 	 *
 	 * @param string $file The submitted file value.
 	 * @return string
 	 */
 	private function file_value_to_store( $file ) {
-		return sanitize_text_field( trim( wp_unslash( $file ) ) );
+		return Files::sanitize_reference( wp_unslash( $file ) );
 	}
 
 	/**

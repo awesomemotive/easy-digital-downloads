@@ -1214,6 +1214,8 @@ function edd_build_order( $order_data = array() ) {
 
 	if ( ! empty( $discounts ) && ( 'none' !== $discounts[0] ) ) {
 		/** @var array $discounts */
+		$discount_amounts = \EDD\Discounts\ItemAmount::get_amounts_by_code( $order_data['cart_details'], $discounts );
+
 		foreach ( $discounts as $discount ) {
 			$discount = edd_get_discount_by( 'code', $discount );
 
@@ -1221,14 +1223,7 @@ function edd_build_order( $order_data = array() ) {
 				continue;
 			}
 
-			$discount_amount = 0;
-			$items           = $order_data['cart_details'];
-
-			if ( is_array( $items ) && ! empty( $items ) ) {
-				foreach ( $items as $key => $item ) {
-					$discount_amount += edd_get_item_discount_amount( $item, $items, array( $discount ), $item['item_price'] );
-				}
-			}
+			$discount_amount = $discount_amounts[ $discount->get_code() ] ?? 0;
 
 			edd_add_order_adjustment(
 				array(

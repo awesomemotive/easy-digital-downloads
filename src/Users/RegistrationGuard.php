@@ -103,10 +103,7 @@ class RegistrationGuard implements SubscriberInterface {
 	/**
 	 * Counts this submission against the caller's window, and reports whether it is allowed.
 	 *
-	 * Keyed on edd_get_ip(), matching the limiter in cart recovery. That value reads
-	 * HTTP_CLIENT_IP then HTTP_X_FORWARDED_FOR before REMOTE_ADDR, so a caller who sets either
-	 * header lands in a fresh window and one who sends another address can spend theirs. The
-	 * identifier is tracked in issue #2385 and this surface follows whatever it settles on.
+	 * Keyed on edd_get_ip(), matching the limiter in cart recovery.
 	 *
 	 * Each call consumes a slot, so call it only once the submission is otherwise going to
 	 * create an account.

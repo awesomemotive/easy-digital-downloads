@@ -13,6 +13,8 @@ namespace EDD\Gateways\PayPal\Webhooks\Events;
 
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Orders\HoldReason;
+
 class Customer_Dispute_Created extends Webhook_Event {
 
 	/**
@@ -44,7 +46,7 @@ class Customer_Dispute_Created extends Webhook_Event {
 				continue;
 			}
 			$order = edd_get_order( $order_id );
-			if ( 'on_hold' === $order->status ) {
+			if ( ! HoldReason::can_record_dispute( $order ) ) {
 				continue;
 			}
 			$reasons = array_unique( wp_list_pluck( $disputed_transaction->items, 'reason' ) );

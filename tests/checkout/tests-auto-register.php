@@ -8,8 +8,8 @@ use EDD\Tests\Helpers;
 class AutoRegister extends EDD_UnitTestCase {
 
 	public static function setUpBeforeClass(): void {
-		edd_update_option( 'logged_in_only', 'auto' );
 		parent::setUpBeforeClass();
+		edd_update_option( 'logged_in_only', 'auto' );
 		wp_logout();
 	}
 
@@ -18,8 +18,9 @@ class AutoRegister extends EDD_UnitTestCase {
 		parent::tearDownAfterClass();
 	}
 
-	public function tearDown(): void {
+	public function tear_down() {
 		edd_clear_errors();
+		parent::tear_down();
 	}
 
 	public function test_auto_register_is_enabled() {

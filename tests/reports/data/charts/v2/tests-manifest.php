@@ -431,6 +431,57 @@ class Manifest_Tests extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * The axis follows the period an endpoint charted, not the requested range, so it matches the data.
+	 *
+	 * @covers ::build_config()
+	 * @covers ::get_chart_options()
+	 */
+	public function test_period_registered_by_endpoint_sets_the_axis_over_the_requested_range() {
+		$original_range = $_GET['range'] ?? null;
+		$_GET['range']  = 'this_month';
+		\EDD\Reports\Filters\RequestCache::reset();
+
+		try {
+			$manifest = $this->get_Manifest_mock(
+				'foo',
+				array(
+					'views' => array(
+						'chart' => array(
+							'data_callback' => function () {
+								return array( 'foo' => array( 1, 2 ) );
+							},
+							'type'          => 'line',
+							'options'       => array(
+								'datasets'     => array(
+									'foo' => array( 'label' => 'Sales' ),
+								),
+								'day_by_day'   => false,
+								'hour_by_hour' => false,
+							),
+						),
+					),
+				)
+			);
+
+			$this->assertTrue( \EDD\Reports\get_dates_filter_day_by_day(), 'This Month is charted by day unless the endpoint says otherwise.' );
+
+			$config = $manifest->build_config();
+
+			$this->assertFalse( $config->dates['day_by_day'] );
+			$this->assertSame( 'month', $config->options['scales']['xAxes'][0]['time']['unit'] );
+			$this->assertArrayNotHasKey( 'day_by_day', $config->options );
+			$this->assertArrayNotHasKey( 'hour_by_hour', $config->options );
+		} finally {
+			if ( is_null( $original_range ) ) {
+				unset( $_GET['range'] );
+			} else {
+				$_GET['range'] = $original_range;
+			}
+			\EDD\Reports\Filters\RequestCache::reset();
+		}
+	}
+
+	/**
 	 * @covers ::is_pie_manifest()
 	 */
 	public function test_is_pie_manifest_should_return_true_if_type_is_pie() {

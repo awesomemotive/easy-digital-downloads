@@ -139,6 +139,11 @@ function edd_download_meta_box_fields_save( $post_id, $post ) {
 			continue;
 		}
 
+		// The button behavior field is hidden while the shop doesn't support Buy Now, so keep the saved value.
+		if ( '_edd_button_behavior' === $field && ! isset( $_POST[ $field ] ) ) {
+			continue;
+		}
+
 		$new = false;
 		if ( ! empty( $_POST[ $field ] ) ) {
 			/**

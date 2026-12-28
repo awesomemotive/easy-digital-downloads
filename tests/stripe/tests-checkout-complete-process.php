@@ -13,8 +13,6 @@ namespace EDD\Tests\Stripe;
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use EDD\Tests\PHPUnit\Ajax_UnitTestCase;
-use EDD\Vendor\Stripe\ApiRequestor;
-use EDD\Vendor\Stripe\HttpClient\ClientInterface;
 
 /**
  * Checkout Complete process() tests.
@@ -25,26 +23,14 @@ use EDD\Vendor\Stripe\HttpClient\ClientInterface;
  */
 class CheckoutCompleteProcess extends Ajax_UnitTestCase {
 
+	use CompletionRequest;
+
 	/**
 	 * Pending Stripe order the intent belongs to.
 	 *
 	 * @var int
 	 */
 	private $pending_order_id;
-
-	/**
-	 * The secret key option name for the current mode.
-	 *
-	 * @var string
-	 */
-	private $secret_key_option;
-
-	/**
-	 * The secret key in place before the test.
-	 *
-	 * @var mixed
-	 */
-	private $original_secret_key;
 
 	/**
 	 * Creates a pending Stripe order and gives the API a key to send.
@@ -62,24 +48,16 @@ class CheckoutCompleteProcess extends Ajax_UnitTestCase {
 			)
 		);
 
-		$this->secret_key_option   = ( edd_is_test_mode() ? 'test' : 'live' ) . '_secret_key';
-		$this->original_secret_key = edd_get_option( $this->secret_key_option, false );
-		edd_update_option( $this->secret_key_option, 'sk_test_stub' );
+		$this->set_up_completion_request();
 	}
 
 	/**
-	 * Restores the Stripe HTTP client, the secret key, and the card error count.
+	 * Restores the Stripe HTTP client, the secret key, the posted keys and the card error count.
 	 *
 	 * @since 3.7.3
 	 */
 	public function tear_down() {
-		ApiRequestor::setHttpClient( null );
-
-		if ( false === $this->original_secret_key ) {
-			edd_delete_option( $this->secret_key_option );
-		} else {
-			edd_update_option( $this->secret_key_option, $this->original_secret_key );
-		}
+		$this->tear_down_completion_request();
 
 		edd_stripe()->rate_limiting->remove_log_entry( edd_stripe()->rate_limiting->get_card_error_id() );
 
@@ -119,6 +97,25 @@ class CheckoutCompleteProcess extends Ajax_UnitTestCase {
 	}
 
 	/**
+	 * A refunded order stays refunded when the customer's browser reports the intent as succeeded.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @covers ::process
+	 */
+	public function test_succeeded_payment_intent_leaves_a_refunded_order_refunded() {
+		edd_update_order_status( $this->pending_order_id, 'refunded' );
+		$completed_orders = did_action( 'edds_order_complete' );
+
+		$response = $this->complete_order( 'payment_intent', 'succeeded' );
+
+		$this->assertTrue( $response['success'], $response['data']['message'] ?? '' );
+		$this->assertSame( 'refunded', $response['data']['status'] );
+		$this->assertSame( 'refunded', edd_get_order( $this->pending_order_id )->status );
+		$this->assertSame( $completed_orders, did_action( 'edds_order_complete' ) );
+	}
+
+	/**
 	 * Dispatches the completion request for an intent Stripe reports in the given status.
 	 *
 	 * @since 3.7.3
@@ -128,8 +125,6 @@ class CheckoutCompleteProcess extends Ajax_UnitTestCase {
 	 * @return array The decoded JSON response.
 	 */
 	private function complete_order( $intent_object, $intent_status ) {
-		$this->assertTrue( has_action( 'wp_ajax_edds_create_and_complete_order' ), 'The Payment Elements completion action is not hooked.' );
-
 		$is_setup_intent = 'setup_intent' === $intent_object;
 		$intent_id       = $is_setup_intent ? 'seti_test' : 'pi_test';
 		$intent          = array(
@@ -144,58 +139,7 @@ class CheckoutCompleteProcess extends Ajax_UnitTestCase {
 			$intent['amount']   = 12000;
 			$intent['currency'] = 'usd';
 		}
-		ApiRequestor::setHttpClient( $this->get_stub_client( $intent ) );
 
-		$_POST['intent_type']                = $is_setup_intent ? 'SetupIntent' : 'PaymentIntent';
-		$_POST['intent_id']                  = $intent_id;
-		$_POST['edd-process-checkout-nonce'] = wp_create_nonce( 'edd-process-checkout' );
-		$this->_handleAjax( 'edds_create_and_complete_order' );
-
-		$this->assertJson( $this->_last_response );
-
-		return json_decode( $this->_last_response, true );
-	}
-
-	/**
-	 * Builds a Stripe HTTP client that answers every request with the given object.
-	 *
-	 * @since 3.7.3
-	 *
-	 * @param array $stripe_object The object to return as the response body.
-	 * @return ClientInterface
-	 */
-	private function get_stub_client( array $stripe_object ) {
-		return new class( $stripe_object ) implements ClientInterface {
-
-			/**
-			 * The object returned as the response body.
-			 *
-			 * @var array
-			 */
-			private $stripe_object;
-
-			/**
-			 * Stores the object to return.
-			 *
-			 * @param array $stripe_object The object to return as the response body.
-			 */
-			public function __construct( array $stripe_object ) {
-				$this->stripe_object = $stripe_object;
-			}
-
-			/**
-			 * Returns the stored object as a successful response.
-			 *
-			 * @param string $method   The HTTP method.
-			 * @param string $abs_url  The requested URL.
-			 * @param array  $headers  The request headers.
-			 * @param array  $params   The request parameters.
-			 * @param bool   $has_file Whether the request carries a file.
-			 * @return array
-			 */
-			public function request( $method, $abs_url, $headers, $params, $has_file ) {
-				return array( wp_json_encode( $this->stripe_object ), 200, array() );
-			}
-		};
+		return $this->dispatch_completion( $intent );
 	}
 }

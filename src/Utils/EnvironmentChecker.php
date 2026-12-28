@@ -285,13 +285,18 @@ class EnvironmentChecker {
 	 * Determines if the current WordPress version matches the condition.
 	 *
 	 * @since 3.6.5
+	 * @since 3.7.4 Pre-release suffixes are ignored, so a pre-release matches its release.
 	 *
-	 * @param string $currentWpVersion The current WordPress version (e.g., "6.4.2").
+	 * @param string $currentWpVersion The current WordPress version (e.g., "6.4.2"). A pre-release build
+	 *                                 such as "7.2-beta5-65392-src" is accepted.
 	 * @param string $condition        The condition to match (e.g., "wp-6-4" or "wp-6-x").
 	 *
 	 * @return bool
 	 */
 	public function wordPressVersionMatch( $currentWpVersion, $condition ) {
+		// Strip off extra version data so the result is x.y or x.y.z.
+		list( $currentWpVersion ) = explode( '-', $currentWpVersion );
+
 		$compareVersion = str_replace( 'wp-', '', $condition );
 		$compareVersion = str_replace( '-', '.', $compareVersion );
 

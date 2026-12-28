@@ -40,6 +40,55 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 	 */
 	protected static $order_without_option;
 
+	/**
+	 * A bundle whose entry for the fixture product names price option 0.
+	 *
+	 * @var int
+	 */
+	protected static $bundle_for_option_zero;
+
+	/**
+	 * A bundle whose entry for the fixture product names every price option.
+	 *
+	 * @var int
+	 */
+	protected static $bundle_for_all_options;
+
+	/**
+	 * A complete order for the bundle naming price option 0.
+	 *
+	 * @var int
+	 */
+	protected static $order_for_bundle_option_zero;
+
+	/**
+	 * A complete order for the bundle naming every price option.
+	 *
+	 * @var int
+	 */
+	protected static $order_for_bundle_all_options;
+
+	/**
+	 * A variable priced bundle that includes the fixture product only in its Complete option.
+	 *
+	 * @var int
+	 */
+	protected static $bundle_for_complete_option;
+
+	/**
+	 * A complete order for the variable priced bundle at its Starter option.
+	 *
+	 * @var int
+	 */
+	protected static $order_for_bundle_starter;
+
+	/**
+	 * A complete order for the variable priced bundle at its Complete option.
+	 *
+	 * @var int
+	 */
+	protected static $order_for_bundle_complete;
+
 	public static function setUpBeforeClass(): void {
 		parent::setUpBeforeClass();
 
@@ -47,11 +96,27 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 
 		self::$order_for_option_zero = self::create_order_for_price_id( 0 );
 		self::$order_without_option  = self::create_order_for_price_id( null );
+
+		self::$bundle_for_option_zero     = self::create_bundle( self::$download_id . '_0' );
+		self::$bundle_for_all_options     = self::create_bundle( (string) self::$download_id );
+		self::$bundle_for_complete_option = self::create_bundle( (string) self::$download_id, '1' );
+
+		self::$order_for_bundle_option_zero = self::create_order_for_price_id( null, self::$bundle_for_option_zero );
+		self::$order_for_bundle_all_options = self::create_order_for_price_id( null, self::$bundle_for_all_options );
+		self::$order_for_bundle_starter     = self::create_order_for_price_id( 0, self::$bundle_for_complete_option );
+		self::$order_for_bundle_complete    = self::create_order_for_price_id( 1, self::$bundle_for_complete_option );
 	}
 
 	public static function tearDownAfterClass(): void {
 		edd_destroy_order( self::$order_for_option_zero );
 		edd_destroy_order( self::$order_without_option );
+		edd_destroy_order( self::$order_for_bundle_option_zero );
+		edd_destroy_order( self::$order_for_bundle_all_options );
+		edd_destroy_order( self::$order_for_bundle_starter );
+		edd_destroy_order( self::$order_for_bundle_complete );
+		wp_delete_post( self::$bundle_for_option_zero, true );
+		wp_delete_post( self::$bundle_for_all_options, true );
+		wp_delete_post( self::$bundle_for_complete_option, true );
 		wp_delete_post( self::$download_id, true );
 
 		parent::tearDownAfterClass();
@@ -276,6 +341,78 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 	}
 
 	/**
+	 * The bundle fixtures the bundle tests depend on: one entry each, naming an option or not.
+	 */
+	public function test_bundle_fixtures_carry_the_expected_entries() {
+		$bundle_for_option_zero = edd_get_download( self::$bundle_for_option_zero );
+		$bundle_for_all_options = edd_get_download( self::$bundle_for_all_options );
+
+		$this->assertSame( 'bundle', $bundle_for_option_zero->type );
+		$this->assertSame( array( self::$download_id . '_0' ), array_values( $bundle_for_option_zero->get_bundled_downloads() ) );
+		$this->assertSame( 'bundle', $bundle_for_all_options->type );
+		$this->assertSame( array( (string) self::$download_id ), array_values( $bundle_for_all_options->get_bundled_downloads() ) );
+	}
+
+	/**
+	 * A bundle entry naming one price option is honored only for that option's files.
+	 */
+	public function test_bundle_entry_for_one_option_refuses_another_options_file() {
+		$this->assertFalse( self::grants_access( self::$order_for_bundle_option_zero, 0, 1 ) );
+	}
+
+	/**
+	 * The control: a bundle entry naming one option still delivers that option's files.
+	 */
+	public function test_bundle_entry_for_one_option_delivers_its_own_files() {
+		$this->assertTrue( self::grants_access( self::$order_for_bundle_option_zero, 0, 0 ) );
+		$this->assertTrue( self::grants_access( self::$order_for_bundle_option_zero, 0, 2 ) );
+		$this->assertTrue( self::grants_access( self::$order_for_bundle_option_zero, 0, 3 ) );
+	}
+
+	/**
+	 * A bundle entry naming no price option is the whole product, so every file is delivered.
+	 */
+	public function test_bundle_entry_for_all_options_delivers_every_file() {
+		foreach ( array_keys( self::download()->get_files() ) as $file_key ) {
+			$this->assertTrue( self::grants_access( self::$order_for_bundle_all_options, null, $file_key ) );
+		}
+	}
+
+	/**
+	 * The variable priced bundle fixture: the fixture product is assigned to the Complete option only.
+	 */
+	public function test_variable_priced_bundle_fixture_assigns_the_product_to_one_option() {
+		$this->assertSame( array(), edd_get_bundled_products( self::$bundle_for_complete_option, 0 ) );
+		$this->assertSame( array( (string) self::$download_id ), edd_get_bundled_products( self::$bundle_for_complete_option, 1 ) );
+	}
+
+	/**
+	 * A bundle's purchased price option limits which of its entries the order grants.
+	 */
+	public function test_bundle_option_refuses_a_product_only_another_option_includes() {
+		$this->assertFalse( self::grants_access( self::$order_for_bundle_starter, null, 3 ) );
+	}
+
+	/**
+	 * The control: the option that includes the product still delivers it.
+	 */
+	public function test_bundle_option_delivers_the_products_it_includes() {
+		$this->assertTrue( self::grants_access( self::$order_for_bundle_complete, null, 3 ) );
+	}
+
+	/**
+	 * A bundle is found however many items come before it on the order.
+	 */
+	public function test_bundle_past_the_query_default_limit_delivers_its_files() {
+		$order_id = self::create_order_for_price_id( null, self::$variable_download->ID );
+		for ( $position = 1; $position <= 60; $position++ ) {
+			self::add_order_item( $order_id, 30 === $position ? self::$bundle_for_all_options : self::$variable_download->ID, null );
+		}
+
+		$this->assertTrue( self::grants_access( $order_id, null, 0 ) );
+	}
+
+	/**
 	 * Asks the download boundary whether an order may download one file.
 	 *
 	 * @param int      $order_id The order.
@@ -378,13 +515,15 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 	}
 
 	/**
-	 * A complete order for the fixture product at one price option.
+	 * A complete order for one product at one price option.
 	 *
-	 * @param int|null $price_id The price option the item records.
+	 * @param int|null $price_id   The price option the item records.
+	 * @param int      $product_id The product bought, the fixture product by default.
 	 * @return int The order ID.
 	 */
-	private static function create_order_for_price_id( $price_id ) {
-		$order_id = edd_add_order(
+	private static function create_order_for_price_id( $price_id, $product_id = 0 ) {
+		$product_id = $product_id ? $product_id : self::$download_id;
+		$order_id   = edd_add_order(
 			array(
 				'status'   => 'complete',
 				'email'    => 'entitlement@edd.test',
@@ -393,11 +532,24 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 			)
 		);
 
+		self::add_order_item( $order_id, $product_id, $price_id );
+
+		return $order_id;
+	}
+
+	/**
+	 * Adds a complete item for one product at one price option to an order.
+	 *
+	 * @param int      $order_id   The order.
+	 * @param int      $product_id The product bought.
+	 * @param int|null $price_id   The price option the item records.
+	 */
+	private static function add_order_item( $order_id, $product_id, $price_id ) {
 		edd_add_order_item(
 			array(
 				'order_id'     => $order_id,
-				'product_id'   => self::$download_id,
-				'product_name' => 'Entitlement Fixture',
+				'product_id'   => $product_id,
+				'product_name' => get_the_title( $product_id ),
 				'price_id'     => $price_id,
 				'status'       => 'complete',
 				'quantity'     => 1,
@@ -406,7 +558,48 @@ class VariablePriceEntitlement extends Helpers\Process_Download {
 				'total'        => 20,
 			)
 		);
+	}
 
-		return $order_id;
+	/**
+	 * A published bundle holding one entry.
+	 *
+	 * @param string      $bundled_entry    The entry, as the bundle editor saves it.
+	 * @param string|null $price_assignment The bundle price option the entry is assigned to. Null leaves
+	 *                                      the bundle fixed priced, with no assignments.
+	 * @return int The bundle's ID.
+	 */
+	private static function create_bundle( $bundled_entry, $price_assignment = null ) {
+		$bundle_id = wp_insert_post(
+			array(
+				'post_title'  => 'Entitlement Bundle',
+				'post_type'   => 'download',
+				'post_status' => 'publish',
+			)
+		);
+
+		update_post_meta( $bundle_id, '_edd_product_type', 'bundle' );
+		update_post_meta( $bundle_id, '_edd_bundled_products', array( 1 => $bundled_entry ) );
+		update_post_meta( $bundle_id, 'edd_price', 15 );
+
+		if ( ! is_null( $price_assignment ) ) {
+			update_post_meta( $bundle_id, '_variable_pricing', 1 );
+			update_post_meta(
+				$bundle_id,
+				'edd_variable_prices',
+				array(
+					array(
+						'name'   => 'Starter',
+						'amount' => 10,
+					),
+					array(
+						'name'   => 'Complete',
+						'amount' => 50,
+					),
+				)
+			);
+			update_post_meta( $bundle_id, '_edd_bundled_products_conditions', array( 1 => $price_assignment ) );
+		}
+
+		return $bundle_id;
 	}
 }

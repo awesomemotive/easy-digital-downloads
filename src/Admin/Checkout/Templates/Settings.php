@@ -53,8 +53,7 @@ class Settings implements SubscriberInterface {
 	 */
 	public function add_templates_button( $html, $args ) {
 		// Only add to the purchase_page setting.
-		// Note: The select callback modifies $args['id'] to 'edd_settings[purchase_page]'.
-		if ( empty( $args['id'] ) || 'edd_settings[purchase_page]' !== $args['id'] ) {
+		if ( empty( $args['id'] ) || 'purchase_page' !== $args['id'] ) {
 			return $html;
 		}
 

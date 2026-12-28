@@ -3,7 +3,6 @@
 namespace EDD\Tests\Emails;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
-use EDD\Tests\Helpers\EDD_Helper_Payment;
 
 class AdminOrderNotice extends EDD_UnitTestCase {
 
@@ -166,96 +165,118 @@ class AdminOrderNotice extends EDD_UnitTestCase {
 		$this->assertEquals( '', $email->get_metadata( 'use_customer_reply_to' ) );
 	}
 
-	public function test_reply_to_header_with_customer_setting_enabled() {
-		$payment = EDD_Helper_Payment::create_simple_payment();
-		$order   = edd_get_order( $payment );
+	public function test_reply_to_header_uses_customer_email_when_setting_enabled() {
+		$order = parent::edd()->order->create_and_get( array( 'email' => 'customer@example.org' ) );
 
 		edd_update_email_meta( self::$email->email->id, 'use_customer_reply_to', 1 );
 
-		$admin_notice = new \EDD\Emails\Types\AdminOrderNotice( $order );
-		
-		$reflection = new \ReflectionClass( $admin_notice );
-		$set_headers_method = $reflection->getMethod( 'set_headers' );
-		$set_headers_method->setAccessible( true );
-		$set_headers_method->invoke( $admin_notice );
-
-		$this->assertTrue( has_filter( 'edd_email_headers_array' ) );
-
-		$headers = apply_filters( 'edd_email_headers_array', array(
-			'From'         => 'test@example.com',
-			'Reply-To'     => 'admin@example.com',
-			'Content-Type' => 'text/html; charset=utf-8',
-		) );
-
-		$this->assertEquals( $order->email, $headers['Reply-To'] );
+		$headers = $this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( $order ) );
 
 		edd_delete_email_meta( self::$email->email->id, 'use_customer_reply_to' );
+
+		$this->assertStringContainsString( "Reply-To: customer@example.org\r\n", $headers );
 	}
 
-	public function test_reply_to_header_with_customer_setting_disabled() {
-		$payment = EDD_Helper_Payment::create_simple_payment();
-		$order   = edd_get_order( $payment );
+	public function test_customer_reply_to_does_not_apply_to_later_emails() {
+		$first_order  = parent::edd()->order->create_and_get( array( 'email' => 'first-customer@example.org' ) );
+		$second_order = parent::edd()->order->create_and_get( array( 'email' => 'second-customer@example.org' ) );
 
-		$admin_notice = new \EDD\Emails\Types\AdminOrderNotice( $order );
-		
-		$reflection = new \ReflectionClass( $admin_notice );
-		$set_headers_method = $reflection->getMethod( 'set_headers' );
-		$set_headers_method->setAccessible( true );
-		$set_headers_method->invoke( $admin_notice );
+		edd_update_email_meta( self::$email->email->id, 'use_customer_reply_to', 1 );
 
-		$headers = apply_filters( 'edd_email_headers_array', array(
-			'From'         => 'test@example.com',
-			'Reply-To'     => 'admin@example.com',
-			'Content-Type' => 'text/html; charset=utf-8',
-		) );
+		$this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( $first_order ) );
+		$receipt_headers = $this->get_built_headers( new \EDD\Emails\Types\OrderReceipt( $second_order ) );
 
-		$this->assertEquals( 'admin@example.com', $headers['Reply-To'] );
+		edd_delete_email_meta( self::$email->email->id, 'use_customer_reply_to' );
+
+		$this->assertStringContainsString( $this->get_store_reply_to_header(), $receipt_headers );
+		$this->assertStringNotContainsString( 'first-customer@example.org', $receipt_headers );
 	}
 
-	public function test_reply_to_header_without_customer_email() {
-		$payment = EDD_Helper_Payment::create_simple_payment();
-		$order   = edd_get_order( $payment );
+	public function test_customer_reply_to_is_removed_when_building_headers_throws() {
+		$first_order  = parent::edd()->order->create_and_get( array( 'email' => 'first-customer@example.org' ) );
+		$second_order = parent::edd()->order->create_and_get( array( 'email' => 'second-customer@example.org' ) );
+
+		edd_update_email_meta( self::$email->email->id, 'use_customer_reply_to', 1 );
+
+		$throw_on_headers = static function () {
+			throw new \RuntimeException( 'Header filter failed.' );
+		};
+		add_filter( 'edd_email_headers_array', $throw_on_headers, 20 );
+		try {
+			$this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( $first_order ) );
+			$this->fail( 'Building the notice headers should have thrown.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'Header filter failed.', $e->getMessage() );
+		} finally {
+			remove_filter( 'edd_email_headers_array', $throw_on_headers, 20 );
+		}
+
+		$receipt_headers = $this->get_built_headers( new \EDD\Emails\Types\OrderReceipt( $second_order ) );
+
+		edd_delete_email_meta( self::$email->email->id, 'use_customer_reply_to' );
+
+		$this->assertStringNotContainsString( 'first-customer@example.org', $receipt_headers );
+	}
+
+	public function test_reply_to_header_uses_store_email_when_setting_disabled() {
+		$order = parent::edd()->order->create_and_get( array( 'email' => 'customer@example.org' ) );
+
+		$headers = $this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( $order ) );
+
+		$this->assertStringContainsString( $this->get_store_reply_to_header(), $headers );
+	}
+
+	public function test_reply_to_header_uses_store_email_when_order_has_no_email() {
+		$order = parent::edd()->order->create_and_get( array( 'email' => 'customer@example.org' ) );
 		edd_update_order( $order->id, array( 'email' => '' ) );
 		$order = edd_get_order( $order->id );
 
 		edd_update_email_meta( self::$email->email->id, 'use_customer_reply_to', 1 );
 
-		$admin_notice = new \EDD\Emails\Types\AdminOrderNotice( $order );
-		
-		$reflection = new \ReflectionClass( $admin_notice );
-		$set_headers_method = $reflection->getMethod( 'set_headers' );
-		$set_headers_method->setAccessible( true );
-		$set_headers_method->invoke( $admin_notice );
-
-		$headers = apply_filters( 'edd_email_headers_array', array(
-			'From'         => 'test@example.com',
-			'Reply-To'     => 'admin@example.com',
-			'Content-Type' => 'text/html; charset=utf-8',
-		) );
-
-		$this->assertEquals( 'admin@example.com', $headers['Reply-To'] );
+		$headers = $this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( $order ) );
 
 		edd_delete_email_meta( self::$email->email->id, 'use_customer_reply_to' );
+
+		$this->assertStringContainsString( $this->get_store_reply_to_header(), $headers );
 	}
 
-	public function test_reply_to_header_with_null_order() {
+	public function test_reply_to_header_uses_store_email_without_order() {
 		edd_update_email_meta( self::$email->email->id, 'use_customer_reply_to', 1 );
 
-		$admin_notice = new \EDD\Emails\Types\AdminOrderNotice( false );
-		
-		$reflection = new \ReflectionClass( $admin_notice );
-		$set_headers_method = $reflection->getMethod( 'set_headers' );
-		$set_headers_method->setAccessible( true );
-		$set_headers_method->invoke( $admin_notice );
-
-		$headers = apply_filters( 'edd_email_headers_array', array(
-			'From'         => 'test@example.com',
-			'Reply-To'     => 'admin@example.com',
-			'Content-Type' => 'text/html; charset=utf-8',
-		) );
-
-		$this->assertEquals( 'admin@example.com', $headers['Reply-To'] );
+		$headers = $this->get_built_headers( new \EDD\Emails\Types\AdminOrderNotice( false ) );
 
 		edd_delete_email_meta( self::$email->email->id, 'use_customer_reply_to' );
+
+		$this->assertStringContainsString( $this->get_store_reply_to_header(), $headers );
+	}
+
+	/**
+	 * Builds an email's headers and returns them.
+	 *
+	 * @param \EDD\Emails\Types\Email $email The email to build headers for.
+	 * @return string
+	 */
+	private function get_built_headers( $email ) {
+		$reflection = new \ReflectionClass( $email );
+
+		$set_headers = $reflection->getMethod( 'set_headers' );
+		$set_headers->setAccessible( true );
+		$set_headers->invoke( $email );
+
+		$headers = $reflection->getProperty( 'headers' );
+		$headers->setAccessible( true );
+
+		return $headers->getValue( $email );
+	}
+
+	/**
+	 * Gets the Reply-To header line every email carries by default.
+	 *
+	 * @return string
+	 */
+	private function get_store_reply_to_header() {
+		$store_from_address = ( new \EDD\Emails\Base() )->get_from_address();
+
+		return "Reply-To: {$store_from_address}\r\n";
 	}
 }

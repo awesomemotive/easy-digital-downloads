@@ -14,8 +14,10 @@ namespace EDD\Gateways\PayPal;
 
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use EDD\Discounts\CompletionHold;
 use EDD\Gateways\PayPal;
 use EDD\Gateways\PayPal\V3\Onboarding;
+use EDD\Orders\HoldReason;
 
 /**
  * IPN class.
@@ -509,7 +511,7 @@ class IPN {
 			return;
 		}
 		$order = edd_get_order( $order_id );
-		if ( ! $order || 'on_hold' === $order->status ) {
+		if ( ! HoldReason::can_record_dispute( $order ) ) {
 			return;
 		}
 		$dispute_id = ! empty( $this->posted['case_id'] ) ? $this->posted['case_id'] : false;
@@ -818,8 +820,9 @@ class IPN {
 					),
 				)
 			);
-			// The order may already be on hold. If not, we need to record the dispute.
-			if ( 'on_hold' !== $order->status && empty( edd_get_order_hold_reason( $order->id ) ) ) {
+			// Record the dispute unless one already is; a discount hold reason, held or completed, means none is recorded yet.
+			$no_dispute = 'on_hold' !== $order->status && empty( edd_get_order_hold_reason( $order->id ) );
+			if ( $no_dispute || CompletionHold::has_discount_hold_reason( $order->id ) ) {
 				$reason = ! empty( $this->posted['reason_code'] ) ? $this->posted['reason_code'] : '';
 				edd_record_order_dispute( $order->id, '', $reason );
 			}

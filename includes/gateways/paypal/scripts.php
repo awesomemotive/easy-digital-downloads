@@ -61,13 +61,12 @@ function register_js( $force_load = false ) {
 	// Fetch SDK token early so we can decide whether to load Fastlane in the SDK URL.
 	$client_token      = '';
 	$is_checkout       = edd_is_checkout() || $force_load;
-	$has_vaulting      = get_option( "edd_paypal_{$mode}_vaulting_available", false );
-	$fastlane_enabled  = $has_vaulting && PaymentMethods::is_enabled( 'fastlane', true );
+	$fastlane_enabled  = PaymentMethods::is_capability_method_active( 'fastlane' );
 	$venmo_enabled     = PaymentMethods::is_enabled( 'venmo', true );
 	$pay_later_enabled = PaymentMethods::is_enabled( 'pay_later', true );
 	$card_enabled      = PaymentMethods::is_enabled( 'card', PaymentMethods::default_state( 'card' ) );
 
-	$unbranded_card_enabled = PaymentMethods::is_enabled( 'unbranded_card', PaymentMethods::default_state( 'unbranded_card' ) );
+	$unbranded_card_enabled = PaymentMethods::is_capability_method_active( 'unbranded_card' );
 	// Apple Pay needs a verifiable public domain and a sandbox-iCloud device,
 	// neither of which exists in dev/test, so gate it off there. Mirrors
 	// `DomainSubscriber::should_verify()`.

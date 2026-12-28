@@ -14,12 +14,20 @@
  * @link https://stripe.com/docs/payments/intents
  * @since 2.7.0
  *
- * @param array $purchase_data {
- *   Purchase form data.
- *
- * }
+ * @param array $purchase_data Purchase form data.
+ * @throws \EDD_Stripe_Gateway_Exception If the purchase cannot be processed; caught here and sent as a JSON error.
  */
 function edds_process_purchase_form( $purchase_data ) {
+	if ( ! \EDD\Gateways\Nonce::verify( $purchase_data ) ) {
+		edd_debug_log( 'EDD Stripe: Gateway nonce verification failed.' );
+
+		return wp_send_json_error(
+			array(
+				'message' => esc_html__( 'Error processing purchase. Please reload the page and try again.', 'easy-digital-downloads' ),
+			)
+		);
+	}
+
 	// Catch a straight to gateway request.
 	// Remove the error set by the "gateway mismatch" and allow the redirect.
 	if ( isset( $_REQUEST['edd_action'] ) && 'straight_to_gateway' === $_REQUEST['edd_action'] ) {
@@ -836,9 +844,11 @@ function edds_create_payment() {
 		}
 
 		EDD\Gateways\Stripe\Checkout\Validation::intent_status( $intent );
+		EDD\Gateways\Stripe\Checkout\Validation::intent_unsettled( $intent );
 
 		// Validate intent amount matches purchase total.
 		EDD\Gateways\Stripe\Checkout\Validation::intent_amount( $intent, $purchase_data['price'] );
+		EDD\Gateways\Stripe\Checkout\Validation::setup_intent_preapproval( $intent );
 
 		$payment_data = array(
 			'price'        => $purchase_data['price'],
@@ -1048,61 +1058,101 @@ function edds_complete_payment() {
 			);
 		}
 
-		if ( 'setup_intent' !== $intent['object'] ) {
-			// Use latest_charge instead of charges->data for API version compatibility.
-			$charge_id = ! empty( $intent['latest_charge'] ) ? sanitize_text_field( $intent['latest_charge'] ) : '';
-
-			if ( ! empty( $charge_id ) ) {
-				$payment->add_note( 'Stripe Charge ID: ' . $charge_id );
-				$payment->transaction_id = sanitize_text_field( $charge_id );
-			}
+		// Serializes completions of one intent, so the settled check below sees an overlapping completion's save.
+		$lock     = new EDD\Gateways\Stripe\Checkout\CompletionLock( $intent->id );
+		$has_lock = $lock->acquire_within( EDD\Gateways\Stripe\Checkout\CompletionLock::WAIT );
+		if ( $has_lock ) {
+			// Sending the response exits, so release the lock at shutdown.
+			register_shutdown_function( array( $lock, 'release' ) );
 		}
 
-		// Mark payment as Preapproved.
-		if ( edds_is_preapprove_enabled() ) {
-			$payment->status = 'preapproval';
+		// The request that held the lock may have completed this order since it was loaded, and the cached copy would not show it.
+		wp_cache_delete( $payment->ID, 'edd-orders' );
+		wp_cache_delete( $payment->ID, 'edd_order_meta' );
+		$payment = edd_get_payment( $payment->ID );
 
-			// Complete payment and transition the Transaction ID to the actual Charge ID.
-		} else {
-			$payment->status = 'publish';
-		}
+		EDD\Gateways\Stripe\Checkout\Validation::intent_unsettled( $intent, (int) $payment->ID );
 
-		if ( $payment->save() ) {
-			// The save succeeds even when the order is held for its discount instead of completed.
-			if ( ! \EDD\Discounts\CompletionHold::holds( $payment->ID ) ) {
-				/**
-				 * Allows further processing after a payment is completed.
-				 *
-				 * Sends back just the Intent ID to avoid needing always retrieve
-				 * the intent in this step, which has been transformed via JSON,
-				 * and is no longer a \Stripe\PaymentIntent
-				 *
-				 * @since 2.7.0
-				 *
-				 * @param \EDD_Payment $payment   EDD Payment.
-				 * @param string       $intent_id Stripe Intent ID.
-				 */
-				do_action( 'edds_payment_complete', $payment, $intent['id'] );
-			}
-
-			// Empty cart.
-			edd_empty_cart();
-
+		$is_settled = EDD\Gateways\Stripe\Checkout\Complete::is_settled_status( $payment->status );
+		if ( EDD\Gateways\Stripe\Checkout\Complete::is_order_reversed( $payment->ID, $payment->status ) || ( ! $has_lock && $is_settled ) ) {
 			return wp_send_json_success(
 				array(
 					'payment' => $payment,
 					'intent'  => $intent,
 				)
 			);
-		} else {
-			throw new \EDD_Stripe_Gateway_Exception(
+		}
+
+		if ( ! $has_lock ) {
+			// Not a gateway exception, so a turned-away request never counts toward the card error limit.
+			throw new \EDD\Gateways\Stripe\Exceptions\CompletionInProgress(
 				esc_html__(
-					'An error occurred, but your payment may have gone through. Please contact the site administrator.',
+					'Error 1010: Your payment is still being processed. Please do not submit your purchase again.',
 					'easy-digital-downloads'
-				),
-				'Unable to update payment record to completion.'
+				)
 			);
 		}
+
+		if ( ! $is_settled ) {
+			if ( 'setup_intent' !== $intent['object'] ) {
+				// Use latest_charge instead of charges->data for API version compatibility.
+				$charge_id = ! empty( $intent['latest_charge'] ) ? sanitize_text_field( $intent['latest_charge'] ) : '';
+
+				if ( ! empty( $charge_id ) ) {
+					$payment->add_note( 'Stripe Charge ID: ' . $charge_id );
+					$payment->transaction_id = sanitize_text_field( $charge_id );
+				}
+			}
+
+			// Mark payment as Preapproved.
+			if ( edds_is_preapprove_enabled() ) {
+				$payment->status = 'preapproval';
+
+				// Complete payment and transition the Transaction ID to the actual Charge ID.
+			} else {
+				$payment->status = 'publish';
+			}
+
+			if ( ! $payment->save() ) {
+				throw new \EDD_Stripe_Gateway_Exception(
+					esc_html__(
+						'An error occurred, but your payment may have gone through. Please contact the site administrator.',
+						'easy-digital-downloads'
+					),
+					'Unable to update payment record to completion.'
+				);
+			}
+		}
+
+		// An order the webhook completed still owes this hook, once; one held for its discount owes nothing yet.
+		$is_held = 'on_hold' === edd_get_order( $payment->ID )->status;
+		if ( ! $is_held && ! edd_get_order_meta( $payment->ID, EDD\Gateways\Stripe\Checkout\Complete::LEGACY_HOOK_META, true ) ) {
+			/**
+			 * Allows further processing after a payment is completed.
+			 *
+			 * Sends back just the Intent ID to avoid needing always retrieve
+			 * the intent in this step, which has been transformed via JSON,
+			 * and is no longer a \Stripe\PaymentIntent
+			 *
+			 * @since 2.7.0
+			 *
+			 * @param \EDD_Payment $payment   EDD Payment.
+			 * @param string       $intent_id Stripe Intent ID.
+			 */
+			do_action( 'edds_payment_complete', $payment, $intent['id'] );
+
+			edd_update_order_meta( $payment->ID, EDD\Gateways\Stripe\Checkout\Complete::LEGACY_HOOK_META, 1 );
+		}
+
+		// Empty cart.
+		edd_empty_cart();
+
+		return wp_send_json_success(
+			array(
+				'payment' => $payment,
+				'intent'  => $intent,
+			)
+		);
 
 		// Catch gateway processing errors.
 	} catch ( \EDD_Stripe_Gateway_Exception $e ) {

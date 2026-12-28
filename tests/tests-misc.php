@@ -16,6 +16,13 @@ class Misc extends EDD_UnitTestCase {
 	protected static $download;
 
 	/**
+	 * The request keys the IP tests write, as they were found. Null means the key was absent.
+	 *
+	 * @var array
+	 */
+	private $original_server = array();
+
+	/**
 	 * Set up fixtures once.
 	 */
 	public static function setUpBeforeClass(): void {
@@ -27,6 +34,14 @@ class Misc extends EDD_UnitTestCase {
 	public function tearDown(): void {
 		wp_set_current_user( 0 );
 		EDD()->session->set( 'edd_purchase', null );
+
+		foreach ( $this->original_server as $key => $value ) {
+			if ( is_null( $value ) ) {
+				unset( $_SERVER[ $key ] );
+			} else {
+				$_SERVER[ $key ] = $value;
+			}
+		}
 
 		parent::tearDown();
 	}
@@ -74,25 +89,46 @@ class Misc extends EDD_UnitTestCase {
 		$this->assertFalse( edd_string_is_image_url( 'php' ) );
 	}
 
-	public function test_get_ip() {
-		$this->assertEquals( '127.0.0.1', edd_get_ip() );
+	public function test_string_is_image_url_accepts_avif() {
+		$this->assertTrue( edd_string_is_image_url( 'avif' ) );
+		$this->assertTrue( edd_string_is_image_url( 'https://example.org/wp-content/uploads/edd/2026/11/photo.avif' ) );
+		$this->assertFalse( edd_string_is_image_url( 'photo.avif.php' ) );
+	}
 
-		$_SERVER['REMOTE_ADDR'] = '172.217.6.46';
+	public function test_htaccess_rules_allow_avif_images() {
+		$rules = edd_get_htaccess_rules( 'direct' );
+
+		$this->assertStringContainsString( '|avif)$\'>', $rules );
+	}
+
+	public function test_get_file_ctype_returns_image_avif_for_avif() {
+		// wp_is_mobile() replaces the type for mobile user agents, so the request carries none.
+		foreach ( array( 'HTTP_USER_AGENT', 'HTTP_SEC_CH_UA_MOBILE' ) as $key ) {
+			if ( ! array_key_exists( $key, $this->original_server ) ) {
+				$this->original_server[ $key ] = $_SERVER[ $key ] ?? null;
+			}
+			unset( $_SERVER[ $key ] );
+		}
+
+		$this->assertEquals( 'image/avif', edd_get_file_ctype( 'avif' ) );
+	}
+
+	public function test_get_ip_returns_remote_addr_without_a_forwarded_header() {
+		$this->set_request_ip( '172.217.6.46' );
+
 		$this->assertEquals( '172.217.6.46', edd_get_ip() );
-
-		$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 	}
 
-	public function test_get_ip_reverse_proxies() {
-		$_SERVER['HTTP_X_FORWARDED_FOR'] = '123.123.123.123, 10.0.0.2';
+	public function test_get_ip_skips_trusted_hops_behind_a_loopback_proxy() {
+		$this->set_request_ip( '127.0.0.1', '123.123.123.123, 10.0.0.2' );
+
 		$this->assertEquals( '123.123.123.123', edd_get_ip() );
-		unset($_SERVER['HTTP_X_FORWARDED_FOR']);
 	}
 
-	public function test_get_ip_reverse_proxy() {
-		$_SERVER['HTTP_X_FORWARDED_FOR'] = '123.123.123.123';
+	public function test_get_ip_honors_a_single_forwarded_address_from_a_loopback_proxy() {
+		$this->set_request_ip( '127.0.0.1', '123.123.123.123' );
+
 		$this->assertEquals( '123.123.123.123', edd_get_ip() );
-		unset($_SERVER['HTTP_X_FORWARDED_FOR']);
 	}
 
 
@@ -155,7 +191,7 @@ class Misc extends EDD_UnitTestCase {
 	 * @covers ::edd_get_symlink_dir
 	 */
 	public function test_get_symlink_url() {
-		$this->assertEquals( 'http://example.org/wp-content/uploads/edd/symlinks', edd_get_symlink_url() );
+		$this->assertEquals( trailingslashit( wp_upload_dir()['baseurl'] ) . 'edd/symlinks', edd_get_symlink_url() );
 	}
 
 	public function test_use_skus() {
@@ -744,5 +780,23 @@ class Misc extends EDD_UnitTestCase {
 
 	private function delete_test_file( $full_file_path ) {
 		unlink( $full_file_path );
+	}
+
+	/**
+	 * Sets the connecting address and forwarded header for this test only.
+	 *
+	 * @param string      $remote_addr   The address the web server saw.
+	 * @param string|null $forwarded_for The X-Forwarded-For value, or null to leave it absent.
+	 */
+	private function set_request_ip( $remote_addr, $forwarded_for = null ) {
+		foreach ( array( 'REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP', 'HTTP_CF_CONNECTING_IP' ) as $key ) {
+			$this->original_server[ $key ] = $_SERVER[ $key ] ?? null;
+			unset( $_SERVER[ $key ] );
+		}
+
+		$_SERVER['REMOTE_ADDR'] = $remote_addr;
+		if ( ! is_null( $forwarded_for ) ) {
+			$_SERVER['HTTP_X_FORWARDED_FOR'] = $forwarded_for;
+		}
 	}
 }

@@ -14,6 +14,7 @@
 namespace EDD\Tests\Stripe\Admin;
 
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
+use EDD\Tests\Stripe\StubHttpClient;
 use EDD\Gateways\Stripe\Admin\Disconnect\Confirmation;
 use EDD\Gateways\Stripe\Admin\Disconnect\Deauthorize;
 use EDD\Gateways\Stripe\Admin\Disconnect\Notices;
@@ -1771,7 +1772,7 @@ class Disconnect extends EDD_UnitTestCase {
 	public function test_the_account_info_disconnect_button_opens_the_dialog_for_a_revocable_store() {
 		$message = json_decode( $this->account_info_response( false ), true )['data']['message'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $message, 'The button survives the allowlist.' );
+		$this->assert_disconnect_button_opens_dialog( $message, 'The button survives the allowlist.' );
 	}
 
 	/**
@@ -1782,7 +1783,7 @@ class Disconnect extends EDD_UnitTestCase {
 
 		$message = json_decode( $this->account_info_response( false ), true )['data']['message'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $message, 'Every Disconnect button has a dialog to open.' );
+		$this->assert_disconnect_button_opens_dialog( $message, 'Every Disconnect button has a dialog to open.' );
 		$this->assertStringNotContainsString( 'edds-stripe-disconnect=1', $message, 'The disconnect URL is only in the dialog.' );
 	}
 
@@ -1793,7 +1794,7 @@ class Disconnect extends EDD_UnitTestCase {
 		$response = json_decode( $this->account_info_response( false, 'actions' ), true );
 		$markup   = $response['data']['actions'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $markup );
+		$this->assert_disconnect_button_opens_dialog( $markup );
 	}
 
 	/**
@@ -1803,7 +1804,7 @@ class Disconnect extends EDD_UnitTestCase {
 		$response = json_decode( $this->account_info_response( false, 'dev' ), true );
 		$markup   = $response['data']['message'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $markup );
+		$this->assert_disconnect_button_opens_dialog( $markup );
 	}
 
 	/**
@@ -1813,7 +1814,7 @@ class Disconnect extends EDD_UnitTestCase {
 		$response = json_decode( $this->account_info_response( false, 'auth' ), true );
 		$markup   = $response['data']['message'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $markup );
+		$this->assert_disconnect_button_opens_dialog( $markup );
 	}
 
 	/**
@@ -1823,7 +1824,7 @@ class Disconnect extends EDD_UnitTestCase {
 		$response = json_decode( $this->account_info_response( false, 'general' ), true );
 		$markup   = $response['data']['message'] ?? '';
 
-		$this->assertStringContainsString( '<button type="button" class="button-link" data-dialog-id="edds-stripe-disconnect-dialog">', $markup );
+		$this->assert_disconnect_button_opens_dialog( $markup );
 	}
 
 	/**
@@ -2076,17 +2077,7 @@ class Disconnect extends EDD_UnitTestCase {
 
 		if ( in_array( $scenario, array( 'dev', 'actions' ), true ) ) {
 			\EDD\Vendor\Stripe\ApiRequestor::setHttpClient(
-				new class( $account ) implements \EDD\Vendor\Stripe\HttpClient\ClientInterface {
-					private $account;
-
-					public function __construct( array $account ) {
-						$this->account = $account;
-					}
-
-					public function request( $method, $abs_url, $headers, $params, $has_file ) {
-						return array( wp_json_encode( $this->account ), 200, array() );
-					}
-				}
+				new StubHttpClient( $account )
 			);
 		} else {
 			add_action( 'edds_pre_stripe_api_request', $reject_the_key );
@@ -2214,5 +2205,26 @@ class Disconnect extends EDD_UnitTestCase {
 				)
 			),
 		);
+	}
+
+	/**
+	 * Asserts the markup has a Disconnect button that opens the confirmation dialog.
+	 *
+	 * @param string $markup  The rendered markup.
+	 * @param string $message Optional failure message.
+	 */
+	private function assert_disconnect_button_opens_dialog( $markup, $message = '' ) {
+		$processor = new \WP_HTML_Tag_Processor( $markup );
+		$found     = false;
+		while ( $processor->next_tag( 'button' ) ) {
+			if ( Confirmation::DIALOG_ID === $processor->get_attribute( 'data-dialog-id' ) ) {
+				$found = true;
+				break;
+			}
+		}
+
+		$this->assertTrue( $found, $message ?: 'The markup has a button that opens the dialog.' );
+		$this->assertSame( 'button', $processor->get_attribute( 'type' ), 'The button cannot submit the settings form.' );
+		$this->assertTrue( $processor->has_class( 'button-link' ) );
 	}
 }

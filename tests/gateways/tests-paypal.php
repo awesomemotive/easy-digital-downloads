@@ -248,6 +248,24 @@ class PayPalCommerce extends EDD_UnitTestCase {
 		$this->assertEquals( 'complete', $order->status );
 	}
 
+	public function test_payment_capture_completed_for_a_sub_cent_order_total_marks_payment_complete() {
+		$keep_four_decimals = function () {
+			return 4;
+		};
+		add_filter( 'edd_sanitize_amount_decimals', $keep_four_decimals );
+		edd_update_order( $this->order->id, array( 'total' => 120.004 ) );
+		remove_filter( 'edd_sanitize_amount_decimals', $keep_four_decimals );
+		$this->assertSame( '120.004000000', edd_get_order( $this->order->id )->total );
+
+		$event = new Payment_Capture_Completed( $this->build_rest_request( $this->get_payment_capture_completed_payload( array(
+			'amount'        => 120,
+			'currency_code' => 'USD'
+		) ) ) );
+		$event->handle();
+
+		$this->assertEquals( 'complete', edd_get_order( $this->order->id )->status );
+	}
+
 	/**
 	 * @covers \EDD\Gateways\PayPal\Webhooks\Events\Payment_Capture_Completed::handle
 	 */

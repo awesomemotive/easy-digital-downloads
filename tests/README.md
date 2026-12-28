@@ -66,11 +66,11 @@ Requirements:
 - `jq` (macOS: `brew install jq` · Linux: `apt-get install jq` · Windows: `choco install jq` · or https://jqlang.github.io/jq/download/)
 - Docker
 
-The cell lists are defined in `tests/phpunit-matrix.json`, which is the authoritative source (CI's set-matrix job reads it directly). Each cell is a PHP version, a WordPress version, and a multisite flag (`ms`). The available lists are `pr` (default), `full`, and `coverage` — see the JSON for the exact cells in each.
+The cell lists are defined in `tests/phpunit-matrix.json`, which is the authoritative source (CI's set-matrix job reads it directly). Each cell is a PHP version, a WordPress version, and a multisite flag (`ms`). The available lists are `pr` (default), `full`, `nightly`, and `coverage` — see the JSON for the exact cells in each.
 
 Running the script with no options runs the default (`pr`) matrix list. To run a matrix list:
 ```bash
-# Default (pr) matrix — 4 cells
+# Default (pr) matrix — 2 cells
 bin/run-phpunit-matrix.sh
 
 # Same as above, explicit --matrix flag
@@ -79,10 +79,10 @@ bin/run-phpunit-matrix.sh --matrix
 # Same as above, explicit list name
 bin/run-phpunit-matrix.sh --matrix=pr
 
-# Full 5-cell matrix
+# Full 4-cell matrix
 bin/run-phpunit-matrix.sh --matrix=full
 
-# Coverage list (PHP 8.0 / WP 6.7)
+# Coverage list (PHP 8.4 / WP latest)
 bin/run-phpunit-matrix.sh --matrix=coverage
 ```
 

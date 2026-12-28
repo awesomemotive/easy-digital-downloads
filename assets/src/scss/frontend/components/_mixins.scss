@@ -1,0 +1,66 @@
+/**
+ * The store's button color, read where it is used: a custom property defined
+ * on `:root` would not see a value set further down the tree.
+ */
+$accent: var(--edd-button-bg, var(--edd-blocks-button-background, #2271b1));
+$accent-text: var(--edd-button-text, var(--edd-blocks-button-text, #fff));
+
+/**
+ * The accent pulled toward the text color, so a pale store color still shows
+ * against the page as a focus indicator.
+ */
+$focus-color: color-mix(in srgb, #{$accent} 40%, currentcolor);
+
+/**
+ * Keyboard focus indicator for themed controls.
+ */
+@mixin focus-ring($offset: 2px) {
+	outline: 2px solid currentcolor;
+	outline-offset: $offset;
+
+	// In @supports so the minifier cannot merge away the currentcolor fallback.
+	@supports (color: color-mix(in srgb, red, red)) {
+		outline-color: $focus-color;
+	}
+}
+
+/**
+ * Keyboard focus indicator drawn inside a filled button, in its text color.
+ *
+ * Outside the button the ring would sit on the page, where the button's text
+ * color (white on the named colors) can vanish.
+ */
+@mixin focus-ring-inset {
+	outline: 2px solid currentcolor;
+	outline-offset: -4px;
+}
+
+/**
+ * Field appearance, shared by core's inputs and the block forms.
+ *
+ * The font is inherited because form controls otherwise use the browser's
+ * smaller control font. The fixed line height and the select's minimum height
+ * keep text fields and selects one height, close to the Stripe card fields.
+ * The background and text follow the page, so a field reads on a dark theme;
+ * the border passes 3:1 on white and on a dark page.
+ */
+@mixin field {
+	padding: var(--edd-input-padding, 8px 12px);
+	font: inherit;
+	line-height: 1.5;
+	background: var(--edd-input-bg, transparent);
+	color: var(--edd-input-text, inherit);
+	border: var(--edd-input-border-width, 1px) var(--edd-input-border-style, solid) var(--edd-input-border-color, #8c8c8c);
+	border-radius: var(--edd-input-border-radius, 4px);
+
+	// Browsers size a select from its font, not its line height.
+	&:where(select) {
+		min-height: calc(1.5em + 18px);
+	}
+
+	// Some browsers draw the option list from the select's colors, and a transparent select has none.
+	:where(option) {
+		background: Canvas;
+		color: CanvasText;
+	}
+}

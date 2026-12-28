@@ -270,37 +270,48 @@ function edd_update_cart_button() {
 function edd_display_cart_messages() {
 	$messages = EDD()->session->get( 'edd_cart_messages' );
 
-	if ( $messages ) {
-		foreach ( $messages as $message_id => $message ) {
+	if ( empty( $messages ) ) {
+		return;
+	}
 
-			// Try and detect what type of message this is.
-			if ( strpos( strtolower( $message ), 'error' ) ) {
-				$type = 'error';
-			} elseif ( strpos( strtolower( $message ), 'success' ) ) {
-				$type = 'success';
-			} else {
-				$type = 'info';
-			}
+	// A non-array value cannot be rendered; clear it so it is not re-saved every request.
+	if ( ! is_array( $messages ) ) {
+		EDD()->session->set( 'edd_cart_messages', null );
+		return;
+	}
 
-			$classes = apply_filters(
-				'edd_' . $type . '_class',
-				array(
-					'edd_errors',
-					'edd-alert',
-					'edd-alert-' . $type,
-				)
-			);
+	foreach ( $messages as $message_id => $message ) {
 
-			echo '<div class="' . implode( ' ', $classes ) . '">';
-				// Loop message codes and display messages.
-					echo '<p class="edd_error" id="edd_msg_' . $message_id . '">' . $message . '</p>';
-			echo '</div>';
-
+		if ( ! is_string( $message ) ) {
+			continue;
 		}
 
-		// Remove all of the cart saving messages.
-		EDD()->session->set( 'edd_cart_messages', null );
+		// Try and detect what type of message this is.
+		if ( strpos( strtolower( $message ), 'error' ) ) {
+			$type = 'error';
+		} elseif ( strpos( strtolower( $message ), 'success' ) ) {
+			$type = 'success';
+		} else {
+			$type = 'info';
+		}
+
+		$classes = apply_filters(
+			'edd_' . $type . '_class',
+			array(
+				'edd_errors',
+				'edd-alert',
+				'edd-alert-' . $type,
+			)
+		);
+
+		echo '<div class="' . esc_attr( implode( ' ', $classes ) ) . '">';
+		echo '<p class="edd_error" id="' . esc_attr( 'edd_msg_' . $message_id ) . '">' . wp_kses( $message, \EDD\Utils\Messages::ALLOWED_TAGS ) . '</p>';
+		echo '</div>';
+
 	}
+
+	// Remove all of the cart saving messages.
+	EDD()->session->set( 'edd_cart_messages', null );
 }
 add_action( 'edd_before_checkout_cart', 'edd_display_cart_messages' );
 

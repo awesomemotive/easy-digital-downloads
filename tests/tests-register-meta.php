@@ -1,6 +1,7 @@
 <?php
 namespace EDD\Tests;
 
+use EDD\Downloads\Files;
 use EDD\Tests\PHPUnit\EDD_UnitTestCase;
 use \EDD_Register_Meta;
 /**
@@ -122,6 +123,88 @@ class Tests_Register_Meta extends EDD_UnitTestCase {
 		$this->assertEquals( 2, count( $sanitized ) );
 		$this->assertEquals( 'file2.zip', $sanitized[1]['file'] );
 		$this->assertEquals( 'File 3', $sanitized[2]['name'] );
+	}
+
+	/**
+	 * A file value keeps its percent-encoded sequences.
+	 */
+	public function test_sanitize_files_keeps_percent_encoded_sequences() {
+		$encoded_values = array(
+			'https://files.example.com/Solution%20Manual.zip',
+			'https://files.example.com/C%2B%2B%20Primer%20%285th%29.pdf',
+			'https://files.example.com/%D8%AD%D9%84%20%D8%AA%D9%85%D8%B1%DB%8C%D9%86.zip',
+		);
+
+		foreach ( $encoded_values as $encoded_value ) {
+			$sanitized = $this->meta_handler->sanitize_files( array( array( 'file' => $encoded_value ) ) );
+
+			$this->assertSame( $encoded_value, $sanitized[0]['file'] );
+		}
+	}
+
+	/**
+	 * A file value that is not a string is stored as nothing.
+	 */
+	public function test_sanitize_files_stores_nothing_for_a_file_value_that_is_not_a_string() {
+		$sanitized = $this->meta_handler->sanitize_files(
+			array(
+				array(
+					'file' => array( 'x' ),
+					'name' => 'Product',
+				),
+			)
+		);
+
+		$this->assertSame( '', $sanitized[0]['file'] );
+	}
+
+	/**
+	 * Whitespace inside a file value collapses to one space.
+	 */
+	public function test_sanitize_files_collapses_whitespace_inside_the_file_value() {
+		$sanitized = $this->meta_handler->sanitize_files( array( array( 'file' => "a\t\nb.zip" ) ) );
+
+		$this->assertSame( 'a b.zip', $sanitized[0]['file'] );
+	}
+
+	/**
+	 * A file value loses any markup it carries.
+	 */
+	public function test_sanitize_files_strips_markup_from_the_file_value() {
+		$sanitized = $this->meta_handler->sanitize_files( array( array( 'file' => '<b>https://files.example.com/manual.zip</b>' ) ) );
+
+		$this->assertSame( 'https://files.example.com/manual.zip', $sanitized[0]['file'] );
+	}
+
+	/**
+	 * A file value that is not valid UTF-8 is stored as nothing.
+	 */
+	public function test_sanitize_reference_returns_nothing_for_invalid_utf8() {
+		$this->assertSame( '', Files::sanitize_reference( "https://files.example.com/\xC3\x28.zip" ) );
+	}
+
+	/**
+	 * A lone less-than sign in a file value is kept as an entity.
+	 */
+	public function test_sanitize_reference_keeps_a_lone_less_than_sign_as_an_entity() {
+		$this->assertSame( 'file&lt;name.zip', Files::sanitize_reference( 'file<name.zip' ) );
+	}
+
+	/**
+	 * A less-than sign before a newline does not become a tag once the newline collapses.
+	 */
+	public function test_sanitize_reference_does_not_join_a_less_than_sign_to_the_text_after_a_newline() {
+		$sanitized = Files::sanitize_reference( "file<\nb>name.zip" );
+
+		$this->assertStringNotContainsString( '<', $sanitized );
+		$this->assertSame( $sanitized, wp_strip_all_tags( $sanitized ), 'No tag survives.' );
+	}
+
+	/**
+	 * An encoded percent sign followed by an encoded space stays literal.
+	 */
+	public function test_sanitize_reference_keeps_an_encoded_percent_sign_before_an_encoded_space_literal() {
+		$this->assertSame( 'a%25%20b.zip', Files::sanitize_reference( 'a%25%20b.zip' ) );
 	}
 
 	/**
