@@ -128,6 +128,15 @@ class Colors extends EDD_UnitTestCase {
 	}
 
 	/**
+	 * The higher-contrast text color switches between these adjacent grays.
+	 */
+	public function test_get_readable_text_color_compares_contrast_on_midtones() {
+		$this->assertSame( '#ffffff', Utility::get_readable_text_color( '#757575' ) );
+		$this->assertSame( '#000000', Utility::get_readable_text_color( '#767676' ) );
+		$this->assertSame( '#000000', Utility::get_readable_text_color( '#428bca' ) );
+	}
+
+	/**
 	 * Test get_readable_text_color with a medium blue background.
 	 *
 	 * @since 3.5.3
@@ -383,8 +392,8 @@ class Colors extends EDD_UnitTestCase {
 	public function test_get_readable_text_color_with_css_name() {
 		$text_color = Utility::get_readable_text_color( 'blue' );
 
-		// blue is dark, so should return white text.
-		$this->assertSame( '#ffffff', $text_color );
+		// The blue preset (#428bca) has higher contrast with black text.
+		$this->assertSame( '#000000', $text_color );
 	}
 
 	/**
