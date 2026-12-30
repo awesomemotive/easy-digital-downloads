@@ -144,7 +144,7 @@ class ComponentsAssets extends EDD_UnitTestCase {
 
 		Components::register();
 
-		$this->assertSame( 'body{--edd-blocks-button-background:#5cb85c;--edd-blocks-button-text:#ffffff;}', $this->get_inline_style() );
+		$this->assertSame( 'body{--edd-blocks-button-background:#5cb85c;--edd-blocks-button-text:#000000;}', $this->get_inline_style() );
 	}
 
 	/**

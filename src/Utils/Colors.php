@@ -174,8 +174,11 @@ class Colors {
 
 		$luminance = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
 
-		// Return white for dark backgrounds, black for light backgrounds.
-		return ( $luminance > 0.5 ) ? '#000000' : '#ffffff';
+		// Compare contrast ratios against black (luminance 0) and white (luminance 1).
+		$black_contrast = ( $luminance + 0.05 ) / 0.05;
+		$white_contrast = 1.05 / ( $luminance + 0.05 );
+
+		return ( $black_contrast > $white_contrast ) ? '#000000' : '#ffffff';
 	}
 
 	/**
