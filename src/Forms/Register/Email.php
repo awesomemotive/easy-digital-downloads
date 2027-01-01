@@ -53,7 +53,7 @@ class Email extends Field {
 			$email = new \EDD\HTML\Text(
 				array(
 					'name'         => 'edd_user_email',
-					'id'           => 'edd-user-email',
+					'id'           => $this->get_id(),
 					'class'        => $this->get_field_classes(),
 					'type'         => 'email',
 					'required'     => true,
